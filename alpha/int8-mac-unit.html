@@ -80,139 +80,154 @@
           <p class="prose" data-i18n-html="s1_p1"></p>
           <p class="prose" data-i18n-html="s1_p2"></p>
 
-          <!-- FIGURE 1: 100% MONOCHROME ENGINEERING SCHEMATIC OF PE ENCLOSING Int8MacUnit -->
+          <!-- FIGURE 1: COLOR-CODED ENGINEERING SCHEMATIC OF PE ENCLOSING Int8MacUnit -->
           <div class="diagram-card">
             <div class="diagram-bar">
               <div class="diagram-title" data-i18n="fig1_title"></div>
               <span class="rtl-ref">PE.sv:L46-L176 · Int8MacUnit.sv:L2-L96</span>
             </div>
             <div class="diagram-canvas">
-              <svg viewBox="0 0 1000 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monochrome Schematic of Int8MacUnit Inside PE">
+              <svg viewBox="0 0 1000 358" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Color-Coded Schematic of Int8MacUnit Inside PE">
                 <defs>
-                  <marker id="bw-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--svg-wire)"/>
+                  <marker id="arr-sl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-slate)"/>
                   </marker>
-                  <marker id="bw-arr-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--svg-wire-ctrl)"/>
+                  <marker id="arr-bl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-blue)"/>
+                  </marker>
+                  <marker id="arr-tl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-teal)"/>
+                  </marker>
+                  <marker id="arr-vi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-violet)"/>
+                  </marker>
+                  <marker id="arr-am" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-amber)"/>
                   </marker>
                 </defs>
 
                 <!-- Enclosing PE Boundary -->
-                <rect x="12" y="12" width="976" height="304" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.6" stroke-dasharray="6 4"/>
-                <rect x="12" y="12" width="440" height="24" fill="var(--svg-inv-bg)"/>
+                <rect x="12" y="12" width="976" height="304" rx="8" fill="var(--svg-panel)" stroke="var(--c-slate-bd)" stroke-width="1.6" stroke-dasharray="6 4"/>
+                <rect x="12" y="12" width="440" height="24" rx="4" fill="var(--svg-inv-bg)"/>
                 <text x="22" y="28" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-inv-fg)">module PE (1 of 1,024 in SystolicArray) · Sync Boundary</text>
                 <text x="974" y="28" text-anchor="end" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">All registers triggered on posedge clock</text>
 
                 <!-- ===== LEFT SOURCES INSIDE PE ===== -->
                 <!-- Row 1: reg_0 & regShadow -> 2:1 MUX -> io_in_a -->
-                <rect x="28" y="48" width="166" height="44" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
-                <polygon points="28,84 36,92 28,92" fill="none" stroke="var(--svg-stroke)" stroke-width="1.1"/>
-                <text x="40" y="65" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">reg_0 / regShadow [7:0]</text>
+                <rect x="28" y="48" width="166" height="44" rx="5" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.4"/>
+                <polygon points="28,84 36,92 28,92" fill="none" stroke="var(--c-blue)" stroke-width="1.1"/>
+                <text x="40" y="65" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-blue)">reg_0 / regShadow [7:0]</text>
                 <text x="40" y="81" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)" data-i18n="svg1_in_a"></text>
-                <line x1="194" y1="70" x2="218" y2="70" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#bw-arr)"/>
-                <!-- MUX trapezoid for swap_shadow -->
-                <polygon points="222,52 254,60 254,80 222,88" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                <text x="236" y="73" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--svg-text)">MUX</text>
-                <text x="238" y="48" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-sub)">swap_sh</text>
+                <line x1="194" y1="70" x2="218" y2="70" stroke="var(--c-blue)" stroke-width="1.7" marker-end="url(#arr-bl)"/>
+                <polygon points="222,52 254,60 254,80 222,88" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.4"/>
+                <text x="236" y="73" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--c-blue)">MUX</text>
+                <text x="238" y="48" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-blue)">swap_sh</text>
 
                 <!-- Row 2: io_l_input_bits -> io_in_b -->
-                <rect x="28" y="102" width="226" height="40" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
-                <text x="40" y="119" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">io_l_input_bits [7:0]</text>
+                <rect x="28" y="102" width="226" height="40" rx="5" fill="var(--c-blue-bg)" stroke="var(--c-blue-bd)" stroke-width="1.3"/>
+                <text x="40" y="119" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-blue)">io_l_input_bits [7:0]</text>
                 <text x="40" y="134" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)" data-i18n="svg1_in_b"></text>
 
                 <!-- Row 3: u_input / d_input -> MUX -> io_in_c -->
-                <rect x="28" y="152" width="166" height="40" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
-                <text x="40" y="169" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">u_in / d_in [31:0]</text>
+                <rect x="28" y="152" width="166" height="40" rx="5" fill="var(--c-blue-bg)" stroke="var(--c-blue-bd)" stroke-width="1.3"/>
+                <text x="40" y="169" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-blue)">u_in / d_in [31:0]</text>
                 <text x="40" y="184" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)" data-i18n="svg1_in_c"></text>
-                <line x1="194" y1="172" x2="218" y2="172" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-arr)"/>
-                <polygon points="222,154 254,162 254,182 222,190" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                <text x="236" y="175" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--svg-text)">MUX</text>
-                <text x="238" y="150" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-sub)">acc_ui</text>
+                <line x1="194" y1="172" x2="218" y2="172" stroke="var(--c-blue)" stroke-width="1.8" marker-end="url(#arr-bl)"/>
+                <polygon points="222,154 254,162 254,182 222,190" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.4"/>
+                <text x="236" y="175" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--c-blue)">MUX</text>
+                <text x="238" y="150" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-blue)">acc_ui</text>
 
                 <!-- Row 4: expReg FF -> io_in_exp -->
-                <rect x="28" y="202" width="226" height="40" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
-                <polygon points="28,234 36,242 28,242" fill="none" stroke="var(--svg-stroke)" stroke-width="1.1"/>
-                <text x="40" y="219" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">expReg [31:0] (32b FF)</text>
+                <rect x="28" y="202" width="226" height="40" rx="5" fill="var(--c-violet-bg)" stroke="var(--c-violet)" stroke-width="1.4"/>
+                <polygon points="28,234 36,242 28,242" fill="none" stroke="var(--c-violet)" stroke-width="1.1"/>
+                <text x="40" y="219" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-violet)">expReg [31:0] (32b FF)</text>
                 <text x="40" y="234" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)" data-i18n="svg1_in_exp"></text>
 
                 <!-- Row 5: Priority Encoder -> io_in_cmd -->
-                <rect x="28" y="252" width="226" height="42" fill="var(--svg-panel)" stroke="var(--svg-stroke-soft)" stroke-width="1.2" stroke-dasharray="4 2"/>
-                <text x="40" y="269" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">Priority Enc: exp2|add|s1</text>
+                <rect x="28" y="252" width="226" height="42" rx="5" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.3" stroke-dasharray="4 2"/>
+                <text x="40" y="269" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-amber)">Priority Enc: exp2|add|s1</text>
                 <text x="40" y="285" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)" data-i18n="svg1_in_cmd"></text>
 
                 <!-- ===== BUSES LEFT -> CENTER WITH WIDTH SLASHES ===== -->
-                <line x1="254" y1="70"  x2="372" y2="70"  stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-arr)"/>
-                <line x1="254" y1="122" x2="372" y2="122" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-arr)"/>
-                <line x1="254" y1="172" x2="372" y2="172" stroke="var(--svg-wire)" stroke-width="2.1" marker-end="url(#bw-arr)"/>
-                <line x1="254" y1="222" x2="372" y2="222" stroke="var(--svg-wire)" stroke-width="2.1" marker-end="url(#bw-arr)"/>
-                <line x1="254" y1="273" x2="372" y2="273" stroke="var(--svg-wire-ctrl)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#bw-arr-ctrl)"/>
+                <line x1="254" y1="70"  x2="372" y2="70"  stroke="var(--c-blue)" stroke-width="1.8" marker-end="url(#arr-bl)"/>
+                <line x1="254" y1="122" x2="372" y2="122" stroke="var(--c-blue)" stroke-width="1.8" marker-end="url(#arr-bl)"/>
+                <line x1="254" y1="172" x2="372" y2="172" stroke="var(--c-blue)" stroke-width="2.1" marker-end="url(#arr-bl)"/>
+                <line x1="254" y1="222" x2="372" y2="222" stroke="var(--c-violet)" stroke-width="2.1" marker-end="url(#arr-vi)"/>
+                <line x1="254" y1="273" x2="372" y2="273" stroke="var(--c-amber)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
 
-                <!-- Bus Width Slashes -->
-                <line x1="268" y1="75"  x2="274" y2="65"  stroke="var(--svg-stroke)" stroke-width="1.2"/>
-                <line x1="268" y1="127" x2="274" y2="117" stroke="var(--svg-stroke)" stroke-width="1.2"/>
-                <line x1="268" y1="177" x2="274" y2="167" stroke="var(--svg-stroke)" stroke-width="1.2"/>
-                <line x1="268" y1="227" x2="274" y2="217" stroke="var(--svg-stroke)" stroke-width="1.2"/>
-                <line x1="268" y1="278" x2="274" y2="268" stroke="var(--svg-stroke-soft)" stroke-width="1.2"/>
+                <line x1="268" y1="75"  x2="274" y2="65"  stroke="var(--c-blue)" stroke-width="1.2"/>
+                <line x1="268" y1="127" x2="274" y2="117" stroke="var(--c-blue)" stroke-width="1.2"/>
+                <line x1="268" y1="177" x2="274" y2="167" stroke="var(--c-blue)" stroke-width="1.2"/>
+                <line x1="268" y1="227" x2="274" y2="217" stroke="var(--c-violet)" stroke-width="1.2"/>
+                <line x1="268" y1="278" x2="274" y2="268" stroke="var(--c-amber)" stroke-width="1.2"/>
 
-                <text x="278" y="64"  font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">io_in_a [7:0]</text>
-                <text x="278" y="116" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">io_in_b [7:0]</text>
-                <text x="278" y="166" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">io_in_c [31:0]</text>
-                <text x="278" y="216" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">io_in_exp [31:0]</text>
-                <text x="278" y="267" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">io_in_cmd [2:0]</text>
+                <text x="278" y="64"  font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--c-blue)">io_in_a [7:0]</text>
+                <text x="278" y="116" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--c-blue)">io_in_b [7:0]</text>
+                <text x="278" y="166" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--c-blue)">io_in_c [31:0]</text>
+                <text x="278" y="216" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--c-violet)">io_in_exp [31:0]</text>
+                <text x="278" y="267" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--c-amber)">io_in_cmd [2:0]</text>
 
                 <!-- ===== CENTER: Int8MacUnit CORE ===== -->
-                <rect x="378" y="48" width="234" height="248" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="2.2"/>
-                <rect x="378" y="48" width="234" height="32" fill="var(--svg-inv-bg)"/>
-                <text x="495" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--svg-inv-fg)">Int8MacUnit (macUnit)</text>
+                <rect x="378" y="48" width="234" height="248" rx="8" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="2.2"/>
+                <rect x="378" y="48" width="234" height="32" rx="6" fill="var(--c-blue)"/>
+                <text x="495" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="#ffffff">Int8MacUnit (macUnit)</text>
 
-                <rect x="394" y="96" width="202" height="58" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                <text x="495" y="116" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--svg-text)">Unified Compute Core</text>
-                <text x="495" y="132" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">DSP48E2 (FPGA) / 13x8+33b (ASIC)</text>
+                <rect x="394" y="96" width="202" height="58" rx="5" fill="var(--svg-panel)" stroke="var(--c-blue-bd)" stroke-width="1.5"/>
+                <text x="495" y="116" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--c-blue)">Unified Compute Core</text>
+                <text x="495" y="132" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">DSP48E2 (FPGA) / 13x8+33b (ASIC)</text>
                 <text x="495" y="146" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">MAC · EXP_ADD · EXP_S1</text>
 
-                <rect x="394" y="166" width="202" height="54" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                <text x="495" y="186" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--svg-text)">Parallel 9-bit PWL EXP2</text>
-                <text x="495" y="202" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">Shift-Add Only · 0 Multipliers</text>
+                <rect x="394" y="166" width="202" height="54" rx="5" fill="var(--c-teal-bg)" stroke="var(--c-teal)" stroke-width="1.5"/>
+                <text x="495" y="186" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--c-teal)">Parallel 9-bit PWL EXP2</text>
+                <text x="495" y="202" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">Shift-Add Only · 0 Multipliers</text>
                 <text x="495" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">16 Pieces over Q5.7 [-16, 0]</text>
 
-                <line x1="394" y1="234" x2="596" y2="234" stroke="var(--svg-stroke-light)" stroke-width="1"/>
-                <text x="495" y="256" text-anchor="middle" font-family="var(--font-sans)" font-size="11" font-weight="700" fill="var(--svg-text)" data-i18n="svg1_comb"></text>
+                <line x1="394" y1="234" x2="596" y2="234" stroke="var(--c-blue-bd)" stroke-width="1"/>
+                <text x="495" y="256" text-anchor="middle" font-family="var(--font-sans)" font-size="11" font-weight="700" fill="var(--c-blue)" data-i18n="svg1_comb"></text>
                 <text x="495" y="276" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">No clock · No reset · 0 FFs</text>
 
                 <!-- ===== BUSES CENTER -> RIGHT ===== -->
-                <line x1="612" y1="90"  x2="736" y2="90"  stroke="var(--svg-wire)" stroke-width="2.1" marker-end="url(#bw-arr)"/>
-                <line x1="612" y1="172" x2="736" y2="172" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-arr)"/>
-                <line x1="612" y1="254" x2="736" y2="254" stroke="var(--svg-wire-ctrl)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#bw-arr-ctrl)"/>
+                <line x1="612" y1="90"  x2="736" y2="90"  stroke="var(--c-blue)" stroke-width="2.1" marker-end="url(#arr-bl)"/>
+                <line x1="612" y1="172" x2="736" y2="172" stroke="var(--c-teal)" stroke-width="1.8" marker-end="url(#arr-tl)"/>
+                <line x1="612" y1="254" x2="736" y2="254" stroke="var(--c-amber)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-am)"/>
 
-                <line x1="624" y1="95"  x2="630" y2="85"  stroke="var(--svg-stroke)" stroke-width="1.2"/>
-                <line x1="624" y1="177" x2="630" y2="167" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <line x1="624" y1="95"  x2="630" y2="85"  stroke="var(--c-blue)" stroke-width="1.2"/>
+                <line x1="624" y1="177" x2="630" y2="167" stroke="var(--c-teal)" stroke-width="1.2"/>
 
-                <text x="633" y="84"  font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">io_out_accType[31:0]</text>
-                <text x="633" y="166" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">io_out_elemType[7:0]</text>
-                <text x="633" y="248" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">io_out_exp2 (1b)</text>
+                <text x="633" y="84"  font-family="var(--font-mono)" font-size="9.2" font-weight="600" fill="var(--c-blue)">io_out_accType[31:0]</text>
+                <text x="633" y="166" font-family="var(--font-mono)" font-size="9.2" font-weight="600" fill="var(--c-teal)">io_out_elemType[7:0]</text>
+                <text x="633" y="248" font-family="var(--font-mono)" font-size="9.2" font-weight="600" fill="var(--c-amber)">io_out_exp2 (1b)</text>
 
                 <!-- ===== RIGHT CONSUMERS INSIDE PE ===== -->
-                <rect x="742" y="54" width="230" height="72" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                <polygon points="742,118 750,126 742,126" fill="none" stroke="var(--svg-stroke)" stroke-width="1.1"/>
-                <text x="754" y="73" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">u/d_output &amp; expReg</text>
+                <rect x="742" y="54" width="230" height="72" rx="5" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.4"/>
+                <polygon points="742,118 750,126 742,126" fill="none" stroke="var(--c-blue)" stroke-width="1.1"/>
+                <text x="754" y="73" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-blue)">u/d_output &amp; expReg</text>
                 <text x="754" y="92" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg1_out_acc1"></text>
                 <text x="754" y="109" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg1_out_acc2"></text>
 
-                <rect x="742" y="138" width="230" height="68" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                <polygon points="742,198 750,206 742,206" fill="none" stroke="var(--svg-stroke)" stroke-width="1.1"/>
-                <text x="754" y="157" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">reg_0 [7:0] (Write-Back FF)</text>
+                <rect x="742" y="138" width="230" height="68" rx="5" fill="var(--c-teal-bg)" stroke="var(--c-teal)" stroke-width="1.4"/>
+                <polygon points="742,198 750,206 742,206" fill="none" stroke="var(--c-teal)" stroke-width="1.1"/>
+                <text x="754" y="157" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-teal)">reg_0 [7:0] (Write-Back FF)</text>
                 <text x="754" y="176" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg1_out_elem1"></text>
                 <text x="754" y="192" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg1_out_elem2"></text>
 
-                <rect x="742" y="218" width="230" height="72" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                <polygon points="742,282 750,290 742,290" fill="none" stroke="var(--svg-stroke)" stroke-width="1.1"/>
-                <text x="754" y="237" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">exp2Done Latch (1b FF)</text>
+                <rect x="742" y="218" width="230" height="72" rx="5" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.4"/>
+                <polygon points="742,282 750,290 742,290" fill="none" stroke="var(--c-amber)" stroke-width="1.1"/>
+                <text x="754" y="237" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-amber)">exp2Done Latch (1b FF)</text>
                 <text x="754" y="256" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg1_out_exp1"></text>
                 <text x="754" y="272" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg1_out_exp2"></text>
 
-                <!-- Monochrome Schematic Legend Bar -->
-                <rect x="12" y="324" width="976" height="24" fill="var(--svg-box)" stroke="var(--svg-stroke-light)" stroke-width="1"/>
-                <text x="24" y="340" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">LEGEND:  Solid Line = Data Bus (/8, /32)   |   Dashed Line = Control / Flag   |   Corner Triangle = posedge clock Flip-Flop   |   Trapezoid = Combinational MUX</text>
+                <!-- Color-Coded Legend Bar -->
+                <rect x="12" y="324" width="976" height="26" rx="4" fill="var(--svg-box)" stroke="var(--svg-stroke-light)" stroke-width="1"/>
+                <rect x="24" y="332" width="10" height="10" rx="2" fill="var(--c-blue)"/>
+                <text x="40" y="341" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">MAC / Acc Bus</text>
+                <rect x="148" y="332" width="10" height="10" rx="2" fill="var(--c-violet)"/>
+                <text x="164" y="341" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">expReg (32b Softmax)</text>
+                <rect x="318" y="332" width="10" height="10" rx="2" fill="var(--c-teal)"/>
+                <text x="334" y="341" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">EXP2 / Elem Out</text>
+                <rect x="458" y="332" width="10" height="10" rx="2" fill="var(--c-amber)"/>
+                <text x="474" y="341" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">Control / Flag (Dashed)</text>
+                <text x="650" y="341" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">Corner Triangle = posedge FF · Trapezoid = MUX</text>
               </svg>
             </div>
           </div>
@@ -470,243 +485,255 @@
             </div>
 
             <div class="diagram-canvas">
-              <svg id="int8-arch-svg" class="arch-svg" data-active-mode="all" viewBox="0 0 1120 606" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monochrome Micro-Architecture Schematic of Int8MacUnit">
+              <svg id="int8-arch-svg" class="arch-svg" data-active-mode="all" viewBox="0 0 1120 608" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Color-Coded Micro-Architecture Schematic of Int8MacUnit">
                 <defs>
-                  <marker id="ma-solid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--svg-wire)"/>
+                  <marker id="ma-bl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-blue)"/>
                   </marker>
-                  <marker id="ma-dash" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--svg-wire-ctrl)"/>
+                  <marker id="ma-tl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-teal)"/>
+                  </marker>
+                  <marker id="ma-vi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-violet)"/>
+                  </marker>
+                  <marker id="ma-am" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-amber)"/>
+                  </marker>
+                  <marker id="ma-sl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-slate)"/>
                   </marker>
                 </defs>
 
                 <!-- Outer Module Frame -->
-                <rect x="142" y="10" width="836" height="558" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
-                <rect x="142" y="10" width="470" height="24" fill="var(--svg-inv-bg)"/>
+                <rect x="142" y="10" width="836" height="558" rx="8" fill="var(--svg-panel)" stroke="var(--c-slate-bd)" stroke-width="1.8"/>
+                <rect x="142" y="10" width="470" height="24" rx="4" fill="var(--svg-inv-bg)"/>
                 <text x="154" y="26" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-inv-fg)">module Int8MacUnit (LPU/hdl/verilog/fsa/Int8MacUnit.sv)</text>
                 <text x="966" y="26" text-anchor="end" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-sub)">Pure Combinational · 0 Registers</text>
 
                 <!-- ===== LEFT INPUT PINS ===== -->
                 <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
-                  <rect x="10" y="52" width="116" height="32" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
-                  <text x="68" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">io_in_cmd[2:0]</text>
-                  <line x1="126" y1="68" x2="176" y2="68" stroke="var(--svg-wire-ctrl)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ma-dash)"/>
+                  <rect x="10" y="52" width="116" height="32" rx="5" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.4"/>
+                  <text x="68" y="72" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-amber)">io_in_cmd[2:0]</text>
+                  <line x1="126" y1="68" x2="176" y2="68" stroke="var(--c-amber)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ma-am)"/>
                 </g>
 
                 <g class="dimmable m-mac m-exp2">
-                  <rect x="10" y="140" width="116" height="32" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                  <text x="68" y="160" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">io_in_a[7:0]</text>
-                  <line x1="126" y1="156" x2="378" y2="156" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#ma-solid)"/>
-                  <line x1="152" y1="161" x2="158" y2="151" stroke="var(--svg-stroke)" stroke-width="1.1"/>
-                  <text x="160" y="150" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-sub)">8b</text>
+                  <rect x="10" y="140" width="116" height="32" rx="5" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.4"/>
+                  <text x="68" y="160" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-blue)">io_in_a[7:0]</text>
+                  <line x1="126" y1="156" x2="378" y2="156" stroke="var(--c-blue)" stroke-width="1.8" marker-end="url(#ma-bl)"/>
+                  <line x1="152" y1="161" x2="158" y2="151" stroke="var(--c-blue)" stroke-width="1.1"/>
+                  <text x="160" y="150" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-blue)">8b</text>
                 </g>
 
                 <g class="dimmable m-mac m-exp2 m-exps1">
-                  <rect x="10" y="232" width="116" height="32" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                  <text x="68" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">io_in_b[7:0]</text>
-                  <line x1="126" y1="248" x2="378" y2="248" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#ma-solid)"/>
-                  <line x1="152" y1="253" x2="158" y2="243" stroke="var(--svg-stroke)" stroke-width="1.1"/>
-                  <text x="160" y="242" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-sub)">8b</text>
+                  <rect x="10" y="232" width="116" height="32" rx="5" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.4"/>
+                  <text x="68" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-blue)">io_in_b[7:0]</text>
+                  <line x1="126" y1="248" x2="378" y2="248" stroke="var(--c-blue)" stroke-width="1.8" marker-end="url(#ma-bl)"/>
+                  <line x1="152" y1="253" x2="158" y2="243" stroke="var(--c-blue)" stroke-width="1.1"/>
+                  <text x="160" y="242" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-blue)">8b</text>
                 </g>
 
                 <g class="dimmable m-mac m-exp2 m-expadd">
-                  <rect x="10" y="308" width="116" height="32" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                  <text x="68" y="328" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">io_in_c[31:0]</text>
-                  <line x1="126" y1="324" x2="496" y2="324" stroke="var(--svg-wire)" stroke-width="2.1" marker-end="url(#ma-solid)"/>
-                  <line x1="274" y1="329" x2="280" y2="319" stroke="var(--svg-stroke)" stroke-width="1.1"/>
-                  <text x="284" y="318" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">sext48 -&gt; dsp_c[47:0]</text>
+                  <rect x="10" y="308" width="116" height="32" rx="5" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.4"/>
+                  <text x="68" y="328" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--c-blue)">io_in_c[31:0]</text>
+                  <line x1="126" y1="324" x2="496" y2="324" stroke="var(--c-blue)" stroke-width="2.1" marker-end="url(#ma-bl)"/>
+                  <line x1="274" y1="329" x2="280" y2="319" stroke="var(--c-blue)" stroke-width="1.1"/>
+                  <text x="284" y="318" font-family="var(--font-mono)" font-size="9.2" fill="var(--c-blue)">sext48 -&gt; dsp_c[47:0]</text>
                 </g>
 
                 <g class="dimmable m-exp2 m-expadd m-exps1">
-                  <rect x="10" y="424" width="116" height="34" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
-                  <text x="68" y="445" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">io_in_exp[31:0]</text>
-                  <!-- Main trunk & split to B2 and B5 -->
-                  <path d="M 126 441 L 158 441 L 158 198 L 178 198" fill="none" stroke="var(--svg-wire)" stroke-width="2" marker-end="url(#ma-solid)"/>
-                  <line x1="158" y1="441" x2="178" y2="441" stroke="var(--svg-wire)" stroke-width="2" marker-end="url(#ma-solid)"/>
-                  <circle cx="158" cy="441" r="3.2" fill="var(--svg-stroke)"/>
+                  <rect x="10" y="424" width="116" height="34" rx="5" fill="var(--c-violet-bg)" stroke="var(--c-violet)" stroke-width="1.6"/>
+                  <text x="68" y="445" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--c-violet)">io_in_exp[31:0]</text>
+                  <path d="M 126 441 L 158 441 L 158 198 L 178 198" fill="none" stroke="var(--c-violet)" stroke-width="2" marker-end="url(#ma-vi)"/>
+                  <line x1="158" y1="441" x2="178" y2="441" stroke="var(--c-violet)" stroke-width="2" marker-end="url(#ma-vi)"/>
+                  <circle cx="158" cy="441" r="3.4" fill="var(--c-violet)"/>
                 </g>
 
                 <!-- EXP_ADD direct route io_in_exp -> MUX A & MUX B -->
                 <g class="dimmable m-expadd">
-                  <path d="M 158 372 L 356 372 L 356 178 L 378 178" fill="none" stroke="var(--svg-wire)" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#ma-solid)"/>
-                  <line x1="356" y1="264" x2="378" y2="264" stroke="var(--svg-wire)" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#ma-solid)"/>
-                  <circle cx="158" cy="372" r="3" fill="var(--svg-stroke)"/>
-                  <circle cx="356" cy="264" r="3" fill="var(--svg-stroke)"/>
-                  <text x="166" y="366" font-family="var(--font-mono)" font-size="9" fill="var(--svg-text)">EXP_ADD: {sext16, exp[31:18]} &amp; exp[17:0]</text>
+                  <path d="M 158 372 L 356 372 L 356 178 L 378 178" fill="none" stroke="var(--c-violet)" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#ma-vi)"/>
+                  <line x1="356" y1="264" x2="378" y2="264" stroke="var(--c-violet)" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#ma-vi)"/>
+                  <circle cx="158" cy="372" r="3.2" fill="var(--c-violet)"/>
+                  <circle cx="356" cy="264" r="3.2" fill="var(--c-violet)"/>
+                  <text x="166" y="366" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--c-violet)">EXP_ADD: {sext16, exp[31:18]} &amp; exp[17:0]</text>
                 </g>
 
                 <!-- ===== BLOCK B1: COMMAND DECODER ===== -->
                 <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
-                  <rect x="182" y="44" width="530" height="62" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
-                  <rect x="182" y="44" width="530" height="22" fill="var(--svg-inv-bg)"/>
-                  <text x="194" y="59" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-inv-fg)">B1 · COMMAND DECODER &amp; OPMODE GEN (L13-L15, L34)</text>
+                  <rect x="182" y="44" width="530" height="62" rx="6" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.6"/>
+                  <rect x="182" y="44" width="530" height="22" rx="5" fill="var(--c-amber)"/>
+                  <text x="194" y="59" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="#ffffff">B1 · COMMAND DECODER &amp; OPMODE GEN (L13-L15, L34)</text>
                   <text x="194" y="84" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">isExp2=(cmd==1) · isExpAdd=(cmd==2) · isExpS1=(cmd==3)</text>
-                  <text x="194" y="99" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">OPMODE[8:0]: MAC=9'h035 | EXP_S1=9'h005 | EXP_ADD=9'h033</text>
-                  <!-- Control down to DSP -->
-                  <line x1="598" y1="106" x2="598" y2="152" stroke="var(--svg-wire-ctrl)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ma-dash)"/>
-                  <text x="605" y="124" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">opmode[8:0]</text>
-                  <!-- Control right to io_out_exp2 -->
-                  <path d="M 712 72 L 954 72 L 954 522 L 990 522" fill="none" stroke="var(--svg-wire-ctrl)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ma-dash)"/>
-                  <text x="722" y="66" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">isExp2 -&gt; io_out_exp2 &amp; MUX sel</text>
+                  <text x="194" y="99" font-family="var(--font-mono)" font-size="9.5" fill="var(--c-amber)">OPMODE[8:0]: MAC=9'h035 | EXP_S1=9'h005 | EXP_ADD=9'h033</text>
+                  <line x1="598" y1="106" x2="598" y2="152" stroke="var(--c-amber)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ma-am)"/>
+                  <text x="605" y="124" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--c-amber)">opmode[8:0]</text>
+                  <path d="M 712 72 L 954 72 L 954 522 L 990 522" fill="none" stroke="var(--c-amber)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ma-am)"/>
+                  <text x="722" y="66" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--c-amber)">isExp2 -&gt; io_out_exp2 &amp; MUX sel</text>
                 </g>
 
                 <!-- ===== BLOCK B2: BIT-REDUCTION PRE-CLAMPER ===== -->
                 <g class="dimmable m-exps1 m-exp2">
-                  <rect x="182" y="166" width="156" height="72" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-                  <rect x="182" y="166" width="156" height="20" fill="var(--svg-inv-bg)"/>
-                  <text x="190" y="180" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-inv-fg)">B2 · PRE-CLAMP</text>
+                  <rect x="182" y="166" width="156" height="72" rx="6" fill="var(--c-violet-bg)" stroke="var(--c-violet)" stroke-width="1.5"/>
+                  <rect x="182" y="166" width="156" height="20" rx="5" fill="var(--c-violet)"/>
+                  <text x="190" y="180" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="#ffffff">B2 · PRE-CLAMP</text>
                   <text x="190" y="201" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">&amp;exp[30:11] / ~|</text>
-                  <text x="190" y="216" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">clamp [-2049,2049]</text>
+                  <text x="190" y="216" font-family="var(--font-mono)" font-size="9.5" fill="var(--c-violet)">clamp [-2049,2049]</text>
                   <text x="190" y="230" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">exp_clamped13[12:0]</text>
                 </g>
-                <!-- B2 -> MUX A (EXP_S1) -->
                 <g class="dimmable m-exps1">
-                  <line x1="338" y1="194" x2="378" y2="194" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#ma-solid)"/>
-                  <text x="342" y="188" font-family="var(--font-mono)" font-size="8.8" fill="var(--svg-text)">13b</text>
+                  <line x1="338" y1="194" x2="378" y2="194" stroke="var(--c-violet)" stroke-width="1.8" marker-end="url(#ma-vi)"/>
+                  <text x="342" y="188" font-family="var(--font-mono)" font-size="8.8" font-weight="600" fill="var(--c-violet)">13b</text>
                 </g>
-                <!-- B2 -> B5 (shared exp_all_ones_hi) -->
                 <g class="dimmable m-exp2">
-                  <line x1="258" y1="238" x2="258" y2="404" stroke="var(--svg-wire-ctrl)" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#ma-dash)"/>
-                  <text x="264" y="346" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">exp_all_ones_hi</text>
+                  <line x1="258" y1="238" x2="258" y2="404" stroke="var(--c-violet)" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#ma-vi)"/>
+                  <text x="264" y="346" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--c-violet)">exp_all_ones_hi</text>
                 </g>
 
                 <!-- ===== BLOCK B3: OPERAND MUX + UNIFIED DSP48E2 ===== -->
                 <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
-                  <rect x="374" y="128" width="338" height="226" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
-                  <rect x="374" y="128" width="338" height="22" fill="var(--svg-inv-bg)"/>
-                  <text x="386" y="143" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-inv-fg)">B3 · OPERAND MUX + UNIFIED DSP48E2 (L24-L67)</text>
+                  <rect x="374" y="128" width="338" height="226" rx="8" fill="var(--svg-box)" stroke="var(--c-blue)" stroke-width="1.8"/>
+                  <rect x="374" y="128" width="338" height="22" rx="6" fill="var(--c-blue)"/>
+                  <text x="386" y="143" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="#ffffff">B3 · OPERAND MUX + UNIFIED DSP48E2 (L24-L67)</text>
 
                   <!-- Trapezoidal MUX A (3:1) -->
-                  <polygon points="384,152 456,162 456,204 384,214" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                  <text x="418" y="180" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">MUX A</text>
+                  <polygon points="384,152 456,162 456,204 384,214" fill="var(--svg-panel)" stroke="var(--c-blue)" stroke-width="1.4"/>
+                  <text x="418" y="180" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--c-blue)">MUX A</text>
                   <text x="418" y="194" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--svg-sub)">3:1 (30b)</text>
 
                   <!-- Trapezoidal MUX B (2:1) -->
-                  <polygon points="384,230 456,240 456,274 384,284" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
-                  <text x="418" y="255" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">MUX B</text>
+                  <polygon points="384,230 456,240 456,274 384,284" fill="var(--svg-panel)" stroke="var(--c-blue)" stroke-width="1.4"/>
+                  <text x="418" y="255" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--c-blue)">MUX B</text>
                   <text x="418" y="269" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--svg-sub)">2:1 (18b)</text>
 
                   <!-- Wires MUX -> DSP -->
-                  <line x1="456" y1="183" x2="496" y2="183" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#ma-solid)"/>
-                  <text x="475" y="177" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-sub)">/30</text>
-                  <line x1="456" y1="257" x2="496" y2="257" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#ma-solid)"/>
-                  <text x="475" y="251" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-sub)">/18</text>
+                  <line x1="456" y1="183" x2="496" y2="183" stroke="var(--c-blue)" stroke-width="1.8" marker-end="url(#ma-bl)"/>
+                  <text x="475" y="177" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-blue)">/30</text>
+                  <line x1="456" y1="257" x2="496" y2="257" stroke="var(--c-blue)" stroke-width="1.8" marker-end="url(#ma-bl)"/>
+                  <text x="475" y="251" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-blue)">/18</text>
 
                   <!-- DSP48E2 Core Box -->
-                  <rect x="502" y="158" width="198" height="184" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="2"/>
-                  <text x="601" y="179" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--svg-text)">DSP48E2 (u_dsp)</text>
+                  <rect x="502" y="158" width="198" height="184" rx="7" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="2"/>
+                  <text x="601" y="179" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--c-blue)">DSP48E2 (u_dsp)</text>
                   <text x="601" y="195" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">AREG..PREG = 0 · DYNAMIC</text>
 
-                  <rect x="514" y="206" width="174" height="28" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.1"/>
+                  <rect x="514" y="206" width="174" height="28" rx="4" fill="var(--svg-panel)" stroke="var(--c-blue-bd)" stroke-width="1.2"/>
                   <text x="601" y="224" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">MAC: P = C + A * B</text>
 
-                  <rect x="514" y="240" width="174" height="28" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.1"/>
+                  <rect x="514" y="240" width="174" height="28" rx="4" fill="var(--svg-panel)" stroke="var(--c-violet-bd)" stroke-width="1.2"/>
                   <text x="601" y="258" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">S1:  P = 0 + A * B</text>
 
-                  <rect x="514" y="274" width="174" height="28" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.1"/>
+                  <rect x="514" y="274" width="174" height="28" rx="4" fill="var(--svg-panel)" stroke="var(--c-teal-bd)" stroke-width="1.2"/>
                   <text x="601" y="292" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">ADD: P = C + {A, B}</text>
 
-                  <text x="601" y="328" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--svg-text)">Output: dsp_p[47:0]</text>
+                  <text x="601" y="328" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--c-blue)">Output: dsp_p[47:0]</text>
                 </g>
 
                 <!-- ===== BLOCK B4: POST-DSP CLAMP & SATURATION ===== -->
-                <rect x="738" y="128" width="166" height="226" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
-                <rect x="738" y="128" width="166" height="22" fill="var(--svg-inv-bg)"/>
-                <text x="748" y="143" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">B4 · CLAMP &amp; SAT</text>
+                <rect x="738" y="128" width="166" height="226" rx="8" fill="var(--svg-box)" stroke="var(--c-teal)" stroke-width="1.6"/>
+                <rect x="738" y="128" width="166" height="22" rx="6" fill="var(--c-teal)"/>
+                <text x="748" y="143" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="#ffffff">B4 · CLAMP &amp; SAT</text>
 
                 <!-- dsp_p fanout bus -->
                 <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
-                  <line x1="712" y1="240" x2="725" y2="240" stroke="var(--svg-wire)" stroke-width="2.1"/>
-                  <line x1="725" y1="184" x2="725" y2="312" stroke="var(--svg-wire)" stroke-width="1.8"/>
-                  <circle cx="725" cy="240" r="3" fill="var(--svg-stroke)"/>
+                  <line x1="712" y1="240" x2="725" y2="240" stroke="var(--c-slate)" stroke-width="2.1"/>
+                  <line x1="725" y1="184" x2="725" y2="312" stroke="var(--c-slate)" stroke-width="1.8"/>
+                  <circle cx="725" cy="240" r="3.2" fill="var(--c-slate)"/>
                 </g>
 
                 <g class="dimmable m-exps1">
-                  <line x1="725" y1="184" x2="744" y2="184" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#ma-solid)"/>
-                  <rect x="750" y="160" width="144" height="48" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
-                  <text x="822" y="179" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">s1Clamped[31:0]</text>
+                  <line x1="725" y1="184" x2="744" y2="184" stroke="var(--c-violet)" stroke-width="1.7" marker-end="url(#ma-vi)"/>
+                  <rect x="750" y="160" width="144" height="48" rx="5" fill="var(--c-violet-bg)" stroke="var(--c-violet)" stroke-width="1.3"/>
+                  <text x="822" y="179" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--c-violet)">s1Clamped[31:0]</text>
                   <text x="822" y="196" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">clamp [-2048, 0]</text>
                 </g>
 
                 <g class="dimmable m-expadd">
-                  <line x1="725" y1="242" x2="744" y2="242" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#ma-solid)"/>
-                  <rect x="750" y="218" width="144" height="48" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
-                  <text x="822" y="237" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">addResult[31:0]</text>
+                  <line x1="725" y1="242" x2="744" y2="242" stroke="var(--c-teal)" stroke-width="1.7" marker-end="url(#ma-tl)"/>
+                  <rect x="750" y="218" width="144" height="48" rx="5" fill="var(--c-teal-bg)" stroke="var(--c-teal)" stroke-width="1.3"/>
+                  <text x="822" y="237" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--c-teal)">addResult[31:0]</text>
                   <text x="822" y="254" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">sat32 via P[32:31]</text>
                 </g>
 
                 <g class="dimmable m-mac m-expadd">
-                  <line x1="725" y1="308" x2="744" y2="308" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#ma-solid)"/>
-                  <rect x="750" y="276" width="144" height="64" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
-                  <text x="822" y="295" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">sat_i8[7:0]</text>
+                  <line x1="725" y1="308" x2="744" y2="308" stroke="var(--c-blue)" stroke-width="1.7" marker-end="url(#ma-bl)"/>
+                  <rect x="750" y="276" width="144" height="64" rx="5" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.3"/>
+                  <text x="822" y="295" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--c-blue)">sat_i8[7:0]</text>
                   <text x="822" y="311" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">in: addRes | P[31:0]</text>
                   <text x="822" y="326" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">clamp [-128, +127]</text>
                 </g>
 
                 <!-- ===== BLOCK B5: COMPACT 9-BIT EXP2 ENGINE ===== -->
                 <g class="dimmable m-exp2">
-                  <rect x="182" y="408" width="722" height="128" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
-                  <rect x="182" y="408" width="722" height="22" fill="var(--svg-inv-bg)"/>
-                  <text x="194" y="423" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-inv-fg)">B5 · COMPACT 9-BIT MULTIPLIER-FREE PWL EXP2 ENGINE (L78-L88) -- PARALLEL TO DSP48E2</text>
+                  <rect x="182" y="408" width="722" height="128" rx="8" fill="var(--c-teal-bg)" stroke="var(--c-teal)" stroke-width="1.8"/>
+                  <rect x="182" y="408" width="722" height="22" rx="6" fill="var(--c-teal)"/>
+                  <text x="194" y="423" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="#ffffff">B5 · COMPACT 9-BIT MULTIPLIER-FREE PWL EXP2 ENGINE (L78-L88) -- PARALLEL TO DSP48E2</text>
 
-                  <rect x="196" y="444" width="148" height="76" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+                  <rect x="196" y="444" width="148" height="76" rx="5" fill="var(--svg-panel)" stroke="var(--c-teal-bd)" stroke-width="1.3"/>
                   <text x="270" y="464" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">1. Clamp &amp; +2048</text>
                   <text x="270" y="482" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">u_clamped [-2048,0]</text>
-                  <text x="270" y="500" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">_u_T = {~b11,b10:0}</text>
+                  <text x="270" y="500" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="600" fill="var(--c-teal)">_u_T = {~b11,b10:0}</text>
 
-                  <line x1="344" y1="482" x2="368" y2="482" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#ma-solid)"/>
+                  <line x1="344" y1="482" x2="368" y2="482" stroke="var(--c-teal)" stroke-width="1.7" marker-end="url(#ma-tl)"/>
 
-                  <rect x="374" y="444" width="148" height="76" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+                  <rect x="374" y="444" width="148" height="76" rx="5" fill="var(--svg-panel)" stroke="var(--c-teal-bd)" stroke-width="1.3"/>
                   <text x="448" y="464" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">2. Piece Split</text>
                   <text x="448" y="482" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">k[3:0] in 0..15</text>
-                  <text x="448" y="500" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">frac8[7:0] (0..128)</text>
+                  <text x="448" y="500" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="600" fill="var(--c-teal)">frac8[7:0] (0..128)</text>
 
-                  <line x1="522" y1="482" x2="546" y2="482" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#ma-solid)"/>
+                  <line x1="522" y1="482" x2="546" y2="482" stroke="var(--c-teal)" stroke-width="1.7" marker-end="url(#ma-tl)"/>
 
-                  <rect x="552" y="444" width="164" height="76" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+                  <rect x="552" y="444" width="164" height="76" rx="5" fill="var(--svg-panel)" stroke="var(--c-teal-bd)" stroke-width="1.3"/>
                   <text x="634" y="464" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">3. Shift-Add PWL</text>
                   <text x="634" y="482" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">(1&lt;&lt;k[2:0]) + hi</text>
-                  <text x="634" y="500" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">pwl_sum9[8:0]</text>
+                  <text x="634" y="500" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="600" fill="var(--c-blue)">pwl_sum9[8:0]</text>
 
-                  <line x1="716" y1="482" x2="740" y2="482" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#ma-solid)"/>
+                  <line x1="716" y1="482" x2="740" y2="482" stroke="var(--c-teal)" stroke-width="1.7" marker-end="url(#ma-tl)"/>
 
-                  <rect x="746" y="444" width="144" height="76" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-                  <text x="818" y="464" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">4. Round &amp; Gate</text>
+                  <rect x="746" y="444" width="144" height="76" rx="5" fill="var(--svg-panel)" stroke="var(--c-teal)" stroke-width="1.6"/>
+                  <text x="818" y="464" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--c-teal)">4. Round &amp; Gate</text>
                   <text x="818" y="482" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">!k[3]?0 : min(127)</text>
-                  <text x="818" y="500" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">exp2_elem[7:0]</text>
+                  <text x="818" y="500" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-teal)">exp2_elem[7:0]</text>
                 </g>
 
                 <!-- ===== BLOCK B6: OUTPUT MUXES & PINS ===== -->
                 <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
                   <!-- Acc Output MUX -->
-                  <line x1="894" y1="184" x2="918" y2="184" stroke="var(--svg-wire)" stroke-width="1.6"/>
-                  <line x1="894" y1="242" x2="918" y2="242" stroke="var(--svg-wire)" stroke-width="1.6"/>
-                  <polygon points="918,162 948,174 948,252 918,264" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
-                  <text x="933" y="216" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--svg-text)" transform="rotate(-90 933 216)">B6 ACC</text>
-                  <line x1="948" y1="213" x2="990" y2="213" stroke="var(--svg-wire)" stroke-width="2.1" marker-end="url(#ma-solid)"/>
-                  <rect x="996" y="191" width="114" height="44" fill="var(--svg-inv-bg)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-                  <text x="1053" y="210" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">io_out_accType</text>
-                  <text x="1053" y="226" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-inv-fg)">[31:0]</text>
+                  <line x1="894" y1="184" x2="918" y2="184" stroke="var(--c-violet)" stroke-width="1.6"/>
+                  <line x1="894" y1="242" x2="918" y2="242" stroke="var(--c-teal)" stroke-width="1.6"/>
+                  <polygon points="918,162 948,174 948,252 918,264" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.6"/>
+                  <text x="933" y="216" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--c-blue)" transform="rotate(-90 933 216)">B6 ACC</text>
+                  <line x1="948" y1="213" x2="990" y2="213" stroke="var(--c-blue)" stroke-width="2.1" marker-end="url(#ma-bl)"/>
+                  <rect x="996" y="191" width="114" height="44" rx="5" fill="var(--c-blue)" stroke="var(--c-blue)" stroke-width="1.5"/>
+                  <text x="1053" y="210" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="#ffffff">io_out_accType</text>
+                  <text x="1053" y="226" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="#e0edff">[31:0]</text>
 
                   <!-- Elem Output MUX -->
-                  <line x1="894" y1="308" x2="918" y2="308" stroke="var(--svg-wire)" stroke-width="1.6"/>
-                  <path d="M 904 482 L 910 482 L 910 384 L 918 384" fill="none" stroke="var(--svg-wire)" stroke-width="1.6"/>
-                  <polygon points="918,296 948,308 948,388 918,400" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
-                  <text x="933" y="352" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)" transform="rotate(-90 933 352)">B6 ELEM</text>
-                  <line x1="948" y1="348" x2="990" y2="348" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#ma-solid)"/>
-                  <rect x="996" y="326" width="114" height="44" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
-                  <text x="1053" y="345" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-text)">io_out_elemType</text>
-                  <text x="1053" y="361" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">[7:0]</text>
+                  <line x1="894" y1="308" x2="918" y2="308" stroke="var(--c-blue)" stroke-width="1.6"/>
+                  <path d="M 904 482 L 910 482 L 910 384 L 918 384" fill="none" stroke="var(--c-teal)" stroke-width="1.7"/>
+                  <polygon points="918,296 948,308 948,388 918,400" fill="var(--c-teal-bg)" stroke="var(--c-teal)" stroke-width="1.6"/>
+                  <text x="933" y="352" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-teal)" transform="rotate(-90 933 352)">B6 ELEM</text>
+                  <line x1="948" y1="348" x2="990" y2="348" stroke="var(--c-teal)" stroke-width="1.9" marker-end="url(#ma-tl)"/>
+                  <rect x="996" y="326" width="114" height="44" rx="5" fill="var(--c-teal)" stroke="var(--c-teal)" stroke-width="1.6"/>
+                  <text x="1053" y="345" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="#ffffff">io_out_elemType</text>
+                  <text x="1053" y="361" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="#ccfbf1">[7:0]</text>
 
                   <!-- Exp2 Output Pin -->
-                  <rect x="996" y="500" width="114" height="44" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-                  <text x="1053" y="519" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">io_out_exp2</text>
+                  <rect x="996" y="500" width="114" height="44" rx="5" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.6"/>
+                  <text x="1053" y="519" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--c-amber)">io_out_exp2</text>
                   <text x="1053" y="535" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">1-bit (= isExp2)</text>
                 </g>
 
-                <!-- Bottom Monochrome Schematic Legend -->
-                <rect x="10" y="576" width="1100" height="22" fill="var(--svg-box)" stroke="var(--svg-stroke-light)" stroke-width="1"/>
-                <text x="22" y="591" font-family="var(--font-mono)" font-size="9.3" fill="var(--svg-sub)">SCHEMATIC LEGEND:   Solid Wire = Active Data Path   |   Dashed Wire = Control / Flag / EXP_ADD Bypass   |   Trapezoid = MUX   |   Shaded Core = DSP48E2 / EXP2 Output</text>
+                <!-- Bottom Color Legend -->
+                <rect x="10" y="576" width="1100" height="24" rx="4" fill="var(--svg-box)" stroke="var(--svg-stroke-light)" stroke-width="1"/>
+                <rect x="24" y="583" width="10" height="10" rx="2" fill="var(--c-blue)"/>
+                <text x="40" y="592" font-family="var(--font-mono)" font-size="9.3" fill="var(--svg-text)">MAC / DSP48E2 / sat_i8</text>
+                <rect x="194" y="583" width="10" height="10" rx="2" fill="var(--c-violet)"/>
+                <text x="210" y="592" font-family="var(--font-mono)" font-size="9.3" fill="var(--svg-text)">expReg / B2 Pre-Clamp / EXP_S1</text>
+                <rect x="412" y="583" width="10" height="10" rx="2" fill="var(--c-teal)"/>
+                <text x="428" y="592" font-family="var(--font-mono)" font-size="9.3" fill="var(--svg-text)">B5 9b EXP2 / EXP_ADD Sat</text>
+                <rect x="598" y="583" width="10" height="10" rx="2" fill="var(--c-amber)"/>
+                <text x="614" y="592" font-family="var(--font-mono)" font-size="9.3" fill="var(--svg-text)">B1 Control / OPMODE (Dashed)</text>
+                <text x="820" y="592" font-family="var(--font-mono)" font-size="9.3" fill="var(--svg-sub)">Trapezoid = MUX · Click Mode Above to Filter</text>
               </svg>
             </div>
             <div class="diagram-status" id="arch-mode-status"></div>
@@ -871,100 +898,100 @@ sat_i8 = sat_in[31] ? ((&amp;sat_in[30:7]) ? sat_in[7:0] : 8'h80)   // -128
               </div>
               <p class="prose" data-i18n-html="b5_desc"></p>
 
-              <!-- Dedicated Monochrome SVG #3 for Block B5 -->
+              <!-- Dedicated Color-Coded SVG #3 for Block B5 -->
               <div class="diagram-card" style="margin:14px 0 18px;">
                 <div class="diagram-bar">
                   <div class="diagram-title" data-i18n="fig3_title"></div>
                   <span class="rtl-ref">Worked Trace: io_in_exp = -64 (Q5.7 = -0.50) -&gt; exp2_elem = 96 (8'h60)</span>
                 </div>
                 <div class="diagram-canvas">
-                  <svg viewBox="0 0 1060 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monochrome 6-Stage EXP2 9-bit PWL Pipeline">
+                  <svg viewBox="0 0 1060 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Color-Coded 6-Stage EXP2 9-bit PWL Pipeline">
                     <defs>
-                      <marker id="mb5-bw" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                        <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--svg-wire)"/>
+                      <marker id="mb5-tl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-teal)"/>
                       </marker>
                     </defs>
 
                     <!-- Stage 1 -->
-                    <rect x="12" y="18" width="154" height="154" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-                    <rect x="12" y="18" width="154" height="22" fill="var(--svg-inv-bg)"/>
-                    <text x="89" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">STAGE 1 · CLAMP</text>
-                    <text x="89" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--svg-text)">u_clamped[11:0]</text>
+                    <rect x="12" y="18" width="154" height="154" rx="6" fill="var(--svg-panel)" stroke="var(--c-violet)" stroke-width="1.5"/>
+                    <rect x="12" y="18" width="154" height="22" rx="5" fill="var(--c-violet)"/>
+                    <text x="89" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="#ffffff">STAGE 1 · CLAMP</text>
+                    <text x="89" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--c-violet)">u_clamped[11:0]</text>
                     <text x="89" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-sub)">&gt;= 0 -&gt; 12'h000</text>
                     <text x="89" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-sub)">&lt;-2048 -&gt; 12'h800</text>
                     <text x="89" y="112" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-sub)">else exp[11:0]</text>
-                    <rect x="22" y="136" width="134" height="26" fill="var(--svg-box)" stroke="var(--svg-stroke-soft)" stroke-width="1"/>
-                    <text x="89" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--svg-text)">-64 -&gt; 12'hFC0</text>
+                    <rect x="22" y="136" width="134" height="26" rx="4" fill="var(--c-violet-bg)" stroke="var(--c-violet-bd)" stroke-width="1"/>
+                    <text x="89" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--c-violet)">-64 -&gt; 12'hFC0</text>
 
-                    <line x1="166" y1="95" x2="186" y2="95" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#mb5-bw)"/>
+                    <line x1="166" y1="95" x2="186" y2="95" stroke="var(--c-teal)" stroke-width="1.8" marker-end="url(#mb5-tl)"/>
 
                     <!-- Stage 2 -->
-                    <rect x="190" y="18" width="150" height="154" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-                    <rect x="190" y="18" width="150" height="22" fill="var(--svg-inv-bg)"/>
-                    <text x="265" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">STAGE 2 · +2048</text>
-                    <text x="265" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--svg-text)">_u_T[11:0]</text>
-                    <text x="265" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">{~u[11], u[10:0]}</text>
+                    <rect x="190" y="18" width="150" height="154" rx="6" fill="var(--svg-panel)" stroke="var(--c-teal)" stroke-width="1.5"/>
+                    <rect x="190" y="18" width="150" height="22" rx="5" fill="var(--c-teal)"/>
+                    <text x="265" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="#ffffff">STAGE 2 · +2048</text>
+                    <text x="265" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--c-teal)">_u_T[11:0]</text>
+                    <text x="265" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">{~u[11], u[10:0]}</text>
                     <text x="265" y="98" text-anchor="middle" font-family="var(--font-sans)" font-size="9.5" fill="var(--svg-sub)" data-i18n="svg3_not_gate"></text>
                     <text x="265" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">range [0 .. 2048]</text>
-                    <rect x="200" y="136" width="130" height="26" fill="var(--svg-box)" stroke="var(--svg-stroke-soft)" stroke-width="1"/>
-                    <text x="265" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--svg-text)">12'h7C0 (1984)</text>
+                    <rect x="200" y="136" width="130" height="26" rx="4" fill="var(--c-teal-bg)" stroke="var(--c-teal-bd)" stroke-width="1"/>
+                    <text x="265" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--c-teal)">12'h7C0 (1984)</text>
 
-                    <line x1="340" y1="95" x2="360" y2="95" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#mb5-bw)"/>
+                    <line x1="340" y1="95" x2="360" y2="95" stroke="var(--c-teal)" stroke-width="1.8" marker-end="url(#mb5-tl)"/>
 
                     <!-- Stage 3 -->
-                    <rect x="364" y="18" width="156" height="154" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-                    <rect x="364" y="18" width="156" height="22" fill="var(--svg-inv-bg)"/>
-                    <text x="442" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">STAGE 3 · SPLIT</text>
-                    <text x="442" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">_frac_T=(u[11:7]==16)</text>
-                    <text x="442" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-sub)">k = _fT ? 15 : u[10:7]</text>
-                    <text x="442" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-sub)">f8 = _fT ? 128 : u[6:0]</text>
+                    <rect x="364" y="18" width="156" height="154" rx="6" fill="var(--svg-panel)" stroke="var(--c-teal)" stroke-width="1.5"/>
+                    <rect x="364" y="18" width="156" height="22" rx="5" fill="var(--c-teal)"/>
+                    <text x="442" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="#ffffff">STAGE 3 · SPLIT</text>
+                    <text x="442" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-teal)">_frac_T=(u[11:7]==16)</text>
+                    <text x="442" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-text)">k = _fT ? 15 : u[10:7]</text>
+                    <text x="442" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-text)">f8 = _fT ? 128 : u[6:0]</text>
                     <text x="442" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">16 segments on [-16,0]</text>
-                    <rect x="374" y="136" width="136" height="26" fill="var(--svg-box)" stroke="var(--svg-stroke-soft)" stroke-width="1"/>
-                    <text x="442" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--svg-text)">k=15, frac8=64</text>
+                    <rect x="374" y="136" width="136" height="26" rx="4" fill="var(--c-teal-bg)" stroke="var(--c-teal-bd)" stroke-width="1"/>
+                    <text x="442" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--c-teal)">k=15, frac8=64</text>
 
-                    <line x1="520" y1="95" x2="540" y2="95" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#mb5-bw)"/>
+                    <line x1="520" y1="95" x2="540" y2="95" stroke="var(--c-teal)" stroke-width="1.8" marker-end="url(#mb5-tl)"/>
 
                     <!-- Stage 4 -->
-                    <rect x="544" y="18" width="170" height="154" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-                    <rect x="544" y="18" width="170" height="22" fill="var(--svg-inv-bg)"/>
-                    <text x="629" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">STAGE 4 · SHIFT-ADD</text>
-                    <text x="629" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" font-weight="700" fill="var(--svg-text)">hi=(kLo&lt;=1)?f[7:6]</text>
+                    <rect x="544" y="18" width="170" height="154" rx="6" fill="var(--svg-panel)" stroke="var(--c-blue)" stroke-width="1.5"/>
+                    <rect x="544" y="18" width="170" height="22" rx="5" fill="var(--c-blue)"/>
+                    <text x="629" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="#ffffff">STAGE 4 · SHIFT-ADD</text>
+                    <text x="629" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" font-weight="700" fill="var(--c-blue)">hi=(kLo&lt;=1)?f[7:6]</text>
                     <text x="629" y="74" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-text)">   : f &gt;&gt; (7 - k[2:0])</text>
-                    <text x="629" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-sub)">sum9=(1&lt;&lt;k[2:0])+hi</text>
+                    <text x="629" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-text)">sum9=(1&lt;&lt;k[2:0])+hi</text>
                     <text x="629" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">exact pwl &gt;&gt; 16 (9b)</text>
-                    <rect x="554" y="136" width="150" height="26" fill="var(--svg-box)" stroke="var(--svg-stroke-soft)" stroke-width="1"/>
-                    <text x="629" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--svg-text)">128 + 64 = 192</text>
+                    <rect x="554" y="136" width="150" height="26" rx="4" fill="var(--c-blue-bg)" stroke="var(--c-blue-bd)" stroke-width="1"/>
+                    <text x="629" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--c-blue)">128 + 64 = 192</text>
 
-                    <line x1="714" y1="95" x2="734" y2="95" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#mb5-bw)"/>
+                    <line x1="714" y1="95" x2="734" y2="95" stroke="var(--c-teal)" stroke-width="1.8" marker-end="url(#mb5-tl)"/>
 
                     <!-- Stage 5 -->
-                    <rect x="738" y="18" width="144" height="154" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
-                    <rect x="738" y="18" width="144" height="22" fill="var(--svg-inv-bg)"/>
-                    <text x="810" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">STAGE 5 · ROUND</text>
-                    <text x="810" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--svg-text)">p8_sum[7:0]</text>
-                    <text x="810" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-sub)">sum9[8:1] + sum9[0]</text>
+                    <rect x="738" y="18" width="144" height="154" rx="6" fill="var(--svg-panel)" stroke="var(--c-teal)" stroke-width="1.5"/>
+                    <rect x="738" y="18" width="144" height="22" rx="5" fill="var(--c-teal)"/>
+                    <text x="810" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="#ffffff">STAGE 5 · ROUND</text>
+                    <text x="810" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--c-teal)">p8_sum[7:0]</text>
+                    <text x="810" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-text)">sum9[8:1] + sum9[0]</text>
                     <text x="810" y="98" text-anchor="middle" font-family="var(--font-sans)" font-size="9.5" fill="var(--svg-sub)" data-i18n="svg3_round"></text>
                     <text x="810" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">range [1 .. 128]</text>
-                    <rect x="748" y="136" width="124" height="26" fill="var(--svg-box)" stroke="var(--svg-stroke-soft)" stroke-width="1"/>
-                    <text x="810" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--svg-text)">96 + 0 = 96</text>
+                    <rect x="748" y="136" width="124" height="26" rx="4" fill="var(--c-teal-bg)" stroke="var(--c-teal-bd)" stroke-width="1"/>
+                    <text x="810" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--c-teal)">96 + 0 = 96</text>
 
-                    <line x1="882" y1="95" x2="902" y2="95" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#mb5-bw)"/>
+                    <line x1="882" y1="95" x2="902" y2="95" stroke="var(--c-teal)" stroke-width="1.8" marker-end="url(#mb5-tl)"/>
 
                     <!-- Stage 6 -->
-                    <rect x="906" y="18" width="142" height="154" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
-                    <rect x="906" y="18" width="142" height="22" fill="var(--svg-inv-bg)"/>
-                    <text x="977" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">STAGE 6 · GATE</text>
-                    <text x="977" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--svg-text)">exp2_elem[7:0]</text>
-                    <text x="977" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-sub)">!k[3] -&gt; 8'h00</text>
-                    <text x="977" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-sub)">p8[7] -&gt; 8'h7F</text>
-                    <text x="977" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-sub)">else p8_sum</text>
-                    <rect x="916" y="136" width="122" height="26" fill="var(--svg-inv-bg)"/>
-                    <text x="977" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--svg-inv-fg)">96 (8'h60)</text>
+                    <rect x="906" y="18" width="142" height="154" rx="6" fill="var(--c-teal-bg)" stroke="var(--c-teal)" stroke-width="1.8"/>
+                    <rect x="906" y="18" width="142" height="22" rx="5" fill="var(--c-teal)"/>
+                    <text x="977" y="33" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="#ffffff">STAGE 6 · GATE</text>
+                    <text x="977" y="58" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--c-teal)">exp2_elem[7:0]</text>
+                    <text x="977" y="80" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-text)">!k[3] -&gt; 8'h00</text>
+                    <text x="977" y="98" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-text)">p8[7] -&gt; 8'h7F</text>
+                    <text x="977" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-text)">else p8_sum</text>
+                    <rect x="916" y="136" width="122" height="26" rx="4" fill="var(--c-teal)"/>
+                    <text x="977" y="153" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="#ffffff">96 (8'h60)</text>
 
                     <!-- Bottom Identity Proof Bar -->
-                    <rect x="12" y="190" width="1036" height="52" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
-                    <text x="26" y="211" font-family="var(--font-sans)" font-size="11.2" font-weight="700" fill="var(--svg-text)" data-i18n="svg3_foot1"></text>
-                    <text x="26" y="230" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">EXACT IDENTITY: ((intercept[k] + ((frac * slope[k]) &lt;&lt; 10)) + 2^16) &gt;&gt; 17  ===  (pwl_sum9 + 1) &gt;&gt; 1  (0 mismatches over all 2^32 inputs)</text>
+                    <rect x="12" y="190" width="1036" height="52" rx="6" fill="var(--c-teal-bg)" stroke="var(--c-teal-bd)" stroke-width="1.3"/>
+                    <text x="26" y="211" font-family="var(--font-sans)" font-size="11.2" font-weight="700" fill="var(--c-teal)" data-i18n="svg3_foot1"></text>
+                    <text x="26" y="230" font-family="var(--font-mono)" font-size="10" fill="var(--svg-text)">EXACT IDENTITY: ((intercept[k] + ((frac * slope[k]) &lt;&lt; 10)) + 2^16) &gt;&gt; 17  ===  (pwl_sum9 + 1) &gt;&gt; 1  (0 mismatches over all 2^32 inputs)</text>
                   </svg>
                 </div>
               </div>
@@ -1265,7 +1292,7 @@ window.PAGE_I18N = {
     p_out_exp2: "Bằng <code>1'b1</code> khi và chỉ khi <code>io_in_cmd == 3'h1</code>. Dùng để PE chốt <code>reg_0</code> và bật cờ <code>exp2Done</code> đúng một lần.",
 
     s3_title: "Sơ đồ Vi kiến trúc nội bộ (6 Khối con B1 -- B6)",
-    s3_desc: "Sơ đồ nguyên lý đen-trắng dưới đây biểu diễn đầy đủ cấu trúc 6 khối con nội bộ từ cổng vào đến cổng ra. Nhấp chọn từng chế độ lệnh ở thanh công cụ phía trên để cô lập và kiểm tra đúng đường dữ liệu, bộ dồn kênh và khối phần cứng đang hoạt động trong chế độ đó.",
+    s3_desc: "Sơ đồ nguyên lý mã hóa màu theo nhóm chức năng dưới đây biểu diễn đầy đủ cấu trúc 6 khối con nội bộ từ cổng vào đến cổng ra. Nhấp chọn từng chế độ lệnh ở thanh công cụ phía trên để cô lập và kiểm tra đúng đường dữ liệu, bộ dồn kênh và khối phần cứng đang hoạt động trong chế độ đó.",
     fig2_title: "Hình 2 · Sơ đồ Vi kiến trúc Int8MacUnit (B1 -- B6) với bộ lọc đường dẫn theo chế độ",
     mode_all: "Tất cả đường dẫn",
 
@@ -1445,7 +1472,7 @@ window.PAGE_I18N = {
     p_out_exp2: "Asserted (<code>1'b1</code>) iff <code>io_in_cmd == 3'h1</code>. Enables single-shot <code>reg_0</code> latch and sets <code>exp2Done</code> in <code>PE</code>.",
 
     s3_title: "Internal Micro-Architecture Schematic (Sub-Blocks B1 -- B6)",
-    s3_desc: "The monochrome schematic below maps all six internal sub-blocks from boundary inputs to outputs. Click any opcode button in the bar to isolate its active datapath, multiplexers, and control lines.",
+    s3_desc: "The color-coded architectural schematic below maps all six internal sub-blocks from boundary inputs to outputs. Click any opcode button in the bar to isolate its active datapath, multiplexers, and control lines.",
     fig2_title: "Figure 2 · Int8MacUnit Micro-Architecture Schematic (B1 -- B6) with Mode Path Filter",
     mode_all: "All Paths",
 
@@ -1625,7 +1652,7 @@ window.PAGE_I18N = {
     p_out_exp2: "当且仅当 <code>io_in_cmd == 3'h1</code> 时拉高为 <code>1'b1</code>，用于触发 PE 单次写入 <code>reg_0</code> 并置位 <code>exp2Done</code>。",
 
     s3_title: "内部微架构总框图 (子模块 B1 -- B6)",
-    s3_desc: "下方黑白工程原理图完整展示 6 个内部子模块的信号通路。点击上方模式按钮可独立高亮任意指令激活的数据路径与多路选择器。",
+    s3_desc: "下方彩色工程原理图完整展示 6 个内部子模块的信号通路。点击上方模式按钮可独立高亮任意指令激活的数据路径与多路选择器。",
     fig2_title: "图 2 · Int8MacUnit 内部微架构原理图 (B1 -- B6) 与交互式模式滤波",
     mode_all: "全部通路",
 

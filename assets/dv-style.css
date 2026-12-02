@@ -34,25 +34,49 @@
   --inv-bg: #111111;
   --inv-fg: #ffffff;
 
-  /* Color Accent -- RESERVED EXCLUSIVELY FOR TITLES / HEADINGS */
+  /* Color Accent -- Titles & Refined Semantic Indicators */
   --heading-h1: #0f3d91;
   --heading-h2: #174ea6;
   --heading-h3: #1e40af;
 
-  /* 100% Pure Black & White / Grayscale Architecture SVG Tokens */
-  --svg-canvas: #ffffff;
+  /* Semantic Technical Architecture Color Palette (Light Mode) */
+  --svg-canvas: #fafcff;
   --svg-panel: #ffffff;
-  --svg-box: #f5f5f5;
-  --svg-box-hi: #e8e8e8;
-  --svg-stroke: #111111;
-  --svg-stroke-soft: #666666;
-  --svg-stroke-light: #b8b8b8;
-  --svg-wire: #111111;
-  --svg-wire-ctrl: #444444;
-  --svg-text: #000000;
-  --svg-sub: #404040;
-  --svg-inv-bg: #111111;
+  --svg-box: #f4f6fa;
+  --svg-box-hi: #e9eef7;
+  --svg-stroke: #334155;
+  --svg-stroke-soft: #64748b;
+  --svg-stroke-light: #cbd5e1;
+  --svg-wire: #334155;
+  --svg-wire-ctrl: #64748b;
+  --svg-text: #0f172a;
+  --svg-sub: #475569;
+  --svg-inv-bg: #1e293b;
   --svg-inv-fg: #ffffff;
+
+  --c-blue: #1d4ed8;
+  --c-blue-bg: #eff6ff;
+  --c-blue-bd: #93c5fd;
+
+  --c-teal: #0f766e;
+  --c-teal-bg: #f0fdfa;
+  --c-teal-bd: #5eead4;
+
+  --c-violet: #6d28d9;
+  --c-violet-bg: #f5f3ff;
+  --c-violet-bd: #c4b5fd;
+
+  --c-amber: #b45309;
+  --c-amber-bg: #fffbeb;
+  --c-amber-bd: #fcd34d;
+
+  --c-rose: #be123c;
+  --c-rose-bg: #fff1f2;
+  --c-rose-bd: #fda4af;
+
+  --c-slate: #334155;
+  --c-slate-bg: #f1f5f9;
+  --c-slate-bd: #94a3b8;
 
   --radius: 4px;
   --radius-sm: 3px;
@@ -93,25 +117,49 @@
   --inv-bg: #f2f2f2;
   --inv-fg: #0c0c0c;
 
-  /* Color Accent -- RESERVED EXCLUSIVELY FOR TITLES / HEADINGS */
+  /* Color Accent -- Titles & Refined Semantic Indicators */
   --heading-h1: #7cb3ff;
   --heading-h2: #6aa6ff;
   --heading-h3: #90bdff;
 
-  /* 100% Pure Monochrome Dark Architecture SVG Tokens */
-  --svg-canvas: #121212;
-  --svg-panel: #171717;
-  --svg-box: #212121;
-  --svg-box-hi: #2d2d2d;
-  --svg-stroke: #e5e5e5;
-  --svg-stroke-soft: #999999;
-  --svg-stroke-light: #4a4a4a;
-  --svg-wire: #e5e5e5;
-  --svg-wire-ctrl: #a8a8a8;
-  --svg-text: #f5f5f5;
-  --svg-sub: #b5b5b5;
-  --svg-inv-bg: #ececec;
-  --svg-inv-fg: #111111;
+  /* Semantic Technical Architecture Color Palette (Dark Mode) */
+  --svg-canvas: #0d1320;
+  --svg-panel: #131c2e;
+  --svg-box: #1a253b;
+  --svg-box-hi: #22304c;
+  --svg-stroke: #94a3b8;
+  --svg-stroke-soft: #64748b;
+  --svg-stroke-light: #334155;
+  --svg-wire: #cbd5e1;
+  --svg-wire-ctrl: #94a3b8;
+  --svg-text: #f1f5f9;
+  --svg-sub: #94a3b8;
+  --svg-inv-bg: #1e293b;
+  --svg-inv-fg: #f8fafc;
+
+  --c-blue: #60a5fa;
+  --c-blue-bg: rgba(59, 130, 246, 0.16);
+  --c-blue-bd: rgba(96, 165, 250, 0.45);
+
+  --c-teal: #2dd4bf;
+  --c-teal-bg: rgba(45, 212, 191, 0.14);
+  --c-teal-bd: rgba(45, 212, 191, 0.42);
+
+  --c-violet: #a78bfa;
+  --c-violet-bg: rgba(167, 139, 250, 0.16);
+  --c-violet-bd: rgba(167, 139, 250, 0.45);
+
+  --c-amber: #fbbf24;
+  --c-amber-bg: rgba(251, 191, 36, 0.14);
+  --c-amber-bd: rgba(251, 191, 36, 0.42);
+
+  --c-rose: #fb7185;
+  --c-rose-bg: rgba(251, 113, 133, 0.16);
+  --c-rose-bd: rgba(251, 113, 133, 0.44);
+
+  --c-slate: #cbd5e1;
+  --c-slate-bg: rgba(148, 163, 184, 0.12);
+  --c-slate-bd: rgba(148, 163, 184, 0.35);
 }
 
 /* Base Reset & Datasheet Typography */
@@ -862,10 +910,12 @@ h3.section-subhead {
   margin-bottom: 7px;
 }
 
-/* Diagram Frame (100% Black & White Engineering Blueprint) */
+/* Diagram Frame (Crisp Technical Architecture Blueprint) */
 .diagram-card {
   background: var(--bg-surface);
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--border-mid);
+  border-radius: 6px;
+  overflow: hidden;
   margin: 18px 0 22px;
 }
 
@@ -900,17 +950,18 @@ h3.section-subhead {
   font-size: 11px;
   font-weight: 600;
   padding: 4px 10px;
-  border-radius: 2px;
+  border-radius: 4px;
   cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
 }
 .mode-btn:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-muted);
+  border-color: var(--heading-h2);
+  color: var(--heading-h2);
 }
 .mode-btn.active {
-  background: var(--inv-bg);
-  border-color: var(--inv-bg);
-  color: var(--inv-fg);
+  background: var(--heading-h2);
+  border-color: var(--heading-h2);
+  color: #ffffff;
 }
 
 .diagram-canvas {
