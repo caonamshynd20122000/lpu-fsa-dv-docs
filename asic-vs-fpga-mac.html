@@ -4,946 +4,640 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ASIC vs FPGA: Int8MacUnit (Standard Cell vs DSP48E2)</title>
+  <link rel="stylesheet" href="assets/dv-style.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
-
-    :root {
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --subtle: #eef2f7;
-      --border: #d8e1ee;
-      --border-strong: #b6c5da;
-      --text: #0f172a;
-      --text-2: #334155;
-      --muted: #5b6b82;
-      --dim: #7b8ba3;
-
-      --blue: #1d4ed8;
-      --blue-soft: #eff6ff;
-      --blue-bd: #bfdbfe;
-
-      --teal: #0f766e;
-      --teal-soft: #f0fdfa;
-      --teal-bd: #99f6e4;
-
-      --amber: #b45309;
-      --amber-soft: #fffbeb;
-      --amber-bd: #fde68a;
-
-      --rose: #be123c;
-      --rose-soft: #fff1f2;
-      --rose-bd: #fecdd3;
-
-      --violet: #6d28d9;
-      --violet-soft: #f5f3ff;
-      --violet-bd: #ddd6fe;
-
-      --svg-bg: #fafcff;
-      --svg-panel: #ffffff;
-      --svg-box: #f1f5f9;
-      --svg-stroke: #94a3b8;
-      --svg-wire: #475569;
-      --svg-text: #0f172a;
-      --svg-sub: #475569;
-
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-      --radius: 12px;
-      --font-sans: "Be Vietnam Pro", "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-      --font-mono: "JetBrains Mono", "Fira Code", Consolas, ui-monospace, monospace;
-    }
-
-    [data-theme="dark"] {
-      --bg: #0b1120;
-      --surface: #111827;
-      --subtle: #172033;
-      --border: #233047;
-      --border-strong: #364a6c;
-      --text: #eef2f9;
-      --text-2: #cbd5e1;
-      --muted: #94a3b8;
-      --dim: #64748b;
-
-      --blue: #60a5fa;
-      --blue-soft: rgba(59, 130, 246, 0.14);
-      --blue-bd: rgba(96, 165, 250, 0.35);
-
-      --teal: #2dd4bf;
-      --teal-soft: rgba(45, 212, 191, 0.12);
-      --teal-bd: rgba(45, 212, 191, 0.32);
-
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.13);
-      --amber-bd: rgba(251, 191, 36, 0.34);
-
-      --rose: #fb7185;
-      --rose-soft: rgba(251, 113, 133, 0.14);
-      --rose-bd: rgba(251, 113, 133, 0.35);
-
-      --violet: #a78bfa;
-      --violet-soft: rgba(167, 139, 250, 0.14);
-      --violet-bd: rgba(167, 139, 250, 0.35);
-
-      --svg-bg: #0d1424;
-      --svg-panel: #131d31;
-      --svg-box: #1a2740;
-      --svg-stroke: #475569;
-      --svg-wire: #94a3b8;
-      --svg-text: #f1f5f9;
-      --svg-sub: #94a3b8;
-
-      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 15px;
-      line-height: 1.72;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    code, .mono {
-      font-family: var(--font-mono);
-      font-size: 0.87em;
-      font-variant-numeric: tabular-nums;
-    }
-
-    p code, li code, td code {
-      background: var(--subtle);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 1px 6px;
-      color: var(--blue);
-      font-weight: 500;
-    }
-
-    /* Sticky Topbar */
-    .topbar {
+    /* Standalone Appendix Topbar & Mode Filter Extensions (Strict Monochrome) */
+    .apx-topbar {
       position: sticky;
       top: 0;
-      z-index: 40;
-      height: 58px;
-      background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      z-index: 45;
+      height: 54px;
+      background: var(--bg-surface);
+      border-bottom: 1.5px solid var(--border-strong);
       padding: 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
     }
-    [data-theme="dark"] .topbar { background: rgba(15, 23, 42, 0.90); }
-
-    .brand-row {
+    .apx-brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .brand-pill {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, #2563eb, #0d9488);
-      color: #ffffff;
-    }
-
-    .topbar-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .lang-switch {
-      display: inline-flex;
-      background: var(--subtle);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 4.5px 11px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .lang-btn.active {
-      background: var(--surface);
-      color: var(--blue);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-    }
-
-    .theme-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-2);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .theme-btn:hover { border-color: var(--blue); color: var(--blue); }
-
-    /* Container */
-    .wrap {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 28px 28px 72px;
-    }
-
-    .hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px 30px;
-      box-shadow: var(--shadow);
-      margin-bottom: 24px;
-    }
-    .kicker {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--blue);
-      margin-bottom: 8px;
-    }
-    h1 {
-      margin: 0 0 10px;
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-    }
-    .lead {
-      margin: 0 0 18px;
-      font-size: 15.5px;
-      color: var(--text-2);
-      max-width: 940px;
-    }
-
-    .tldr-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .tldr-card {
-      border-radius: 10px;
-      padding: 16px 18px;
-      border: 1.5px solid var(--border);
-    }
-    .tldr-fpga { background: var(--amber-soft); border-color: var(--amber-bd); }
-    .tldr-asic { background: var(--teal-soft); border-color: var(--teal-bd); }
-    .tldr-title {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .tldr-fpga .tldr-title { color: var(--amber); }
-    .tldr-asic .tldr-title { color: var(--teal); }
-    .tldr-card p { margin: 0; font-size: 13.8px; color: var(--text-2); }
-
-    /* Sections */
-    .sec { margin-bottom: 36px; }
-    .sec-head {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1.5px solid var(--border);
-      margin-bottom: 16px;
-    }
-    .sec-num {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--blue);
-      background: var(--blue-soft);
-      border: 1px solid var(--blue-bd);
-      padding: 2px 8px;
-      border-radius: 5px;
-    }
-    .sec-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-    }
-    .prose {
-      margin: 0 0 14px;
-      color: var(--text-2);
-      max-width: 940px;
-    }
-
-    /* Diagram Card */
-    .diag {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      margin: 14px 0 20px;
-    }
-    .diag-bar {
-      padding: 12px 18px;
-      background: var(--subtle);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .diag-title { font-size: 13.8px; font-weight: 700; color: var(--text); }
-    .diag-canvas {
-      background: var(--svg-bg);
-      padding: 16px;
-      overflow-x: auto;
-    }
-    .diag-canvas svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      min-width: 820px;
-    }
-    .diag-foot {
-      padding: 11px 18px;
-      border-top: 1px solid var(--border);
       font-size: 13px;
-      color: var(--text-2);
-      background: var(--surface);
-    }
-
-    /* Mode Buttons for Interactive ASIC Diagram */
-    .mode-pills { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-    .mode-btn {
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text-2);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
       font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .mode-btn:hover { border-color: var(--teal); color: var(--teal); }
-    .mode-btn.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
-
-    .asic-svg .dim { transition: opacity 0.2s ease; }
-    .asic-svg[data-mode="mac"] .dim:not(.m-mac)       { opacity: 0.16; }
-    .asic-svg[data-mode="exp2"] .dim:not(.m-exp2)     { opacity: 0.16; }
-    .asic-svg[data-mode="expadd"] .dim:not(.m-expadd) { opacity: 0.16; }
-    .asic-svg[data-mode="exps1"] .dim:not(.m-exps1)   { opacity: 0.16; }
-
-    /* Cards & Tables */
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin: 14px 0 18px;
-    }
-    .step-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-    }
-    .step-tag {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--teal);
-      background: var(--teal-soft);
-      border: 1px solid var(--teal-bd);
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 5px;
-      margin-bottom: 8px;
-    }
-    .step-card h3 { margin: 0 0 6px; font-size: 15px; }
-    .step-card p { margin: 0; font-size: 13.4px; color: var(--text-2); }
-
-    .table-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow-x: auto;
-      box-shadow: var(--shadow);
-      margin: 14px 0 18px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      font-variant-numeric: tabular-nums;
-    }
-    th {
-      background: var(--subtle);
       color: var(--text);
-      font-weight: 700;
-      text-align: left;
-      padding: 11px 14px;
-      border-bottom: 1.5px solid var(--border);
+      min-width: 0;
     }
-    td {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text-2);
-      vertical-align: top;
-    }
-    tr:last-child td { border-bottom: none; }
-
-    .code-box {
-      background: var(--subtle);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--teal);
-      border-radius: 8px;
-      padding: 14px 18px;
+    .apx-badge {
       font-family: var(--font-mono);
-      font-size: 12.6px;
-      line-height: 1.65;
-      color: var(--text);
-      overflow-x: auto;
-      white-space: pre;
-      margin: 14px 0;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+      border-radius: 2px;
+      flex-shrink: 0;
     }
-
-    .callout {
-      border-radius: 10px;
-      padding: 16px 20px;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--blue);
-      background: var(--blue-soft);
-      margin: 14px 0;
+    .apx-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
     }
-    .callout-title { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
-    .callout p { margin: 0; font-size: 13.8px; color: var(--text-2); }
-
-    @media (max-width: 900px) {
-      .tldr-grid, .steps-grid { grid-template-columns: 1fr; }
-      .wrap { padding: 20px 14px 56px; }
-      .topbar { padding: 0 14px; }
+    .apx-nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--border-mid);
+    }
+    .apx-nav-links a:hover {
+      color: var(--ink);
+      border-bottom: 1px solid var(--ink);
+    }
+    .asic-svg .dim { transition: opacity 0.18s ease; }
+    .asic-svg[data-mode="mac"] .dim:not(.m-mac)       { opacity: 0.14; }
+    .asic-svg[data-mode="exp2"] .dim:not(.m-exp2)     { opacity: 0.14; }
+    .asic-svg[data-mode="expadd"] .dim:not(.m-expadd) { opacity: 0.14; }
+    .asic-svg[data-mode="exps1"] .dim:not(.m-exps1)   { opacity: 0.14; }
+    @media (max-width: 760px) {
+      .apx-topbar { padding: 0 12px; }
+      .apx-nav-links { display: none; }
     }
   </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand-row">
-    <span class="brand-pill">ASIC vs FPGA</span>
+<header class="apx-topbar">
+  <div class="apx-brand">
+    <span class="apx-badge">ASIC vs FPGA</span>
     <span data-i18n="top_title"></span>
+    <span class="apx-nav-links">
+      <span>|</span>
+      <a href="index.html" data-i18n="nav_home"></a>
+      <a href="alpha/int8-mac-unit.html" data-i18n="nav_spec"></a>
+    </span>
   </div>
-  <div class="topbar-controls">
+  <div class="topbar-right">
     <div class="lang-switch" role="group" aria-label="Language">
       <button type="button" class="lang-btn" data-lang="vi">VI</button>
       <button type="button" class="lang-btn" data-lang="en">EN</button>
       <button type="button" class="lang-btn" data-lang="zh">中文</button>
     </div>
-    <button type="button" class="theme-btn" id="theme-btn">Dark</button>
+    <button type="button" class="theme-toggle-btn" id="theme-btn">Dark</button>
   </div>
 </header>
 
-<main class="wrap">
-  <!-- HERO -->
-  <section class="hero">
-    <div class="kicker" data-i18n="hero_kicker"></div>
-    <h1 data-i18n="hero_h1"></h1>
-    <p class="lead" data-i18n-html="hero_lead"></p>
-
-    <div class="tldr-grid">
-      <div class="tldr-card tldr-fpga">
-        <div class="tldr-title" data-i18n="tldr_fpga_t"></div>
-        <p data-i18n-html="tldr_fpga_p"></p>
+<main class="dv-content">
+  <div class="doc-sheet">
+    <!-- FORMAL DATASHEET HEADER -->
+    <section class="doc-hero">
+      <div class="doc-meta-top">
+        <div class="doc-kicker" data-i18n="hero_kicker"></div>
+        <span class="doc-id-pill">DOC-ID: FSA-ALPHA-APX-01 · REV 2.0</span>
       </div>
-      <div class="tldr-card tldr-asic">
-        <div class="tldr-title" data-i18n="tldr_asic_t"></div>
-        <p data-i18n-html="tldr_asic_p"></p>
-      </div>
-    </div>
-  </section>
+      <h1 class="doc-title" data-i18n="hero_h1"></h1>
+      <p class="doc-lead" data-i18n-html="hero_lead"></p>
 
-  <!-- SECTION 1: SIDE-BY-SIDE FPGA DSP48E2 vs ASIC STANDARD CELLS -->
-  <section class="sec">
-    <div class="sec-head">
-      <span class="sec-num">01</span>
-      <h2 class="sec-title" data-i18n="s1_title"></h2>
-    </div>
-    <p class="prose" data-i18n-html="s1_p"></p>
-
-    <div class="diag">
-      <div class="diag-bar">
-        <div class="diag-title" data-i18n="fig1_title"></div>
-        <span class="mono" style="font-size:11.5px;color:var(--muted);">P = A(13b) * B(8b) + C(32b)</span>
-      </div>
-      <div class="diag-canvas">
-        <svg viewBox="0 0 1080 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FPGA DSP48E2 vs ASIC Standard Cell Multiplier-Adder">
-          <defs>
-            <marker id="a-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--amber)"/>
-            </marker>
-            <marker id="a-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--teal)"/>
-            </marker>
-          </defs>
-
-          <!-- LEFT PANEL: FPGA DSP48E2 -->
-          <rect x="14" y="14" width="504" height="392" rx="12" fill="var(--svg-panel)" stroke="var(--amber)" stroke-width="1.8"/>
-          <rect x="14" y="14" width="504" height="38" rx="12" fill="var(--amber-soft)"/>
-          <text x="32" y="38" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--amber)" data-i18n="svg1_left_h"></text>
-
-          <!-- Unused / Fixed Hard Silicon blocks inside DSP48E2 -->
-          <rect x="34" y="68" width="464" height="278" rx="10" fill="var(--svg-box)" stroke="var(--amber)" stroke-width="1.4" stroke-dasharray="5 3"/>
-          <text x="48" y="88" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--amber)">Hard-Wired Xilinx DSP48E2 Tile (Fixed Silicon on VU9P)</text>
-
-          <!-- Idle / Bypassed blocks -->
-          <rect x="48" y="102" width="132" height="46" rx="6" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-dasharray="3 3" opacity="0.65"/>
-          <text x="114" y="122" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--dim)">D[26:0] Pre-Add</text>
-          <text x="114" y="138" text-anchor="middle" font-family="var(--font-sans)" font-size="9.5" fill="var(--rose)" data-i18n="svg1_unused"></text>
-
-          <rect x="194" y="102" width="144" height="46" rx="6" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-dasharray="3 3" opacity="0.65"/>
-          <text x="266" y="122" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--dim)">AREG..PREG (10 FFs)</text>
-          <text x="266" y="138" text-anchor="middle" font-family="var(--font-sans)" font-size="9.5" fill="var(--rose)" data-i18n="svg1_bypassed"></text>
-
-          <rect x="352" y="102" width="132" height="46" rx="6" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-dasharray="3 3" opacity="0.65"/>
-          <text x="418" y="122" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--dim)">Pattern Detect</text>
-          <text x="418" y="138" text-anchor="middle" font-family="var(--font-sans)" font-size="9.5" fill="var(--rose)" data-i18n="svg1_unused"></text>
-
-          <!-- Oversized 27x18 Multiplier -->
-          <rect x="48" y="164" width="204" height="86" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
-          <text x="150" y="185" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--amber)">27 x 18 Hard Multiplier</text>
-          <rect x="64" y="196" width="84" height="42" rx="5" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.3"/>
-          <text x="106" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">13 x 8</text>
-          <text x="106" y="229" text-anchor="middle" font-family="var(--font-sans)" font-size="9" fill="var(--teal)" data-i18n="svg1_used_part"></text>
-          <text x="198" y="216" text-anchor="middle" font-family="var(--font-sans)" font-size="9.5" fill="var(--muted)" data-i18n="svg1_empty_bits1"></text>
-          <text x="198" y="231" text-anchor="middle" font-family="var(--font-sans)" font-size="9.5" fill="var(--muted)" data-i18n="svg1_empty_bits2"></text>
-
-          <line x1="252" y1="207" x2="286" y2="207" stroke="var(--amber)" stroke-width="1.8" marker-end="url(#a-amb)"/>
-
-          <!-- 48-bit ALU + OPMODE -->
-          <rect x="292" y="164" width="192" height="86" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
-          <text x="388" y="186" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--amber)">48-bit Hard ALU</text>
-          <text x="388" y="205" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-text)">W / Z / Y / X MUX</text>
-          <text x="388" y="223" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-sub)">OPMODE = 0x035/005/033</text>
-          <text x="388" y="239" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--amber)">Output: P[47:0]</text>
-
-          <!-- Inputs / Reason note inside FPGA -->
-          <rect x="48" y="266" width="436" height="66" rx="7" fill="var(--surface)" stroke="var(--amber-bd)"/>
-          <text x="62" y="287" font-family="var(--font-sans)" font-size="11.5" font-weight="700" fill="var(--amber)" data-i18n="svg1_fpga_why_t"></text>
-          <text x="62" y="305" font-family="var(--font-sans)" font-size="10.8" fill="var(--svg-sub)" data-i18n="svg1_fpga_why_1"></text>
-          <text x="62" y="321" font-family="var(--font-sans)" font-size="10.8" fill="var(--svg-sub)" data-i18n="svg1_fpga_why_2"></text>
-
-          <text x="266" y="376" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--rose)" data-i18n="svg1_fpga_warn"></text>
-
-          <!-- CENTER DIVIDER -->
-          <text x="540" y="212" text-anchor="middle" font-family="var(--font-mono)" font-size="14" font-weight="700" fill="var(--muted)">VS</text>
-
-          <!-- RIGHT PANEL: ASIC STANDARD CELLS -->
-          <rect x="562" y="14" width="504" height="392" rx="12" fill="var(--svg-panel)" stroke="var(--teal)" stroke-width="1.8"/>
-          <rect x="562" y="14" width="504" height="38" rx="12" fill="var(--teal-soft)"/>
-          <text x="580" y="38" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--teal)" data-i18n="svg1_right_h"></text>
-
-          <rect x="582" y="68" width="464" height="278" rx="10" fill="var(--svg-box)" stroke="var(--teal)" stroke-width="1.4"/>
-          <text x="596" y="88" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--teal)">Synthesized Standard Cells (Synopsys DC / Cadence Genus)</text>
-
-          <!-- Stage 1: Booth Radix-4 -->
-          <rect x="596" y="106" width="134" height="122" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5"/>
-          <text x="663" y="128" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--teal)">1. Booth-4 Gen</text>
-          <text x="663" y="147" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">A[12:0] x B[7:0]</text>
-          <text x="663" y="167" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg1_booth1"></text>
-          <text x="663" y="183" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg1_booth2"></text>
-          <text x="663" y="212" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--teal)">NAND / XOR / MUX</text>
-
-          <line x1="730" y1="167" x2="754" y2="167" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#a-teal)"/>
-
-          <!-- Stage 2: Wallace / Dadda CSA Tree -->
-          <rect x="760" y="106" width="136" height="122" rx="8" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.5"/>
-          <text x="828" y="128" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--blue)">2. CSA Tree</text>
-          <text x="828" y="147" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">Wallace / Dadda</text>
-          <text x="828" y="167" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg1_csa1"></text>
-          <text x="828" y="183" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg1_csa2"></text>
-          <text x="828" y="212" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--blue)">3:2 FA / 4:2 Comp</text>
-
-          <line x1="896" y1="167" x2="918" y2="167" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#a-teal)"/>
-
-          <!-- Stage 3: Parallel Prefix Adder -->
-          <rect x="924" y="106" width="108" height="122" rx="8" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.5"/>
-          <text x="978" y="128" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--violet)">3. CPA</text>
-          <text x="978" y="147" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" fill="var(--svg-text)">33-bit Prefix</text>
-          <text x="978" y="167" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)">Kogge-Stone /</text>
-          <text x="978" y="183" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)">Brent-Kung</text>
-          <text x="978" y="212" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--violet)">sum[32:0]</text>
-
-          <!-- C input arrow feeding CSA directly -->
-          <path d="M 828 248 L 828 232" fill="none" stroke="var(--blue)" stroke-width="1.8" marker-end="url(#a-teal)"/>
-          <text x="828" y="261" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--blue)" data-i18n="svg1_fma"></text>
-
-          <!-- ASIC Advantage box -->
-          <rect x="596" y="272" width="436" height="60" rx="7" fill="var(--surface)" stroke="var(--teal-bd)"/>
-          <text x="610" y="293" font-family="var(--font-sans)" font-size="11.5" font-weight="700" fill="var(--teal)" data-i18n="svg1_asic_why_t"></text>
-          <text x="610" y="311" font-family="var(--font-sans)" font-size="10.8" fill="var(--svg-sub)" data-i18n="svg1_asic_why_1"></text>
-          <text x="610" y="325" font-family="var(--font-sans)" font-size="10.8" fill="var(--svg-sub)" data-i18n="svg1_asic_why_2"></text>
-
-          <text x="814" y="376" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--teal)" data-i18n="svg1_asic_ok"></text>
-        </svg>
-      </div>
-    </div>
-
-    <div class="steps-grid">
-      <div class="step-card">
-        <span class="step-tag">CELL 1 · MULTIPLIER</span>
-        <h3 data-i18n="c1_h"></h3>
-        <p data-i18n-html="c1_p"></p>
-      </div>
-      <div class="step-card">
-        <span class="step-tag">CELL 2 · ADDER / FMA</span>
-        <h3 data-i18n="c2_h"></h3>
-        <p data-i18n-html="c2_p"></p>
-      </div>
-      <div class="step-card">
-        <span class="step-tag">CELL 3 · MUX &amp; SHIFT</span>
-        <h3 data-i18n="c3_h"></h3>
-        <p data-i18n-html="c3_p"></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 2: FULL ASIC PURE MICRO-ARCHITECTURE (INTERACTIVE 4 MODES) -->
-  <section class="sec">
-    <div class="sec-head">
-      <span class="sec-num">02</span>
-      <h2 class="sec-title" data-i18n="s2_title"></h2>
-    </div>
-    <p class="prose" data-i18n-html="s2_p"></p>
-
-    <div class="diag">
-      <div class="diag-bar">
-        <div class="diag-title" data-i18n="fig2_title"></div>
-        <div class="mode-pills" id="asic-mode-btns">
-          <button type="button" class="mode-btn active" data-m="all" data-i18n="m_all"></button>
-          <button type="button" class="mode-btn" data-m="mac">0: MAC</button>
-          <button type="button" class="mode-btn" data-m="exp2">1: EXP2</button>
-          <button type="button" class="mode-btn" data-m="expadd">2: EXP_ADD</button>
-          <button type="button" class="mode-btn" data-m="exps1">3: EXP_S1</button>
+      <div class="dual-grid">
+        <div class="dual-box">
+          <div class="dual-box-title" data-i18n="tldr_fpga_t"></div>
+          <p data-i18n-html="tldr_fpga_p"></p>
+        </div>
+        <div class="dual-box">
+          <div class="dual-box-title" data-i18n="tldr_asic_t"></div>
+          <p data-i18n-html="tldr_asic_p"></p>
         </div>
       </div>
-      <div class="diag-canvas">
-        <svg id="asic-arch-svg" class="asic-svg" data-mode="all" viewBox="0 0 1080 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pure ASIC Standard-Cell Micro-Architecture of Int8MacUnit">
-          <defs>
-            <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--blue)"/>
-            </marker>
-            <marker id="at" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--teal)"/>
-            </marker>
-            <marker id="av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--violet)"/>
-            </marker>
-          </defs>
+    </section>
 
-          <!-- Outer ASIC Module Frame -->
-          <rect x="136" y="14" width="804" height="452" rx="12" fill="var(--svg-panel)" stroke="var(--teal)" stroke-width="1.6"/>
-          <text x="152" y="36" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--teal)">module Int8MacUnit -- Pure ASIC Standard-Cell Architecture (0 DSP48E2, 0 OPMODE)</text>
-
-          <!-- Inputs -->
-          <g class="dim m-mac m-exp2">
-            <rect x="12" y="70" width="108" height="34" rx="6" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.3"/>
-            <text x="66" y="91" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--blue)">io_in_a[7:0]</text>
-            <line x1="120" y1="87" x2="318" y2="87" stroke="var(--blue)" stroke-width="1.8" marker-end="url(#ab)"/>
-          </g>
-
-          <g class="dim m-mac m-exp2 m-exps1">
-            <rect x="12" y="144" width="108" height="34" rx="6" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.3"/>
-            <text x="66" y="165" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--blue)">io_in_b[7:0]</text>
-            <line x1="120" y1="161" x2="394" y2="161" stroke="var(--blue)" stroke-width="1.8" marker-end="url(#ab)"/>
-          </g>
-
-          <g class="dim m-mac m-exp2 m-expadd">
-            <rect x="12" y="232" width="108" height="34" rx="6" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.3"/>
-            <text x="66" y="253" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--blue)">io_in_c[31:0]</text>
-            <line x1="120" y1="249" x2="544" y2="249" stroke="var(--blue)" stroke-width="1.8" marker-end="url(#ab)"/>
-          </g>
-
-          <g class="dim m-exp2 m-expadd m-exps1">
-            <rect x="12" y="346" width="108" height="34" rx="6" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.4"/>
-            <text x="66" y="367" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--violet)">io_in_exp[31:0]</text>
-            <!-- to Pre-Clamper -->
-            <path d="M 120 363 L 154 363 L 154 126 L 172 126" fill="none" stroke="var(--violet)" stroke-width="1.8" marker-end="url(#av)"/>
-            <!-- to EXP2 -->
-            <line x1="154" y1="363" x2="174" y2="363" stroke="var(--violet)" stroke-width="1.8" marker-end="url(#av)"/>
-            <circle cx="154" cy="363" r="3.5" fill="var(--violet)"/>
-          </g>
-
-          <!-- EXP_ADD direct path io_in_exp -> Add MUX -->
-          <g class="dim m-expadd">
-            <path d="M 154 286 L 520 286 L 520 202 L 544 202" fill="none" stroke="var(--violet)" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#av)"/>
-            <circle cx="154" cy="286" r="3" fill="var(--violet)"/>
-            <text x="240" y="279" font-family="var(--font-mono)" font-size="10" fill="var(--violet)">EXP_ADD: sext33(io_in_exp) -&gt; bypasses Multiplier!</text>
-          </g>
-
-          <!-- Pre-Clamper -->
-          <g class="dim m-exps1 m-exp2">
-            <rect x="178" y="96" width="122" height="58" rx="7" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.4"/>
-            <text x="239" y="117" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--violet)">Pre-Clamp</text>
-            <text x="239" y="133" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">[-2049, +2049]</text>
-            <text x="239" y="146" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">~45 GE (13b)</text>
-          </g>
-          <g class="dim m-exps1">
-            <line x1="300" y1="120" x2="318" y2="120" stroke="var(--violet)" stroke-width="1.7" marker-end="url(#av)"/>
-          </g>
-
-          <!-- MUX Mult-A -->
-          <g class="dim m-mac m-exp2 m-exps1">
-            <rect x="322" y="70" width="54" height="68" rx="6" fill="var(--svg-box)" stroke="var(--blue)" stroke-width="1.3"/>
-            <text x="349" y="100" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--blue)">MUX2</text>
-            <text x="349" y="116" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">13-bit</text>
-            <line x1="376" y1="104" x2="394" y2="104" stroke="var(--blue)" stroke-width="1.8" marker-end="url(#ab)"/>
-          </g>
-
-          <!-- SHARED 13x8 MULTIPLIER (ASIC Standard Cells) -->
-          <g class="dim m-mac m-exp2 m-exps1">
-            <rect x="398" y="64" width="134" height="122" rx="9" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/>
-            <text x="465" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--teal)">1x Shared MULT</text>
-            <text x="465" y="107" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--svg-text)">13b x 8b Signed</text>
-            <text x="465" y="128" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)">Booth-4 + Wallace</text>
-            <text x="465" y="145" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--teal)">Out: mult[20:0]</text>
-            <text x="465" y="168" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--muted)">~580 GE</text>
-          </g>
-
-          <!-- Mult output -> Add MUX & s1Clamped -->
-          <g class="dim m-mac m-exp2">
-            <path d="M 532 135 L 544 135 L 544 176" fill="none" stroke="var(--teal)" stroke-width="1.8"/>
-            <line x1="532" y1="176" x2="544" y2="176" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#at)"/>
-          </g>
-          <g class="dim m-exps1">
-            <path d="M 532 96 L 732 96" fill="none" stroke="var(--violet)" stroke-width="1.8" marker-end="url(#av)"/>
-            <text x="630" y="89" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--violet)">EXP_S1: mult[20:0] (no adder needed!)</text>
-          </g>
-
-          <!-- SHARED 33-BIT ADDER -->
-          <g class="dim m-mac m-exp2 m-expadd">
-            <rect x="548" y="162" width="154" height="108" rx="9" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/>
-            <text x="625" y="185" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--blue)">1x Shared ADDER</text>
-            <text x="625" y="204" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">33-bit Signed CPA</text>
-            <text x="625" y="224" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)">MAC: C + mult</text>
-            <text x="625" y="239" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)">ADD: C + exp</text>
-            <text x="625" y="258" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--muted)">~360 GE (sum[32:0])</text>
-          </g>
-
-          <!-- Post Clamp/Sat -->
-          <g class="dim m-exps1">
-            <rect x="738" y="72" width="132" height="50" rx="7" fill="var(--svg-box)" stroke="var(--violet)" stroke-width="1.4"/>
-            <text x="804" y="93" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--violet)">s1Clamped</text>
-            <text x="804" y="110" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">clamp [-2048, 0]</text>
-          </g>
-
-          <g class="dim m-expadd">
-            <line x1="702" y1="196" x2="734" y2="196" stroke="var(--blue)" stroke-width="1.7" marker-end="url(#ab)"/>
-            <rect x="738" y="170" width="132" height="50" rx="7" fill="var(--svg-box)" stroke="var(--teal)" stroke-width="1.4"/>
-            <text x="804" y="191" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--teal)">addResult</text>
-            <text x="804" y="208" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">sat32 via sum[32:31]</text>
-          </g>
-
-          <g class="dim m-mac m-expadd">
-            <line x1="702" y1="248" x2="734" y2="248" stroke="var(--blue)" stroke-width="1.7" marker-end="url(#ab)"/>
-            <rect x="738" y="228" width="132" height="50" rx="7" fill="var(--svg-box)" stroke="var(--blue)" stroke-width="1.4"/>
-            <text x="804" y="249" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--blue)">sat_i8 [7:0]</text>
-            <text x="804" y="266" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">clamp [-128, +127]</text>
-          </g>
-
-          <!-- PARALLEL 9-BIT EXP2 ENGINE -->
-          <g class="dim m-exp2">
-            <rect x="178" y="324" width="692" height="114" rx="9" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.8"/>
-            <text x="194" y="346" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--teal)">Parallel 9-Bit Multiplier-Free EXP2 (Standard-Cell Shifter + 9b Adder, ~115 GE)</text>
-
-            <rect x="194" y="358" width="150" height="64" rx="6" fill="var(--svg-panel)" stroke="var(--teal-bd)"/>
-            <text x="269" y="381" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">Clamp + Flip MSB</text>
-            <text x="269" y="401" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">1x INV gate (+2048)</text>
-
-            <line x1="344" y1="390" x2="368" y2="390" stroke="var(--teal)" stroke-width="1.6" marker-end="url(#at)"/>
-
-            <rect x="372" y="358" width="150" height="64" rx="6" fill="var(--svg-panel)" stroke="var(--teal-bd)"/>
-            <text x="447" y="381" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">k[3:0] &amp; frac8[7:0]</text>
-            <text x="447" y="401" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">wire slice + 1 MUX</text>
-
-            <line x1="522" y1="390" x2="546" y2="390" stroke="var(--teal)" stroke-width="1.6" marker-end="url(#at)"/>
-
-            <rect x="550" y="358" width="146" height="64" rx="6" fill="var(--svg-panel)" stroke="var(--teal-bd)"/>
-            <text x="623" y="381" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">Shift + 9b Add</text>
-            <text x="623" y="401" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--teal)">0 multipliers!</text>
-
-            <line x1="696" y1="390" x2="720" y2="390" stroke="var(--teal)" stroke-width="1.6" marker-end="url(#at)"/>
-
-            <rect x="724" y="358" width="132" height="64" rx="6" fill="var(--svg-panel)" stroke="var(--teal-bd)"/>
-            <text x="790" y="381" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">Round &amp; Gate</text>
-            <text x="790" y="401" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--teal)">exp2_elem[7:0]</text>
-          </g>
-
-          <!-- Output MUXes & Pins -->
-          <g class="dim m-mac m-exp2 m-expadd m-exps1">
-            <rect x="892" y="132" width="32" height="86" rx="6" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.4"/>
-            <text x="908" y="179" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--blue)" transform="rotate(-90 908 179)">MUX</text>
-            <line x1="924" y1="175" x2="954" y2="175" stroke="var(--blue)" stroke-width="1.8" marker-end="url(#ab)"/>
-            <rect x="958" y="153" width="110" height="44" rx="6" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.4"/>
-            <text x="1013" y="172" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--blue)">io_out_accType</text>
-            <text x="1013" y="188" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">[31:0]</text>
-
-            <rect x="892" y="274" width="32" height="86" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.4"/>
-            <text x="908" y="321" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--teal)" transform="rotate(-90 908 321)">MUX</text>
-            <line x1="924" y1="317" x2="954" y2="317" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#at)"/>
-            <rect x="958" y="295" width="110" height="44" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.4"/>
-            <text x="1013" y="314" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--teal)">io_out_elemType</text>
-            <text x="1013" y="330" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">[7:0]</text>
-          </g>
-        </svg>
+    <!-- IN-PAGE TOC -->
+    <nav class="doc-toc" aria-label="Appendix Sections">
+      <div class="doc-toc-label" data-i18n="toc_lbl"></div>
+      <div class="doc-toc-links">
+        <a href="#sec-01"><span class="toc-num">01</span><span data-i18n="toc_01"></span></a>
+        <a href="#sec-02"><span class="toc-num">02</span><span data-i18n="toc_02"></span></a>
+        <a href="#sec-03"><span class="toc-num">03</span><span data-i18n="toc_03"></span></a>
+        <a href="#sec-04"><span class="toc-num">04</span><span data-i18n="toc_04"></span></a>
+        <a href="#sec-05"><span class="toc-num">05</span><span data-i18n="toc_05"></span></a>
       </div>
-      <div class="diag-foot" id="asic-mode-foot"></div>
-    </div>
-  </section>
+    </nav>
 
-  <!-- SECTION 3: ASIC SILICON AREA COMPARISON (OLD FIRRTL 3-MULT vs NEW 1-MULT) -->
-  <section class="sec">
-    <div class="sec-head">
-      <span class="sec-num">03</span>
-      <h2 class="sec-title" data-i18n="s3_title"></h2>
-    </div>
-    <p class="prose" data-i18n-html="s3_p"></p>
-
-    <div class="diag">
-      <div class="diag-bar">
-        <div class="diag-title" data-i18n="fig3_title"></div>
-        <span class="mono" style="font-size:11.5px;color:var(--teal);font-weight:700;">1,024 PEs (32x32 SystolicArray)</span>
+    <!-- SECTION 01: SIDE-BY-SIDE FPGA DSP48E2 vs ASIC STANDARD CELLS -->
+    <section class="doc-section" id="sec-01">
+      <div class="sec-header">
+        <span class="sec-num">01</span>
+        <h2 class="sec-title" data-i18n="s1_title"></h2>
       </div>
-      <div class="diag-canvas">
-        <svg viewBox="0 0 1060 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ASIC Gate Count Comparison: Old 3-Multiplier vs New Shared 1-Multiplier">
-          <!-- Bar 1: Old FIRRTL -->
-          <text x="20" y="34" font-family="var(--font-sans)" font-size="13.5" font-weight="700" fill="var(--rose)" data-i18n="svg3_old_lbl"></text>
+      <p class="prose" data-i18n-html="s1_p1"></p>
+      <p class="prose" data-i18n-html="s1_p2"></p>
 
-          <rect x="20" y="48" width="110" height="46" rx="5" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.4"/>
-          <text x="75" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rose)">8x8 Mult</text>
-          <text x="75" y="84" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">~350 GE</text>
+      <!-- FIGURE 1: 100% BLACK & WHITE SIDE-BY-SIDE SCHEMATIC -->
+      <div class="diagram-card">
+        <div class="diagram-bar">
+          <div class="diagram-title" data-i18n="fig1_title"></div>
+          <span class="rtl-ref">P = A(13b) * B(8b) + C(32b)</span>
+        </div>
+        <div class="diagram-canvas">
+          <svg viewBox="0 0 1080 432" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monochrome FPGA DSP48E2 vs ASIC Standard Cell Comparison">
+            <defs>
+              <marker id="bw-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--svg-wire)"/>
+              </marker>
+            </defs>
 
-          <rect x="134" y="48" width="420" height="46" rx="5" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.8"/>
-          <text x="344" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--rose)">32 x 8 Multiplier (EXP_S1 -- huge!)</text>
-          <text x="344" y="84" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">~1,450 GE / PE</text>
+            <!-- LEFT PANEL: FPGA DSP48E2 -->
+            <rect x="12" y="12" width="504" height="382" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+            <rect x="12" y="12" width="504" height="32" fill="var(--svg-inv-bg)"/>
+            <text x="26" y="32" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-inv-fg)" data-i18n="svg1_left_h"></text>
 
-          <rect x="558" y="48" width="110" height="46" rx="5" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.4"/>
-          <text x="613" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--rose)">8x8 Mult</text>
-          <text x="613" y="84" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">EXP2 ~350 GE</text>
+            <rect x="30" y="58" width="468" height="288" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.3" stroke-dasharray="5 3"/>
+            <text x="44" y="77" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">Hard-Wired Xilinx DSP48E2 Tile (Fixed Silicon on VU9P)</text>
 
-          <rect x="672" y="48" width="330" height="46" rx="5" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.4"/>
-          <text x="837" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--amber)">3 Adders + 16x32b ROM + 40b Cmp</text>
-          <text x="837" y="84" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">~1,150 GE / PE</text>
+            <!-- Idle / Bypassed blocks -->
+            <rect x="44" y="90" width="136" height="46" fill="var(--svg-panel)" stroke="var(--svg-stroke-soft)" stroke-dasharray="3 3"/>
+            <text x="112" y="110" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" fill="var(--svg-sub)">D[26:0] Pre-Add</text>
+            <text x="112" y="126" text-anchor="middle" font-family="var(--font-sans)" font-size="9.2" fill="var(--svg-sub)" data-i18n="svg1_unused"></text>
 
-          <text x="20" y="114" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--rose)" data-i18n="svg3_old_tot"></text>
+            <rect x="194" y="90" width="144" height="46" fill="var(--svg-panel)" stroke="var(--svg-stroke-soft)" stroke-dasharray="3 3"/>
+            <text x="266" y="110" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" fill="var(--svg-sub)">AREG..PREG (10 FF)</text>
+            <text x="266" y="126" text-anchor="middle" font-family="var(--font-sans)" font-size="9.2" fill="var(--svg-sub)" data-i18n="svg1_bypassed"></text>
 
-          <!-- Bar 2: New Pure ASIC -->
-          <text x="20" y="164" font-family="var(--font-sans)" font-size="13.5" font-weight="700" fill="var(--teal)" data-i18n="svg3_new_lbl"></text>
+            <rect x="352" y="90" width="132" height="46" fill="var(--svg-panel)" stroke="var(--svg-stroke-soft)" stroke-dasharray="3 3"/>
+            <text x="418" y="110" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" fill="var(--svg-sub)">Pattern Detect</text>
+            <text x="418" y="126" text-anchor="middle" font-family="var(--font-sans)" font-size="9.2" fill="var(--svg-sub)" data-i18n="svg1_unused"></text>
 
-          <rect x="20" y="178" width="176" height="46" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.8"/>
-          <text x="108" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--teal)">1x Shared 13x8</text>
-          <text x="108" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">~580 GE</text>
+            <!-- Oversized 27x18 Multiplier -->
+            <rect x="44" y="152" width="208" height="88" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="148" y="172" text-anchor="middle" font-family="var(--font-mono)" font-size="10.8" font-weight="700" fill="var(--svg-text)">27 x 18 Hard Multiplier</text>
+            <rect x="58" y="184" width="84" height="44" fill="var(--svg-inv-bg)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+            <text x="100" y="203" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-inv-fg)">13 x 8</text>
+            <text x="100" y="219" text-anchor="middle" font-family="var(--font-sans)" font-size="8.8" fill="var(--svg-inv-fg)" data-i18n="svg1_used_part"></text>
+            <text x="196" y="203" text-anchor="middle" font-family="var(--font-sans)" font-size="9.2" fill="var(--svg-sub)" data-i18n="svg1_empty_bits1"></text>
+            <text x="196" y="219" text-anchor="middle" font-family="var(--font-sans)" font-size="9.2" fill="var(--svg-sub)" data-i18n="svg1_empty_bits2"></text>
 
-          <rect x="200" y="178" width="118" height="46" rx="5" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.5"/>
-          <text x="259" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--blue)">1x 33b Add</text>
-          <text x="259" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">~360 GE</text>
+            <line x1="252" y1="196" x2="286" y2="196" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-a)"/>
 
-          <rect x="322" y="178" width="76" height="46" rx="5" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.4"/>
-          <text x="360" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--violet)">Clamp</text>
-          <text x="360" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">~155 GE</text>
+            <!-- 48-bit Hard ALU -->
+            <rect x="292" y="152" width="192" height="88" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="388" y="174" text-anchor="middle" font-family="var(--font-mono)" font-size="10.8" font-weight="700" fill="var(--svg-text)">48-bit Hard ALU</text>
+            <text x="388" y="193" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" fill="var(--svg-text)">W / Z / Y / X MUX</text>
+            <text x="388" y="211" text-anchor="middle" font-family="var(--font-mono)" font-size="9.4" fill="var(--svg-sub)">OPMODE = 0x035/005/033</text>
+            <text x="388" y="229" text-anchor="middle" font-family="var(--font-mono)" font-size="9.4" font-weight="700" fill="var(--svg-text)">Output: P[47:0]</text>
 
-          <rect x="402" y="178" width="66" height="46" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.4"/>
-          <text x="435" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--teal)">9b EXP2</text>
-          <text x="435" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">~115 GE</text>
+            <!-- FPGA Reason Box -->
+            <rect x="44" y="256" width="440" height="76" fill="var(--svg-panel)" stroke="var(--svg-stroke-soft)" stroke-width="1.1"/>
+            <text x="58" y="276" font-family="var(--font-sans)" font-size="11" font-weight="700" fill="var(--svg-text)" data-i18n="svg1_fpga_why_t"></text>
+            <text x="58" y="295" font-family="var(--font-sans)" font-size="10.2" fill="var(--svg-sub)" data-i18n="svg1_fpga_why_1"></text>
+            <text x="58" y="313" font-family="var(--font-sans)" font-size="10.2" fill="var(--svg-sub)" data-i18n="svg1_fpga_why_2"></text>
 
-          <!-- Saved space callout -->
-          <rect x="478" y="178" width="524" height="46" rx="5" fill="var(--svg-box)" stroke="var(--teal)" stroke-dasharray="5 4" stroke-width="1.5"/>
-          <text x="740" y="206" text-anchor="middle" font-family="var(--font-sans)" font-size="13" font-weight="700" fill="var(--teal)" data-i18n="svg3_saved"></text>
+            <text x="264" y="374" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)" data-i18n="svg1_fpga_warn"></text>
 
-          <text x="20" y="246" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--teal)" data-i18n="svg3_new_tot"></text>
-          <text x="20" y="268" font-family="var(--font-sans)" font-size="11.5" fill="var(--muted)" data-i18n="svg3_note"></text>
-        </svg>
+            <!-- CENTER DIVIDER -->
+            <rect x="524" y="182" width="32" height="28" fill="var(--svg-inv-bg)"/>
+            <text x="540" y="201" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--svg-inv-fg)">VS</text>
+
+            <!-- RIGHT PANEL: ASIC STANDARD CELLS -->
+            <rect x="564" y="12" width="504" height="382" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+            <rect x="564" y="12" width="504" height="32" fill="var(--svg-inv-bg)"/>
+            <text x="578" y="32" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-inv-fg)" data-i18n="svg1_right_h"></text>
+
+            <rect x="582" y="58" width="468" height="288" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+            <text x="596" y="77" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">Synthesized Standard Cells (Synopsys DC / Cadence Genus)</text>
+
+            <!-- Stage 1: Booth-4 -->
+            <rect x="596" y="94" width="134" height="122" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <rect x="596" y="94" width="134" height="22" fill="var(--svg-inv-bg)"/>
+            <text x="663" y="109" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">1. BOOTH-4 GEN</text>
+            <text x="663" y="135" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--svg-text)">A[12:0] x B[7:0]</text>
+            <text x="663" y="156" text-anchor="middle" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)" data-i18n="svg1_booth1"></text>
+            <text x="663" y="172" text-anchor="middle" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)" data-i18n="svg1_booth2"></text>
+            <text x="663" y="201" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--svg-sub)">NAND / XOR / MUX</text>
+
+            <line x1="730" y1="155" x2="754" y2="155" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-a)"/>
+
+            <!-- Stage 2: Wallace / Dadda CSA Tree -->
+            <rect x="760" y="94" width="136" height="122" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <rect x="760" y="94" width="136" height="22" fill="var(--svg-inv-bg)"/>
+            <text x="828" y="109" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">2. CSA TREE</text>
+            <text x="828" y="135" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--svg-text)">Wallace / Dadda</text>
+            <text x="828" y="156" text-anchor="middle" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)" data-i18n="svg1_csa1"></text>
+            <text x="828" y="172" text-anchor="middle" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)" data-i18n="svg1_csa2"></text>
+            <text x="828" y="201" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--svg-sub)">3:2 FA / 4:2 Comp</text>
+
+            <line x1="896" y1="155" x2="918" y2="155" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-a)"/>
+
+            <!-- Stage 3: Parallel Prefix Adder -->
+            <rect x="924" y="94" width="112" height="122" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
+            <rect x="924" y="94" width="112" height="22" fill="var(--svg-inv-bg)"/>
+            <text x="980" y="109" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">3. CPA (33b)</text>
+            <text x="980" y="135" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--svg-text)">Parallel Prefix</text>
+            <text x="980" y="156" text-anchor="middle" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)">Kogge-Stone /</text>
+            <text x="980" y="172" text-anchor="middle" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)">Brent-Kung</text>
+            <text x="980" y="201" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">sum[32:0]</text>
+
+            <!-- FMA C feed -->
+            <line x1="828" y1="238" x2="828" y2="220" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-a)"/>
+            <text x="816" y="250" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)" data-i18n="svg1_fma"></text>
+
+            <!-- ASIC Advantage Box -->
+            <rect x="596" y="262" width="440" height="70" fill="var(--svg-panel)" stroke="var(--svg-stroke-soft)" stroke-width="1.1"/>
+            <text x="610" y="282" font-family="var(--font-sans)" font-size="11" font-weight="700" fill="var(--svg-text)" data-i18n="svg1_asic_why_t"></text>
+            <text x="610" y="301" font-family="var(--font-sans)" font-size="10.2" fill="var(--svg-sub)" data-i18n="svg1_asic_why_1"></text>
+            <text x="610" y="318" font-family="var(--font-sans)" font-size="10.2" fill="var(--svg-sub)" data-i18n="svg1_asic_why_2"></text>
+
+            <text x="816" y="374" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)" data-i18n="svg1_asic_ok"></text>
+
+            <!-- Bottom Legend -->
+            <rect x="12" y="402" width="1056" height="22" fill="var(--svg-box)" stroke="var(--svg-stroke-light)" stroke-width="1"/>
+            <text x="24" y="417" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">LEGEND:   Dashed Box = Idle / Bypassed FPGA Hard Silicon   |   Solid Inverted Box = Active Exact-Fit Logic   |   FMA = C[31:0] Compressed Directly in CSA Tree</text>
+          </svg>
+        </div>
       </div>
-    </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th data-i18n="t_th1"></th>
-            <th data-i18n="t_th2"></th>
-            <th data-i18n="t_th3"></th>
-            <th data-i18n="t_th4"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td data-i18n="t_r1_1"></td>
-            <td data-i18n="t_r1_2"></td>
-            <td data-i18n="t_r1_3"></td>
-            <td data-i18n="t_r1_4"></td>
-          </tr>
-          <tr>
-            <td data-i18n="t_r2_1"></td>
-            <td class="mono">1x DSP48E2 (hard)</td>
-            <td class="mono">3x Mult (8x8, 32x8, 8x8)</td>
-            <td class="mono"><strong>1x Mult (13x8)</strong></td>
-          </tr>
-          <tr>
-            <td data-i18n="t_r3_1"></td>
-            <td class="mono">48-bit ALU (hard)</td>
-            <td class="mono">3x Add (32b, 33b, 32b)</td>
-            <td class="mono"><strong>1x Add (33b)</strong></td>
-          </tr>
-          <tr>
-            <td data-i18n="t_r4_1"></td>
-            <td class="mono">9b Shift-Add (LUT)</td>
-            <td class="mono">16x32b LUT + 8x8 Mult</td>
-            <td class="mono"><strong>9b Shift-Add (~115 GE)</strong></td>
-          </tr>
-          <tr>
-            <td data-i18n="t_r5_1"></td>
-            <td data-i18n="t_r5_2"></td>
-            <td data-i18n="t_r5_3"></td>
-            <td data-i18n="t_r5_4"></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-tag">CELL 1 · MULTIPLIER</span>
+          <h3 data-i18n="c1_h"></h3>
+          <p data-i18n-html="c1_p"></p>
+        </div>
+        <div class="step-card">
+          <span class="step-tag">CELL 2 · ADDER / FMA</span>
+          <h3 data-i18n="c2_h"></h3>
+          <p data-i18n-html="c2_p"></p>
+        </div>
+        <div class="step-card">
+          <span class="step-tag">CELL 3 · MUX &amp; SHIFT</span>
+          <h3 data-i18n="c3_h"></h3>
+          <p data-i18n-html="c3_p"></p>
+        </div>
+      </div>
+    </section>
 
-  <!-- SECTION 4: ONE CLEAN RTL FILE FOR BOTH ASIC AND FPGA -->
-  <section class="sec">
-    <div class="sec-head">
-      <span class="sec-num">04</span>
-      <h2 class="sec-title" data-i18n="s4_title"></h2>
-    </div>
-    <p class="prose" data-i18n-html="s4_p"></p>
+    <!-- SECTION 02: DEEP FUNCTIONAL ANALYSIS OF STANDARD-CELL DATAPATH -->
+    <section class="doc-section" id="sec-02">
+      <div class="sec-header">
+        <span class="sec-num">02</span>
+        <h2 class="sec-title" data-i18n="sf_title"></h2>
+      </div>
 
-    <div class="code-box">// Clean industry-standard dual-target guard (ASIC + DV + Xilinx FPGA):
+      <div class="func-block">
+        <div class="subsec-head">
+          <span class="subsec-num">2.1</span>
+          <h3 class="subsec-title" data-i18n="sf1_t"></h3>
+        </div>
+        <p class="prose" data-i18n-html="sf1_p1"></p>
+        <p class="prose" data-i18n-html="sf1_p2"></p>
+      </div>
+
+      <div class="func-block">
+        <div class="subsec-head">
+          <span class="subsec-num">2.2</span>
+          <h3 class="subsec-title" data-i18n="sf2_t"></h3>
+        </div>
+        <p class="prose" data-i18n-html="sf2_p1"></p>
+        <p class="prose" data-i18n-html="sf2_p2"></p>
+      </div>
+
+      <div class="func-block">
+        <div class="subsec-head">
+          <span class="subsec-num">2.3</span>
+          <h3 class="subsec-title" data-i18n="sf3_t"></h3>
+        </div>
+        <p class="prose" data-i18n-html="sf3_p1"></p>
+        <p class="prose" data-i18n-html="sf3_p2"></p>
+      </div>
+    </section>
+
+    <!-- SECTION 03: PURE ASIC MICRO-ARCHITECTURE SCHEMATIC (100% BLACK & WHITE) -->
+    <section class="doc-section" id="sec-03">
+      <div class="sec-header">
+        <span class="sec-num">03</span>
+        <h2 class="sec-title" data-i18n="s2_title"></h2>
+      </div>
+      <p class="prose" data-i18n-html="s2_p"></p>
+
+      <div class="diagram-card">
+        <div class="diagram-bar">
+          <div class="diagram-title" data-i18n="fig2_title"></div>
+          <div class="mode-pills" id="asic-mode-btns">
+            <button type="button" class="mode-btn active" data-m="all" data-i18n="m_all"></button>
+            <button type="button" class="mode-btn" data-m="mac">0: MAC</button>
+            <button type="button" class="mode-btn" data-m="exp2">1: EXP2</button>
+            <button type="button" class="mode-btn" data-m="expadd">2: EXP_ADD</button>
+            <button type="button" class="mode-btn" data-m="exps1">3: EXP_S1</button>
+          </div>
+        </div>
+        <div class="diagram-canvas">
+          <svg id="asic-arch-svg" class="asic-svg" data-mode="all" viewBox="0 0 1080 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monochrome Pure ASIC Standard-Cell Micro-Architecture">
+            <defs>
+              <marker id="bw-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--svg-wire)"/>
+              </marker>
+            </defs>
+
+            <!-- Outer ASIC Frame -->
+            <rect x="136" y="10" width="804" height="456" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+            <rect x="136" y="10" width="548" height="24" fill="var(--svg-inv-bg)"/>
+            <text x="148" y="26" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-inv-fg)">module Int8MacUnit -- Pure ASIC Standard-Cell Datapath (0 DSP48E2)</text>
+
+            <!-- Inputs -->
+            <g class="dim m-mac m-exp2">
+              <rect x="10" y="70" width="110" height="32" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+              <text x="65" y="90" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">io_in_a[7:0]</text>
+              <line x1="120" y1="86" x2="318" y2="86" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-m)"/>
+            </g>
+
+            <g class="dim m-mac m-exp2 m-exps1">
+              <rect x="10" y="144" width="110" height="32" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+              <text x="65" y="164" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">io_in_b[7:0]</text>
+              <line x1="120" y1="160" x2="394" y2="160" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-m)"/>
+            </g>
+
+            <g class="dim m-mac m-exp2 m-expadd">
+              <rect x="10" y="232" width="110" height="32" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+              <text x="65" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">io_in_c[31:0]</text>
+              <line x1="120" y1="248" x2="544" y2="248" stroke="var(--svg-wire)" stroke-width="2" marker-end="url(#bw-m)"/>
+            </g>
+
+            <g class="dim m-exp2 m-expadd m-exps1">
+              <rect x="10" y="346" width="110" height="34" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <text x="65" y="367" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">io_in_exp[31:0]</text>
+              <path d="M 120 363 L 154 363 L 154 124 L 174 124" fill="none" stroke="var(--svg-wire)" stroke-width="2" marker-end="url(#bw-m)"/>
+              <line x1="154" y1="363" x2="174" y2="363" stroke="var(--svg-wire)" stroke-width="2" marker-end="url(#bw-m)"/>
+              <circle cx="154" cy="363" r="3.2" fill="var(--svg-stroke)"/>
+            </g>
+
+            <!-- EXP_ADD direct bypass -->
+            <g class="dim m-expadd">
+              <path d="M 154 286 L 520 286 L 520 202 L 544 202" fill="none" stroke="var(--svg-wire)" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#bw-m)"/>
+              <circle cx="154" cy="286" r="3" fill="var(--svg-stroke)"/>
+              <text x="220" y="279" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">EXP_ADD: sext33(io_in_exp) -&gt; bypasses Multiplier</text>
+            </g>
+
+            <!-- Pre-Clamper -->
+            <g class="dim m-exps1 m-exp2">
+              <rect x="178" y="94" width="122" height="60" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+              <text x="239" y="114" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">Pre-Clamp</text>
+              <text x="239" y="130" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">[-2049, +2049]</text>
+              <text x="239" y="145" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--svg-sub)">~45 GE (13b)</text>
+            </g>
+            <g class="dim m-exps1">
+              <line x1="300" y1="120" x2="318" y2="120" stroke="var(--svg-wire)" stroke-width="1.7" marker-end="url(#bw-m)"/>
+            </g>
+
+            <!-- Trapezoid MUX2 -->
+            <g class="dim m-mac m-exp2 m-exps1">
+              <polygon points="322,68 376,78 376,128 322,138" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+              <text x="348" y="100" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--svg-text)">MUX2</text>
+              <text x="348" y="115" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-sub)">13-bit</text>
+              <line x1="376" y1="103" x2="394" y2="103" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-m)"/>
+            </g>
+
+            <!-- SHARED 13x8 MULTIPLIER -->
+            <g class="dim m-mac m-exp2 m-exps1">
+              <rect x="398" y="60" width="134" height="126" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <rect x="398" y="60" width="134" height="22" fill="var(--svg-inv-bg)"/>
+              <text x="465" y="75" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-inv-fg)">1x SHARED MULT</text>
+              <text x="465" y="102" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">13b x 8b Signed</text>
+              <text x="465" y="124" text-anchor="middle" font-family="var(--font-sans)" font-size="9.8" fill="var(--svg-sub)">Booth-4 + Wallace</text>
+              <text x="465" y="146" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">Out: mult[20:0]</text>
+              <text x="465" y="170" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-sub)">~580 GE</text>
+            </g>
+
+            <!-- Mult -> Adder & s1Clamped -->
+            <g class="dim m-mac m-exp2">
+              <path d="M 532 135 L 540 135 L 540 176 L 544 176" fill="none" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-m)"/>
+            </g>
+            <g class="dim m-exps1">
+              <line x1="532" y1="96" x2="732" y2="96" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-m)"/>
+              <text x="632" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">EXP_S1: mult[20:0] (adder bypassed)</text>
+            </g>
+
+            <!-- SHARED 33-BIT ADDER -->
+            <g class="dim m-mac m-exp2 m-expadd">
+              <rect x="548" y="160" width="154" height="112" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="2"/>
+              <rect x="548" y="160" width="154" height="22" fill="var(--svg-inv-bg)"/>
+              <text x="625" y="175" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-inv-fg)">1x SHARED ADDER</text>
+              <text x="625" y="201" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">33-bit Signed CPA</text>
+              <text x="625" y="222" text-anchor="middle" font-family="var(--font-sans)" font-size="9.6" fill="var(--svg-sub)">MAC: C + mult</text>
+              <text x="625" y="238" text-anchor="middle" font-family="var(--font-sans)" font-size="9.6" fill="var(--svg-sub)">ADD: C + exp</text>
+              <text x="625" y="260" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--svg-sub)">~360 GE (sum[32:0])</text>
+            </g>
+
+            <!-- Post Clamp/Sat -->
+            <g class="dim m-exps1">
+              <rect x="738" y="72" width="132" height="50" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+              <text x="804" y="93" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">s1Clamped</text>
+              <text x="804" y="110" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">clamp [-2048, 0]</text>
+            </g>
+
+            <g class="dim m-expadd">
+              <line x1="702" y1="196" x2="734" y2="196" stroke="var(--svg-wire)" stroke-width="1.7" marker-end="url(#bw-m)"/>
+              <rect x="738" y="170" width="132" height="50" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+              <text x="804" y="191" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">addResult</text>
+              <text x="804" y="208" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">sat32 via sum[32:31]</text>
+            </g>
+
+            <g class="dim m-mac m-expadd">
+              <line x1="702" y1="248" x2="734" y2="248" stroke="var(--svg-wire)" stroke-width="1.7" marker-end="url(#bw-m)"/>
+              <rect x="738" y="228" width="132" height="50" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+              <text x="804" y="249" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">sat_i8 [7:0]</text>
+              <text x="804" y="266" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">clamp [-128, +127]</text>
+            </g>
+
+            <!-- PARALLEL 9-BIT EXP2 ENGINE -->
+            <g class="dim m-exp2">
+              <rect x="178" y="324" width="692" height="122" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+              <rect x="178" y="324" width="692" height="22" fill="var(--svg-inv-bg)"/>
+              <text x="192" y="339" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-inv-fg)">PARALLEL 9-BIT MULTIPLIER-FREE EXP2 (Standard-Cell Shifter + 9b Adder, ~115 GE)</text>
+
+              <rect x="194" y="360" width="150" height="70" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+              <text x="269" y="384" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-text)">Clamp + Flip MSB</text>
+              <text x="269" y="405" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">1x INV gate (+2048)</text>
+
+              <line x1="344" y1="395" x2="368" y2="395" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#bw-m)"/>
+
+              <rect x="372" y="360" width="150" height="70" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+              <text x="447" y="384" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-text)">k[3:0] &amp; frac8[7:0]</text>
+              <text x="447" y="405" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">wire slice + 1 MUX</text>
+
+              <line x1="522" y1="395" x2="546" y2="395" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#bw-m)"/>
+
+              <rect x="550" y="360" width="146" height="70" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+              <text x="623" y="384" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-text)">Shift + 9b Add</text>
+              <text x="623" y="405" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">0 multipliers</text>
+
+              <line x1="696" y1="395" x2="720" y2="395" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#bw-m)"/>
+
+              <rect x="724" y="360" width="132" height="70" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+              <text x="790" y="384" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-text)">Round &amp; Gate</text>
+              <text x="790" y="405" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">exp2_elem[7:0]</text>
+            </g>
+
+            <!-- Output Trapezoid MUXes & Pins -->
+            <g class="dim m-mac m-exp2 m-expadd m-exps1">
+              <line x1="870" y1="96" x2="882" y2="96" stroke="var(--svg-wire)" stroke-width="1.4"/>
+              <line x1="882" y1="96" x2="882" y2="152" stroke="var(--svg-wire)" stroke-width="1.4"/>
+              <line x1="882" y1="152" x2="892" y2="152" stroke="var(--svg-wire)" stroke-width="1.4"/>
+              <line x1="870" y1="196" x2="892" y2="196" stroke="var(--svg-wire)" stroke-width="1.4"/>
+              <polygon points="892,130 924,142 924,208 892,220" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <text x="908" y="179" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--svg-text)" transform="rotate(-90 908 179)">MUX</text>
+              <line x1="924" y1="175" x2="954" y2="175" stroke="var(--svg-wire)" stroke-width="2" marker-end="url(#bw-m)"/>
+              <rect x="958" y="153" width="112" height="44" fill="var(--svg-inv-bg)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <text x="1014" y="172" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-inv-fg)">io_out_accType</text>
+              <text x="1014" y="188" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-inv-fg)">[31:0]</text>
+
+              <line x1="870" y1="254" x2="882" y2="254" stroke="var(--svg-wire)" stroke-width="1.4"/>
+              <line x1="882" y1="254" x2="882" y2="296" stroke="var(--svg-wire)" stroke-width="1.4"/>
+              <line x1="882" y1="296" x2="892" y2="296" stroke="var(--svg-wire)" stroke-width="1.4"/>
+              <path d="M 870 395 L 882 395 L 882 342 L 892 342" fill="none" stroke="var(--svg-wire)" stroke-width="1.5"/>
+              <polygon points="892,274 924,286 924,352 892,364" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <text x="908" y="323" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--svg-text)" transform="rotate(-90 908 323)">MUX</text>
+              <line x1="924" y1="319" x2="954" y2="319" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#bw-m)"/>
+              <rect x="958" y="297" width="112" height="44" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+              <text x="1014" y="316" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--svg-text)">io_out_elemType</text>
+              <text x="1014" y="332" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">[7:0]</text>
+            </g>
+
+            <!-- Bottom Legend -->
+            <rect x="10" y="472" width="1060" height="22" fill="var(--svg-box)" stroke="var(--svg-stroke-light)" stroke-width="1"/>
+            <text x="22" y="487" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">LEGEND:   Solid Line = Active Data Bus   |   Dashed Line = EXP_ADD Bypass   |   Shaded Core = Shared 13x8 Mult &amp; 33b CPA   |   Total ~1,210 GE / PE</text>
+          </svg>
+        </div>
+        <div class="diagram-status" id="asic-mode-foot"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: ASIC SILICON AREA COMPARISON (100% BLACK & WHITE) -->
+    <section class="doc-section" id="sec-04">
+      <div class="sec-header">
+        <span class="sec-num">04</span>
+        <h2 class="sec-title" data-i18n="s3_title"></h2>
+      </div>
+      <p class="prose" data-i18n-html="s3_p"></p>
+
+      <div class="diagram-card">
+        <div class="diagram-bar">
+          <div class="diagram-title" data-i18n="fig3_title"></div>
+          <span class="rtl-ref">1,024 PEs (32x32 SystolicArray)</span>
+        </div>
+        <div class="diagram-canvas">
+          <svg viewBox="0 0 1060 288" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monochrome ASIC Gate Equivalent Comparison">
+            <defs>
+              <pattern id="bw-hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="var(--svg-stroke-light)" stroke-width="2"/>
+              </pattern>
+            </defs>
+
+            <!-- Bar 1: Old FIRRTL -->
+            <text x="20" y="34" font-family="var(--font-sans)" font-size="13" font-weight="700" fill="var(--svg-text)" data-i18n="svg3_old_lbl"></text>
+
+            <rect x="20" y="48" width="110" height="46" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+            <text x="75" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">8x8 Mult</text>
+            <text x="75" y="84" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">~350 GE</text>
+
+            <rect x="134" y="48" width="420" height="46" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+            <text x="344" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--svg-text)">32 x 8 Multiplier (EXP_S1 -- Oversized)</text>
+            <text x="344" y="84" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" fill="var(--svg-sub)">~1,450 GE / PE</text>
+
+            <rect x="558" y="48" width="110" height="46" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+            <text x="613" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">8x8 Mult</text>
+            <text x="613" y="84" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">EXP2 ~350 GE</text>
+
+            <rect x="672" y="48" width="330" height="46" fill="url(#bw-hatch)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+            <text x="837" y="68" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">3 Adders + 16x32b ROM + 40b Cmp</text>
+            <text x="837" y="84" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">~1,150 GE / PE</text>
+
+            <text x="20" y="114" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)" data-i18n="svg3_old_tot"></text>
+
+            <!-- Bar 2: New Pure ASIC -->
+            <text x="20" y="164" font-family="var(--font-sans)" font-size="13" font-weight="700" fill="var(--svg-text)" data-i18n="svg3_new_lbl"></text>
+
+            <rect x="20" y="178" width="176" height="46" fill="var(--svg-inv-bg)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
+            <text x="108" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-inv-fg)">1x Shared 13x8</text>
+            <text x="108" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-inv-fg)">~580 GE</text>
+
+            <rect x="200" y="178" width="118" height="46" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+            <text x="259" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-text)">1x 33b Add</text>
+            <text x="259" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">~360 GE</text>
+
+            <rect x="322" y="178" width="76" height="46" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+            <text x="360" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--svg-text)">Clamp</text>
+            <text x="360" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--svg-sub)">~155 GE</text>
+
+            <rect x="402" y="178" width="68" height="46" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+            <text x="436" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--svg-text)">9b EXP2</text>
+            <text x="436" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--svg-sub)">~115 GE</text>
+
+            <!-- Saved Area Bracket -->
+            <rect x="480" y="178" width="522" height="46" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-dasharray="6 4" stroke-width="1.6"/>
+            <text x="741" y="206" text-anchor="middle" font-family="var(--font-sans)" font-size="12.5" font-weight="700" fill="var(--svg-text)" data-i18n="svg3_saved"></text>
+
+            <text x="20" y="246" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)" data-i18n="svg3_new_tot"></text>
+            <text x="20" y="270" font-family="var(--font-sans)" font-size="11" fill="var(--svg-sub)" data-i18n="svg3_note"></text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="dv-table">
+          <thead>
+            <tr>
+              <th data-i18n="t_th1"></th>
+              <th data-i18n="t_th2"></th>
+              <th data-i18n="t_th3"></th>
+              <th data-i18n="t_th4"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="t_r1_1"></td>
+              <td data-i18n="t_r1_2"></td>
+              <td data-i18n="t_r1_3"></td>
+              <td data-i18n="t_r1_4"></td>
+            </tr>
+            <tr>
+              <td data-i18n="t_r2_1"></td>
+              <td class="mono">1x DSP48E2 (hard)</td>
+              <td class="mono">3x Mult (8x8, 32x8, 8x8)</td>
+              <td class="mono"><strong>1x Mult (13x8)</strong></td>
+            </tr>
+            <tr>
+              <td data-i18n="t_r3_1"></td>
+              <td class="mono">48-bit ALU (hard)</td>
+              <td class="mono">3x Add (32b, 33b, 32b)</td>
+              <td class="mono"><strong>1x Add (33b)</strong></td>
+            </tr>
+            <tr>
+              <td data-i18n="t_r4_1"></td>
+              <td class="mono">9b Shift-Add (LUT)</td>
+              <td class="mono">16x32b LUT + 8x8 Mult</td>
+              <td class="mono"><strong>9b Shift-Add (~115 GE)</strong></td>
+            </tr>
+            <tr>
+              <td data-i18n="t_r5_1"></td>
+              <td data-i18n="t_r5_2"></td>
+              <td data-i18n="t_r5_3"></td>
+              <td data-i18n="t_r5_4"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 05: ONE CLEAN RTL FILE FOR ASIC, DV, AND FPGA -->
+    <section class="doc-section" id="sec-05">
+      <div class="sec-header">
+        <span class="sec-num">05</span>
+        <h2 class="sec-title" data-i18n="s4_title"></h2>
+      </div>
+      <p class="prose" data-i18n-html="s4_p"></p>
+
+      <div class="eq-box">// Clean industry-standard dual-target guard (ASIC + DV + Xilinx FPGA):
 `ifdef FPGA_XILINX
   // Used ONLY when Vivado builds with: -verilog_define FPGA_XILINX
   DSP48E2 #( ... ) u_dsp ( ... );
 `else
-  // Used by BOTH ASIC Synthesis (DC / Genus) AND DV Simulation (VCS / Xcelium / Verilator)!
+  // Used by BOTH ASIC Synthesis (DC / Genus) AND DV Simulation (VCS / Xcelium / Verilator)
   // Synthesis tool automatically builds:
   //   - 1x 13x8 Booth-Wallace Multiplier
   //   - 1x 33-bit Shared Signed Adder (or Fused Multiply-Add)
@@ -955,69 +649,93 @@
   wire signed [32:0] sum_33  = add_x + add_y;
 `endif</div>
 
-    <div class="callout">
-      <div class="callout-title" data-i18n="s4_note_t"></div>
-      <p data-i18n-html="s4_note_p"></p>
-    </div>
-  </section>
+      <div class="callout">
+        <div class="callout-title" data-i18n="s4_note_t"></div>
+        <p data-i18n-html="s4_note_p"></p>
+      </div>
+    </section>
+  </div>
 </main>
 
 <script>
 const I18N = {
   vi: {
-    _title: "ASIC vs FPGA: Int8MacUnit chạy bằng gì khi bỏ DSP48E2?",
+    _title: "ASIC vs FPGA: Int8MacUnit (Standard Cell so với DSP48E2)",
     top_title: "Int8MacUnit · FPGA (DSP48E2) so với ASIC (Standard Cell)",
-    hero_kicker: "GIẢI THÍCH KIẾN TRÚC PHẦN CỨNG · ASIC vs FPGA",
-    hero_h1: "Nếu bỏ DSP48E2, trên ASIC Int8MacUnit chạy bằng gì?",
-    hero_lead: "<code>DSP48E2</code> <strong>chỉ là linh kiện đúc sẵn trên chip FPGA Xilinx</strong>. Khi làm <strong>chip ASIC</strong>, không có khối DSP nào đúc sẵn cả — công cụ tổng hợp ASIC (Synopsys Design Compiler / Cadence Genus) sẽ tự lắp ghép các <strong>cổng logic tiêu chuẩn (Standard Cells: NAND, NOR, XOR, Full-Adder, MUX)</strong> thành bộ nhân <strong>Booth-Wallace 13x8</strong> và bộ cộng <strong>Parallel Prefix 33-bit</strong> đúng vừa khít kích thước ta cần.",
-    tldr_fpga_t: "TRÊN FPGA (VCU118 VU9P) -> Dùng khối cứng DSP48E2",
-    tldr_fpga_p: "Xilinx đã đúc sẵn 6.840 lát <code>DSP48E2</code> trên die FPGA. Nếu không ép dùng <code>DSP48E2</code>, Vivado sẽ tổng hợp bằng LUT rất tốn tài nguyên và chậm. Vì vậy code FPGA mới gọi trực tiếp <code>DSP48E2</code>.",
-    tldr_asic_t: "TRÊN ASIC (DC / Genus) -> Dùng Standard Cell (Booth-Wallace + Prefix Adder)",
-    tldr_asic_p: "Trên ASIC bạn tự thiết kế silicon từ transistor: chỉ viết RTL hành vi thuần (<code>a * b + c</code>), công cụ tự sinh ra đúng <strong>1 bộ nhân 13x8 + 1 bộ cộng 33-bit</strong> gọn nhẹ, không mang theo phần cứng thừa của DSP48E2.",
+    nav_home: "Bản đồ 6 tầng",
+    nav_spec: "Đặc tả 1.1 Int8MacUnit",
+    hero_kicker: "PHỤ LỤC KIẾN TRÚC PHẦN CỨNG · ASIC STANDARD CELL vs FPGA DSP48E2",
+    hero_h1: "Triển khai Int8MacUnit trên ASIC Standard Cell so với FPGA DSP48E2",
+    hero_lead: "<code>DSP48E2</code> <strong>chỉ là khối cứng đúc sẵn trên chip FPGA Xilinx UltraScale+</strong>. Khi chuyển thiết kế sang <strong>chip ASIC</strong>, không tồn tại khối DSP đúc sẵn nào — công cụ tổng hợp ASIC (Synopsys Design Compiler / Cadence Genus) sẽ tự biên dịch RTL hành vi thuần thành mạng <strong>cổng logic tiêu chuẩn (Standard Cells: NAND, NOR, XOR, Full-Adder, MUX)</strong> tạo thành đúng một bộ nhân <strong>Radix-4 Booth-Wallace 13x8</strong> kết hợp bộ cộng <strong>Parallel Prefix 33-bit</strong> vừa khít độ rộng toán học của FSA.",
+    tldr_fpga_t: "FPGA (VCU118 VU9P) -> Khối cứng DSP48E2 đúc sẵn",
+    tldr_fpga_p: "Chip VU9P đúc sẵn 6.840 lát <code>DSP48E2</code>. Nếu không ánh xạ trực tiếp vào <code>DSP48E2</code>, Vivado phải dựng bộ nhân bằng hàng chục nghìn LUT gây phình diện tích và khó đóng timing 100 MHz.",
+    tldr_asic_t: "ASIC (DC / Genus) -> Mạch Standard Cell (Booth-Wallace + Prefix Adder)",
+    tldr_asic_p: "Trên ASIC, RTL hành vi thuần (<code>a * b + c</code>) được tổng hợp chính xác tới từng transistor thành <strong>1 bộ nhân 13x8 + 1 bộ cộng 33-bit</strong>, loại bỏ hoàn toàn silicon dư thừa của DSP48E2.",
 
-    s1_title: "So sánh 1-chọi-1: Cùng 1 phép A*B + C, FPGA khác ASIC chỗ nào?",
-    s1_p: "Hình dưới đặt cạnh nhau phần cứng thật bên trong <strong>1 ô PE</strong> khi chạy trên FPGA Xilinx (bên trái) và khi sản xuất thành chip ASIC bằng thư viện Standard Cell (bên phải).",
-    fig1_title: "Hình 1 · Bên trong 1 PE: Khối cứng DSP48E2 (FPGA) đối đầu Mạch Standard Cell (ASIC)",
+    toc_lbl: "Mục lục phụ lục kỹ thuật",
+    toc_01: "So sánh 1-chọi-1",
+    toc_02: "Phân tích chức năng Standard Cell",
+    toc_03: "Vi kiến trúc ASIC thuần",
+    toc_04: "Diện tích silicon (GE)",
+    toc_05: "RTL dùng chung ASIC/FPGA",
+
+    s1_title: "So sánh trực tiếp: Cùng phép toán A*B + C trên FPGA và ASIC",
+    s1_p1: "Hình 1 đặt song song cấu trúc vật lý thực tế bên trong <strong>một ô PE</strong> khi triển khai trên FPGA Xilinx (bên trái) và khi tổng hợp bằng thư viện Standard Cell trên tiến trình ASIC (bên phải). Điểm cốt lõi cần phân biệt là bản chất tài nguyên: trên FPGA, khối cứng <code>DSP48E2</code> có kích thước cố định <code>27 x 18</code> bit, bộ tiền cộng <code>D[26:0]</code>, bộ phát hiện mẫu (Pattern Detect) và 10 thanh ghi pipeline đều đã được đúc cứng trên die bất kể người thiết kế có dùng hay không.",
+    s1_p2: "Ngược lại, trên chip ASIC, công cụ tổng hợp chỉ phân bổ đúng số cổng logic cần thiết cho độ rộng toán hạng thực tế <code>13 x 8</code> và độ rộng cộng <code>33-bit</code>, đồng thời tự động hợp nhất toán hạng cộng <code>C[31:0]</code> ngay vào tầng cây nén Carry-Save Adder (Fused Multiply-Add) giúp cắt giảm đồng thời diện tích, công suất động và độ trễ đường găng.",
+    fig1_title: "Hình 1 · Bên trong 1 PE: Khối cứng DSP48E2 (FPGA) đối chiếu Mạch Standard Cell (ASIC)",
     svg1_left_h: "FPGA · Xilinx DSP48E2 (Khối cứng cố định)",
     svg1_unused: "Bỏ trống (0% dùng)",
     svg1_bypassed: "Tắt hết (REG=0)",
     svg1_used_part: "Phần dùng thật",
-    svg1_empty_bits1: "Các bit thừa",
-    svg1_empty_bits2: "(27x18 dư thừa)",
-    svg1_fpga_why_t: "Tại sao FPGA vẫn dùng DSP48E2 dù dư nhiều bit?",
-    svg1_fpga_why_1: "Vì Xilinx đã đúc cứng sẵn trên chip VU9P rồi — không dùng cũng bị bỏ phí,",
-    svg1_fpga_why_2: "còn nếu đổi sang LUT thì tốn hàng chục nghìn LUT và khó đạt 100 MHz.",
-    svg1_fpga_warn: "KHÔNG tồn tại trên ASIC! Bật SYNTHESIS trên DC/Genus sẽ báo lỗi thiếu cell.",
+    svg1_empty_bits1: "Bit dư thừa",
+    svg1_empty_bits2: "(27x18 quá khổ)",
+    svg1_fpga_why_t: "Tại sao FPGA vẫn chọn DSP48E2 dù dư nhiều bit?",
+    svg1_fpga_why_1: "Khối cứng đã đúc sẵn trên VU9P nên bỏ trống cũng không tiết kiệm gì,",
+    svg1_fpga_why_2: "trong khi dựng bộ nhân bằng LUT tốn diện tích lớn và làm giảm Fmax.",
+    svg1_fpga_warn: "KHÔNG tồn tại trên ASIC -- Bật SYNTHESIS trên DC/Genus sẽ báo lỗi thiếu cell.",
     svg1_right_h: "ASIC · Mạch Standard Cell (Thiết kế vừa khít)",
     svg1_booth1: "Chỉ sinh 4 hàng",
     svg1_booth2: "tích riêng (8b/2)",
     svg1_csa1: "Nén song song 4 hàng",
     svg1_csa2: "+ C thành (Sum, Carry)",
-    svg1_fma: "C[31:0] đi thẳng vào cây CSA (Fused Multiply-Add -- nhanh hơn!)",
-    svg1_asic_why_t: "Lợi thế tuyệt đối của mạch Standard Cell trên ASIC:",
-    svg1_asic_why_1: "Chỉ sinh đúng số transistor cho 13x8 và 33-bit (0% silicon bỏ phí),",
-    svg1_asic_why_2: "gộp luôn phép cộng C vào cây CSA nên vừa nhỏ diện tích vừa ít trễ!",
-    svg1_asic_ok: "Chạy 100% trên mọi tiến trình ASIC (28nm, 12nm, 7nm, 5nm) và DV UVM!",
+    svg1_fma: "C[31:0] đi thẳng vào cây CSA (Fused Multiply-Add -- giảm trễ)",
+    svg1_asic_why_t: "Lợi thế tuyệt đối của Standard Cell trên ASIC:",
+    svg1_asic_why_1: "Phân bổ đúng transistor cho 13x8 và 33-bit (0% silicon lãng phí),",
+    svg1_asic_why_2: "gộp luôn phép cộng C vào cây CSA nên nhỏ gọn và ít tầng logic hơn.",
+    svg1_asic_ok: "Tương thích 100% mọi tiến trình ASIC (28nm, 12nm, 7nm, 5nm) và UVM DV.",
 
     c1_h: "Bộ nhân Booth-4 + Cây Wallace/Dadda",
     c1_p: "Thay vì nhân tuần tự 8 hàng, mạch <strong>Radix-4 Booth</strong> nhóm 2 bit của <code>io_in_b[7:0]</code> để giảm xuống chỉ còn <strong>4 hàng tích riêng</strong>, rồi dùng cây <strong>Full-Adder 3:2</strong> nén song song không cần chờ nhớ (carry-free).",
     c2_h: "Bộ cộng Parallel Prefix (Kogge-Stone / Brent-Kung)",
-    c2_p: "Thay vì bộ cộng 48-bit cứng của DSP, ASIC chỉ cần bộ cộng <strong>33-bit</strong> (đủ phát hiện tràn `EXP_ADD` qua bit `[32:31]`). Thậm chí tool tổng hợp tự gộp `C` ngay vào cây CSA thành <strong>Fused Multiply-Add</strong>!",
+    c2_p: "Thay vì bộ cộng 48-bit cứng của DSP, ASIC chỉ cần bộ cộng <strong>33-bit</strong> (đủ phát hiện tràn <code>EXP_ADD</code> qua bit <code>[32:31]</code>). Công cụ tổng hợp tự gộp <code>C</code> ngay vào cây CSA thành <strong>Fused Multiply-Add</strong>.",
     c3_h: "Đa hợp & Dịch bit bằng Standard Cell cơ bản",
-    c3_p: "Các bộ chọn chế độ (MUX2), bộ kẹp tiền xử lý B2 và động cơ <code>EXP2</code> 9-bit được tổng hợp trực tiếp thành <code>MUX2 / AOI22 / INV</code> — tổng cộng chỉ khoảng ~300 cổng NAND2/PE.",
+    c3_p: "Các bộ chọn chế độ (MUX2), bộ kẹp tiền xử lý B2 và động cơ <code>EXP2</code> 9-bit được tổng hợp trực tiếp thành <code>MUX2 / AOI22 / INV</code> — tổng cộng chỉ khoảng ~300 cổng NAND2 trên mỗi PE.",
 
-    s2_title: "Vi kiến trúc ASIC thuần của Int8MacUnit (Bỏ DSP48E2, giữ tối ưu 1 bộ nhân)",
-    s2_p: "Nhấp vào 4 nút chế độ phía trên hình để xem <strong>cùng 1 bộ nhân 13x8 + 1 bộ cộng 33-bit</strong> trên ASIC thực thi trọn vẹn cả 4 chế độ của FSA mà không cần bất kỳ lệnh <code>OPMODE</code> nào của FPGA.",
-    fig2_title: "Hình 2 · Vi kiến trúc Int8MacUnit chuẩn ASIC (0 DSP48E2) -- Lọc đường tín hiệu theo chế độ",
+    sf_title: "Phân tích Chức năng Chi tiết Đường dữ liệu Standard Cell trên ASIC",
+    sf1_t: "Cơ chế hoạt động của bộ nhân Radix-4 Booth 13x8 và cây nén Wallace/Dadda",
+    sf1_p1: "Trong nhánh hành vi ASIC của <code>Int8MacUnit</code>, phép nhân duy nhất cần thực thi trên mỗi PE là tích có dấu <code>mult_21 = $signed(mult_a13) * $signed(io_in_b)</code> với <code>mult_a13</code> rộng 13 bit (nhận giá trị mở rộng dấu của <code>io_in_a[7:0]</code> trong chế độ <code>MAC</code> hoặc <code>exp_clamped13[12:0]</code> trong chế độ <code>EXP_S1</code>) và <code>io_in_b</code> rộng 8 bit có dấu. Khi Synopsys Design Compiler hoặc Cadence Genus tổng hợp biểu thức này từ thư viện DesignWare / ChipWare, bộ mã hóa <strong>Modified Radix-4 Booth</strong> quét toán hạng 8-bit <code>io_in_b</code> theo từng bộ ba bit gối đầu <code>(b_{2i+1}, b_{2i}, b_{2i-1})</code> với <code>i = 0, 1, 2, 3</code>. Cách mã hóa này ánh xạ toàn bộ phép nhân 8 bit xuống chỉ còn <strong>đúng 4 hàng tích riêng</strong> thay vì 8 hàng, mỗi hàng chỉ nhận một trong năm bội đơn giản <code>{0, +A, -A, +2A, -2A}</code> — hoàn toàn tạo được bằng phép dịch trái 1 bit và đảo bit kèm bit nhớ <code>+1</code> ở vị trí LSB.",
+    sf1_p2: "Bốn hàng tích riêng 14-bit sau bước Booth được đưa trực tiếp vào cây nén <strong>Wallace hoặc Dadda Carry-Save Adder (CSA)</strong> gồm các bộ cộng toàn phần 3:2 (Full Adder) và bộ nén 4:2. Vì các tầng CSA không truyền bit nhớ ngang mà chỉ giảm độ cao cột từ 4 hàng (hoặc 5 hàng nếu gộp luôn toán hạng cộng dồn <code>C</code> theo kiểu Fused Multiply-Add) xuống đúng hai vector <code>(Sum, Carry)</code> trong thời gian chỉ bằng hai tầng cổng XOR/AOI, tổng độ trễ của khâu nhân được giữ ở mức cực thấp và diện tích trọn bộ nhân 13x8 chỉ vào khoảng <strong>~580 cổng NAND2 tương đương (GE)</strong>.",
+
+    sf2_t: "Cộng dồn 33-bit dùng chung, phát hiện tràn EXP_ADD và tối ưu Fused Multiply-Add",
+    sf2_p1: "Ở tầng cộng cuối cùng, thay vì phải mang theo bộ ALU 48-bit cứng và mạng giải mã <code>OPMODE</code> 9-bit như trên <code>DSP48E2</code>, kiến trúc ASIC chỉ cần đúng <strong>một bộ cộng có dấu 33-bit</strong> (<code>sum_33 = add_x + add_y</code>) dùng chung cho cả <code>MAC</code> và <code>EXP_ADD</code>. Lý do độ rộng dừng ở đúng 33 bit mà không cần 48 bit là vì mọi kết quả có ý nghĩa của cả hai chế độ đều nằm trọn trong 33 bit: ở chế độ <code>MAC</code>, cổng ra <code>io_out_accType</code> chỉ lấy 32 bit thấp <code>sum_33[31:0]</code>; ở chế độ <code>EXP_ADD</code>, tổng hai số bù hai 32-bit nằm trong <code>[-2^32, 2^32 - 2]</code> nên hai bit cao nhất <code>sum_33[32:31]</code> chứa đầy đủ thông tin để nhận diện chính xác tràn dương (<code>2'b01</code>) hoặc tràn âm (<code>2'b10</code>) mà không cần bất kỳ bit thứ 34..47 nào.",
+    sf2_p2: "Hơn thế nữa, trên chế độ <code>EXP_S1</code>, đường dữ liệu ASIC thậm chí không cần chạy qua bộ cộng 33-bit — kết quả tích 21-bit <code>mult_21[20:0]</code> được dẫn thẳng sang khối hậu kẹp <code>s1Clamped</code> (<code>[-2048, 0]</code>) với độ sâu logic ngắn hơn rõ rệt. Trong chế độ <code>EXP_ADD</code>, tín hiệu <code>io_in_exp</code> đi vòng trực tiếp vào ngõ vào bộ cộng 33-bit (bỏ qua bộ nhân), và khi tổng hợp với tùy chọn tối ưu công suất, công cụ ASIC còn có thể chèn cổng chặn chuyển mạch (operand isolation / data gating) giữ ngõ vào bộ nhân đứng yên trong các chu kỳ <code>EXP_ADD</code> và <code>EXP2</code> để triệt tiêu công suất tiêu thụ động.",
+
+    sf3_t: "Bảo toàn tương đương bit-for-bit giữa mô phỏng DV, FPGA và ASIC ở cả 4 chế độ",
+    sf3_p1: "Điểm mạnh lớn nhất của kiến trúc <code>Int8MacUnit</code> tối ưu là mọi kỹ thuật tiết kiệm tài nguyên (tiền kẹp rút gọn bit <code>B2</code> về <code>[-2049, +2049]</code>, tái sử dụng một bộ nhân 13x8 duy nhất, bão hòa 32-bit bằng 2 bit <code>[32:31]</code>, và động cơ <code>EXP2</code> 9-bit dịch-cộng không bộ nhân) đều là <strong>tối ưu thuần toán học và kiến trúc RTL</strong>, hoàn toàn độc lập với phần cứng FPGA. Do đó, khi chuyển sang ASIC Standard Cell, toàn bộ bốn chế độ <code>MAC</code>, <code>EXP2</code>, <code>EXP_ADD</code>, <code>EXP_S1</code> cùng các mã dự phòng <code>4..7</code> vẫn giữ nguyên bảng chân lý, hành vi tràn/kẹp và toàn bộ 15 test vector chuẩn mà không cần sửa đổi bất kỳ dòng code nào của UVM Scoreboard hay bộ kiểm tra DV.",
+    sf3_p2: "Động cơ <code>EXP2</code> 9-bit ở nhánh dưới cũng hưởng lợi trực tiếp khi tổng hợp sang ASIC: toàn bộ 6 chặng tổ hợp (kẹp 12-bit, đảo bit MSB, tách <code>k</code>/<code>frac8</code>, dịch-cộng 9-bit, làm tròn nửa lên và cổng hóa <code>!k[3]</code>) chỉ tổng hợp thành khoảng <strong>~115 GE</strong> cho mỗi PE, tức toàn mảng 1.024 PE chỉ tốn chưa đến <code>118 kGE</code> để thực thi hàm mũ FlashAttention-2 tại chỗ với tốc độ 1.024 phép <code>2^x</code> mỗi chu kỳ xung nhịp.",
+
+    s2_title: "Vi kiến trúc ASIC thuần của Int8MacUnit (0 DSP48E2, 1 bộ nhân dùng chung)",
+    s2_p: "Nhấp vào 4 nút chế độ phía trên sơ đồ đen-trắng để quan sát cách <strong>1 bộ nhân 13x8 + 1 bộ cộng 33-bit</strong> trên ASIC thực thi trọn vẹn cả 4 chế độ của FSA mà không cần bất kỳ mã điều khiển <code>OPMODE</code> nào của FPGA.",
+    fig2_title: "Hình 2 · Vi kiến trúc Int8MacUnit chuẩn ASIC (0 DSP48E2) -- Bộ lọc đường tín hiệu theo chế độ",
     m_all: "Tất cả chế độ",
 
-    s3_title: "Tại sao bản ASIC nên giữ tối ưu 1 bộ nhân (thay vì quay về code cũ FIRRTL)?",
-    s3_p: "Mảng systolic có tới <strong><code>32 x 32 = 1.024</code> PE</strong>, nên mọi dư thừa trong 1 PE đều bị nhân lên <strong>1.024 lần</strong> trên die ASIC. So sánh ước lượng diện tích quy đổi theo đơn vị chuẩn ASIC là <strong>cổng NAND2 tương đương (Gate Equivalent -- GE)</strong>:",
-    fig3_title: "Hình 3 · So sánh diện tích Standard Cell ASIC: Code cũ (3 bộ nhân) vs Code mới (1 bộ nhân dùng chung)",
+    s3_title: "So sánh diện tích silicon ASIC: Code cũ FIRRTL (3 bộ nhân) vs Bản tối ưu (1 bộ nhân)",
+    s3_p: "Mảng systolic 32x32 chứa tới <strong><code>1.024</code> PE</strong>, nên mọi dư thừa bên trong một PE đều bị khuếch đại đúng <strong>1.024 lần</strong> trên diện tích die ASIC. Biểu đồ dưới đây so sánh ước lượng diện tích quy đổi theo đơn vị chuẩn <strong>cổng NAND2 tương đương (Gate Equivalent -- GE)</strong>:",
+    fig3_title: "Hình 3 · So sánh diện tích Standard Cell ASIC: FIRRTL gốc (3 bộ nhân) vs ASIC tối ưu (1 bộ nhân)",
     svg3_old_lbl: "Code cũ (FIRRTL nguyên bản): 3 bộ nhân tách rời + 3 bộ cộng + ROM 16x32b",
     svg3_old_tot: "Tổng ~3,300 GE / PE  ==>  x 1,024 PE = ~3.38 Triệu cổng NAND2 (MGE)",
     svg3_new_lbl: "Code mới bản ASIC thuần: 1 bộ nhân 13x8 dùng chung + 1 bộ cộng 33b + EXP2 9-bit",
-    svg3_saved: "TIẾT KIỆM ~63% DIỆN TÍCH & CÔNG SUẤT (~2.14 Triệu cổng NAND2!)",
+    svg3_saved: "TIẾT KIỆM ~63% DIỆN TÍCH & CÔNG SUẤT (~2.14 Triệu cổng NAND2)",
     svg3_new_tot: "Tổng ~1,210 GE / PE  ==>  x 1,024 PE = ~1.24 Triệu cổng NAND2 (MGE)",
     svg3_note: "* Ước lượng tương đối theo thư viện standard cell điển hình (1 FA ~ 6-8 GE, 13x8 Booth-Wallace ~ 580 GE, 32x8 ~ 1,450 GE).",
 
@@ -1037,26 +755,36 @@ const I18N = {
     t_r5_3: "Chạy được nhưng tốn ~2.7x diện tích",
     t_r5_4: "Sạch 100% ASIC + DV, nhỏ nhất (~1.24 MGE)",
 
-    s4_title: "Cách viết 1 file RTL duy nhất dùng chung cho cả ASIC, DV và FPGA",
-    s4_p: "Vấn đề duy nhất của <code>Int8MacUnit.sv</code> hiện tại là nó dùng <code>`ifdef SYNTHESIS</code> để bật <code>DSP48E2</code> (vốn là macro mà cả Vivado lẫn tool ASIC DC/Genus đều tự bật). Chỉ cần đổi đúng 1 dòng sang <code>`ifdef FPGA_XILINX</code>:",
-    s4_note_t: "Kết luận gọn cho nhóm ASIC & DV",
-    s4_note_p: "Khi đổi guard sang <code>`ifdef FPGA_XILINX</code>: (1) <strong>Vivado</strong> truyền cờ <code>-verilog_define FPGA_XILINX</code> để tiếp tục map 1-1 vào <code>DSP48E2</code> như hiện tại; (2) <strong>ASIC Synthesis (DC/Genus)</strong> và <strong>DV Simulation</strong> tự động đi vào nhánh <code>`else</code> thuần SystemVerilog -> công cụ ASIC tự tổng hợp thành bộ nhân <strong>Booth-Wallace 13x8</strong> + bộ cộng <strong>33-bit</strong> chuẩn cell siêu gọn!"
+    s4_title: "Cấu trúc một tệp RTL duy nhất phục vụ đồng thời ASIC, DV và FPGA",
+    s4_p: "Hạn chế duy nhất của <code>Int8MacUnit.sv</code> bản FPGA là dùng macro <code>`ifdef SYNTHESIS</code> để bao khối <code>DSP48E2</code> (vốn là macro mà cả Vivado lẫn công cụ ASIC DC/Genus đều tự động định nghĩa). Chỉ cần đổi đúng một dòng điều kiện biên dịch sang <code>`ifdef FPGA_XILINX</code> để tách bạch hoàn toàn hai mục tiêu phần cứng:",
+    s4_note_t: "Kết luận kỹ thuật cho nhóm ASIC & DV",
+    s4_note_p: "Khi sử dụng cờ <code>`ifdef FPGA_XILINX</code>: (1) <strong>Vivado</strong> truyền <code>-verilog_define FPGA_XILINX</code> để tiếp tục ánh xạ 1-1 vào <code>DSP48E2</code> trên VCU118; (2) <strong>ASIC Synthesis (DC/Genus)</strong> và <strong>DV Simulation (VCS / Xcelium / Verilator)</strong> tự động đi vào nhánh <code>`else</code> thuần SystemVerilog, tạo ra bộ nhân <strong>Booth-Wallace 13x8</strong> và bộ cộng <strong>33-bit</strong> gọn nhẹ với 100% tương đương bit-for-bit."
   },
 
   en: {
-    _title: "ASIC vs FPGA: What Runs Int8MacUnit Without DSP48E2?",
+    _title: "ASIC vs FPGA: Int8MacUnit (Standard Cell vs DSP48E2)",
     top_title: "Int8MacUnit · FPGA (DSP48E2) vs ASIC (Standard Cells)",
-    hero_kicker: "HARDWARE ARCHITECTURE EXPLAINER · ASIC vs FPGA",
-    hero_h1: "Without DSP48E2, What Hardware Runs Int8MacUnit on ASIC?",
-    hero_lead: "<code>DSP48E2</code> is <strong>strictly a Xilinx FPGA hard macro</strong>. On an <strong>ASIC</strong>, there are no pre-fabricated FPGA DSP slices — synthesis tools (Synopsys Design Compiler / Cadence Genus) synthesize plain behavioral RTL directly into custom-sized <strong>Standard Cells (NAND, NOR, XOR, Full-Adders, MUXes)</strong> forming a <strong>13x8 Booth-Wallace Multiplier</strong> and a <strong>33-bit Parallel Prefix Adder</strong>.",
-    tldr_fpga_t: "ON FPGA (VCU118 VU9P) -> Hard-Wired DSP48E2 Slice",
-    tldr_fpga_p: "Xilinx already etched 6,840 <code>DSP48E2</code> blocks onto the VU9P die. Instantiating <code>DSP48E2</code> avoids wasting thousands of LUTs and helps close 100 MHz timing on FPGA.",
-    tldr_asic_t: "ON ASIC (DC / Genus) -> Standard Cells (Booth-Wallace + Prefix Adder)",
-    tldr_asic_p: "On ASIC you build transistors from scratch: plain behavioral Verilog (<code>a * b + c</code>) synthesizes into an exact-fit <strong>13x8 multiplier + 33-bit adder</strong> with zero wasted DSP48E2 hardware.",
+    nav_home: "6-Tier Map",
+    nav_spec: "1.1 Int8MacUnit Spec",
+    hero_kicker: "HARDWARE ARCHITECTURE APPENDIX · ASIC STANDARD CELL vs FPGA DSP48E2",
+    hero_h1: "ASIC Standard-Cell vs. FPGA DSP48E2 Implementation of Int8MacUnit",
+    hero_lead: "<code>DSP48E2</code> is <strong>strictly a Xilinx UltraScale+ FPGA hard macro</strong>. On an <strong>ASIC</strong>, there are no pre-fabricated FPGA DSP slices — synthesis tools (Synopsys Design Compiler / Cadence Genus) synthesize plain behavioral RTL directly into custom-sized <strong>Standard Cells (NAND, NOR, XOR, Full-Adders, MUXes)</strong> forming an exact-fit <strong>13x8 Radix-4 Booth-Wallace Multiplier</strong> and a <strong>33-bit Parallel Prefix Adder</strong>.",
+    tldr_fpga_t: "FPGA (VCU118 VU9P) -> Hard-Wired DSP48E2 Slice",
+    tldr_fpga_p: "VU9P already provides 6,840 etched <code>DSP48E2</code> tiles. Explicitly mapping onto <code>DSP48E2</code> avoids burning tens of thousands of LUTs and simplifies 100 MHz timing closure on FPGA.",
+    tldr_asic_t: "ASIC (DC / Genus) -> Standard Cells (Booth-Wallace + Prefix Adder)",
+    tldr_asic_p: "On ASIC, plain behavioral RTL (<code>a * b + c</code>) synthesizes down to exact transistors for <strong>1x 13x8 multiplier + 1x 33-bit adder</strong> with zero dead DSP48E2 overhead.",
 
-    s1_title: "Side-by-Side: Same A*B + C Operation on FPGA vs ASIC",
-    s1_p: "Comparing the real physical hardware inside <strong>one PE</strong> when mapped to a Xilinx FPGA hard DSP block (left) versus synthesized to ASIC standard cells (right).",
-    fig1_title: "Figure 1 · Inside 1 PE: Fixed FPGA DSP48E2 Hard Macro vs Custom-Fit ASIC Standard Cells",
+    toc_lbl: "Appendix Contents",
+    toc_01: "Side-by-Side Comparison",
+    toc_02: "Standard-Cell Functional Analysis",
+    toc_03: "Pure ASIC Micro-Architecture",
+    toc_04: "Silicon Area (GE)",
+    toc_05: "Unified ASIC/FPGA RTL",
+
+    s1_title: "Side-by-Side: Same A*B + C Operation on FPGA vs. ASIC",
+    s1_p1: "Figure 1 contrasts the actual physical silicon inside <strong>one PE</strong> when mapped onto a Xilinx FPGA hard DSP block (left) versus synthesized from standard cells in an ASIC flow (right). On FPGA, the <code>27 x 18</code> multiplier, pre-adder <code>D[26:0]</code>, pattern detector, and 10 pipeline registers are permanently fixed in silicon regardless of utilization.",
+    s1_p2: "On ASIC, synthesis allocates transistors strictly for the required <code>13 x 8</code> multiplication and <code>33-bit</code> signed addition, and can fuse <code>C[31:0]</code> directly into the Carry-Save Adder (CSA) tree as a Fused Multiply-Add for lower area, dynamic power, and delay.",
+    fig1_title: "Figure 1 · Inside 1 PE: Fixed FPGA DSP48E2 Hard Macro vs. Exact-Fit ASIC Standard Cells",
     svg1_left_h: "FPGA · Xilinx DSP48E2 (Fixed Hard Silicon)",
     svg1_unused: "Unused (0% utilized)",
     svg1_bypassed: "Bypassed (REG=0)",
@@ -1066,37 +794,50 @@ const I18N = {
     svg1_fpga_why_t: "Why does FPGA still use DSP48E2 despite unused bits?",
     svg1_fpga_why_1: "Because Xilinx already fabricated it on VU9P — leaving it idle saves nothing,",
     svg1_fpga_why_2: "while building multipliers in soft LUTs burns huge area and hurts Fmax.",
-    svg1_fpga_warn: "Does NOT exist on ASIC! Enabling SYNTHESIS in DC/Genus fails to resolve DSP48E2.",
+    svg1_fpga_warn: "Does NOT exist on ASIC -- Enabling SYNTHESIS in DC/Genus fails to resolve DSP48E2.",
     svg1_right_h: "ASIC · Standard-Cell Datapath (Exact Fit)",
     svg1_booth1: "Only 4 partial",
     svg1_booth2: "products (8b / 2)",
     svg1_csa1: "Compresses 4 rows",
     svg1_csa2: "+ C into (Sum, Carry)",
-    svg1_fma: "C[31:0] enters CSA tree directly (Fused Multiply-Add -- faster!)",
+    svg1_fma: "C[31:0] enters CSA tree directly (Fused Multiply-Add -- lower delay)",
     svg1_asic_why_t: "Why Standard-Cell Synthesis wins on ASIC:",
     svg1_asic_why_1: "Allocates transistors strictly for 13x8 and 33-bit (0% dead silicon),",
-    svg1_asic_why_2: "and fuses +C straight into the CSA tree for lower delay and area!",
-    svg1_asic_ok: "100% portable across any ASIC node (28nm, 12nm, 7nm, 5nm) & UVM DV!",
+    svg1_asic_why_2: "and fuses +C straight into the CSA tree for lower delay and area.",
+    svg1_asic_ok: "100% portable across any ASIC node (28nm, 12nm, 7nm, 5nm) and UVM DV.",
 
     c1_h: "Radix-4 Booth + Wallace/Dadda Tree",
     c1_p: "Instead of 8 partial rows, <strong>Radix-4 Booth encoding</strong> pairs bits of <code>io_in_b[7:0]</code> down to just <strong>4 partial products</strong>, compressed in parallel by a carry-free <strong>3:2 Full-Adder tree</strong>.",
     c2_h: "33-Bit Parallel Prefix Adder / FMA",
-    c2_p: "Unlike DSP48E2's fixed 48-bit ALU, ASIC only needs a <strong>33-bit signed adder</strong> (enough to detect <code>EXP_ADD</code> saturation on bits <code>[32:31]</code>). DC/Genus can fuse <code>+C</code> right into the CSA tree!",
+    c2_p: "Unlike DSP48E2's fixed 48-bit ALU, ASIC only needs a <strong>33-bit signed adder</strong> (enough to detect <code>EXP_ADD</code> saturation on bits <code>[32:31]</code>). DC/Genus can fuse <code>+C</code> right into the CSA tree.",
     c3_h: "Basic Standard-Cell MUXes & Shifters",
     c3_p: "Mode MUXes, bit-reduction Pre-Clamper, and the 9-bit <code>EXP2</code> shifter-adder map straight to tiny <code>MUX2 / AOI22 / INV</code> cells (~300 NAND2 gates total per PE).",
 
+    sf_title: "Detailed Functional Analysis of the ASIC Standard-Cell Datapath",
+    sf1_t: "Radix-4 Booth 13x8 Multiplication & Wallace/Dadda Compression",
+    sf1_p1: "In the behavioral ASIC branch of <code>Int8MacUnit</code>, every PE requires only one signed multiplier <code>mult_21 = $signed(mult_a13) * $signed(io_in_b)</code>, where <code>mult_a13</code> carries sign-extended <code>io_in_a[7:0]</code> during <code>MAC</code> or <code>exp_clamped13[12:0]</code> during <code>EXP_S1</code>. Modified <strong>Radix-4 Booth</strong> recoding scans the 8-bit multiplier in overlapping 3-bit groups, cutting 8 partial rows down to <strong>4 rows</strong> drawn from <code>{0, +A, -A, +2A, -2A}</code>.",
+    sf1_p2: "A carry-free <strong>Wallace/Dadda CSA tree</strong> compresses those four 14-bit partial products (plus optional <code>C</code> in FMA form) down to a redundant <code>(Sum, Carry)</code> pair in two gate-compression stages, keeping total multiplier footprint near <strong>~580 NAND2 Gate Equivalents (GE)</strong>.",
+
+    sf2_t: "Shared 33-Bit Adder, EXP_ADD Overflow Detection & Operand Isolation",
+    sf2_p1: "Rather than a fixed 48-bit DSP ALU, ASIC needs only a single <strong>33-bit signed carry-propagate adder</strong> (<code>sum_33 = add_x + add_y</code>). For <code>MAC</code>, only <code>sum_33[31:0]</code> is consumed; for <code>EXP_ADD</code>, the exact sum of two 32-bit signed operands lies in <code>[-2^32, 2^32 - 2]</code>, so bits <code>sum_33[32:31]</code> completely determine positive (<code>2'b01</code>) or negative (<code>2'b10</code>) saturation with zero wasted upper bits.",
+    sf2_p2: "During <code>EXP_S1</code>, the 21-bit product bypasses the 33-bit adder straight into <code>s1Clamped</code>; during <code>EXP_ADD</code>, <code>io_in_exp</code> bypasses the multiplier straight into the adder, allowing synthesis tools to apply operand isolation to eliminate toggling power inside idle arithmetic blocks.",
+
+    sf3_t: "100% Bit-Exact Parity Across DV, FPGA, and ASIC",
+    sf3_p1: "Because every area optimization in <code>Int8MacUnit</code> (B2 pre-clamp to <code>[-2049, +2049]</code>, shared 13x8 multiplier, 2-bit saturation check, and multiplier-free 9-bit PWL <code>EXP2</code>) is purely algorithmic and technology-independent, all 4 modes and all 15 directed DV golden vectors remain 100% identical across RTL simulation, FPGA silicon, and ASIC netlists.",
+    sf3_p2: "The parallel 9-bit <code>EXP2</code> engine synthesizes to roughly <strong>~115 GE per PE</strong> (~118 kGE across all 1,024 PEs), delivering 1,024 simultaneous FlashAttention-2 exponentials per clock cycle with negligible area impact.",
+
     s2_title: "Pure ASIC Micro-Architecture of Int8MacUnit (0 DSP48E2, 1 Shared Mult)",
-    s2_p: "Click the 4 mode buttons above the diagram to trace how a single <strong>13x8 Multiplier + 33-bit Adder</strong> executes all 4 FSA modes cleanly on ASIC without any Xilinx <code>OPMODE</code>.",
+    s2_p: "Click the 4 mode buttons above the monochrome diagram to trace how a single <strong>13x8 Multiplier + 33-bit Adder</strong> executes all 4 FSA modes cleanly on ASIC without any Xilinx <code>OPMODE</code>.",
     fig2_title: "Figure 2 · Technology-Independent ASIC Int8MacUnit (0 DSP48E2) -- Mode Highlighter",
     m_all: "All Modes",
 
-    s3_title: "Why Keep the 1-Multiplier Optimization on ASIC (vs. Old 3-Mult FIRRTL)?",
+    s3_title: "ASIC Silicon Area Comparison: Old 3-Mult FIRRTL vs. Optimized Pure ASIC",
     s3_p: "Because the 32x32 array instantiates <strong><code>1,024</code> PEs</strong>, every extra multiplier inside 1 PE gets multiplied by <strong>1,024x</strong> on silicon. Estimated standard-cell area in <strong>NAND2 Gate Equivalents (GE)</strong>:",
-    fig3_title: "Figure 3 · ASIC Standard-Cell Area: Old FIRRTL (3 Multipliers) vs Optimized Pure ASIC (1 Shared Multiplier)",
+    fig3_title: "Figure 3 · ASIC Standard-Cell Area: Old FIRRTL (3 Multipliers) vs. Optimized Pure ASIC (1 Shared Multiplier)",
     svg3_old_lbl: "Old Code (Raw FIRRTL): 3 Separate Multipliers + 3 Adders + 16x32b ROM",
     svg3_old_tot: "Total ~3,300 GE / PE  ==>  x 1,024 PEs = ~3.38 Million NAND2 Gates (MGE)",
     svg3_new_lbl: "Optimized Pure ASIC: 1 Shared 13x8 Mult + 1 Shared 33b Adder + 9-bit EXP2",
-    svg3_saved: "SAVES ~63% AREA & DYNAMIC POWER (~2.14 Million NAND2 Gates!)",
+    svg3_saved: "SAVES ~63% AREA & DYNAMIC POWER (~2.14 Million NAND2 Gates)",
     svg3_new_tot: "Total ~1,210 GE / PE  ==>  x 1,024 PEs = ~1.24 Million NAND2 Gates (MGE)",
     svg3_note: "* Typical standard-cell estimates (1 FA ~ 6-8 GE, 13x8 Booth-Wallace ~ 580 GE, 32x8 ~ 1,450 GE).",
 
@@ -1117,24 +858,34 @@ const I18N = {
     t_r5_4: "100% clean ASIC + DV, smallest (~1.24 MGE)",
 
     s4_title: "One Single RTL File Cleanly Serving ASIC, DV, and FPGA",
-    s4_p: "The only flaw in the current <code>Int8MacUnit.sv</code> is guarding <code>DSP48E2</code> with <code>`ifdef SYNTHESIS</code> (which both Vivado and ASIC DC/Genus define). Switching that single line to <code>`ifdef FPGA_XILINX</code> solves everything:",
+    s4_p: "The only flaw in the current <code>Int8MacUnit.sv</code> is guarding <code>DSP48E2</code> with <code>`ifdef SYNTHESIS</code> (which both Vivado and ASIC DC/Genus define). Switching that single line to <code>`ifdef FPGA_XILINX</code> cleanly separates both targets:",
     s4_note_t: "Bottom Line for ASIC & DV Teams",
-    s4_note_p: "With <code>`ifdef FPGA_XILINX</code>: (1) <strong>Vivado</strong> passes <code>-verilog_define FPGA_XILINX</code> to keep 1-to-1 <code>DSP48E2</code> mapping; (2) <strong>ASIC Synthesis (DC/Genus)</strong> and <strong>DV UVM</strong> compile the pure behavioral <code>`else</code> branch -> automatically synthesizing a compact <strong>13x8 Booth-Wallace multiplier + 33-bit adder</strong>!"
+    s4_note_p: "With <code>`ifdef FPGA_XILINX</code>: (1) <strong>Vivado</strong> passes <code>-verilog_define FPGA_XILINX</code> to keep 1-to-1 <code>DSP48E2</code> mapping; (2) <strong>ASIC Synthesis (DC/Genus)</strong> and <strong>DV UVM</strong> compile the pure behavioral <code>`else</code> branch -> automatically synthesizing a compact <strong>13x8 Booth-Wallace multiplier + 33-bit adder</strong>."
   },
 
   zh: {
-    _title: "ASIC vs FPGA：去掉 DSP48E2 后，Int8MacUnit 在 ASIC 上由什么硬件运行？",
+    _title: "ASIC vs FPGA：Int8MacUnit（标准单元与 DSP48E2 对比）",
     top_title: "Int8MacUnit · FPGA (DSP48E2) 与 ASIC (标准单元) 对比",
-    hero_kicker: "硬件微架构深度对比 · ASIC vs FPGA",
-    hero_h1: "如果去掉 DSP48E2，在 ASIC 上 Int8MacUnit 用什么硬件跑？",
-    hero_lead: "<code>DSP48E2</code> <strong>仅是 Xilinx FPGA 芯片上预先流片固化的硬核</strong>。在做 <strong>ASIC 芯片</strong>时根本不存在 DSP48E2 —— 综合工具（Synopsys Design Compiler / Cadence Genus）会把纯行为级 RTL 直接综合成<strong>标准单元电路（Standard Cells：NAND、NOR、XOR、全加器、多路选择器）</strong>，搭建出尺寸严丝合缝的 <strong>13x8 Booth-Wallace 乘法器</strong> 与 <strong>33 位并行前缀加法器</strong>。",
+    nav_home: "6 层架构图",
+    nav_spec: "1.1 Int8MacUnit 规格书",
+    hero_kicker: "硬件微架构附录 · ASIC 标准单元 vs FPGA DSP48E2",
+    hero_h1: "Int8MacUnit 在 ASIC 标准单元与 FPGA DSP48E2 上的实现对比",
+    hero_lead: "<code>DSP48E2</code> <strong>仅是 Xilinx FPGA 芯片上固化的硬核</strong>。在 <strong>ASIC</strong> 流程中不存在 DSP48E2，综合工具（Synopsys Design Compiler / Cadence Genus）将行为级 RTL 直接综合为<strong>标准单元电路（NAND、NOR、XOR、全加器、MUX）</strong>，搭建出严丝合缝的 <strong>13x8 Radix-4 Booth-Wallace 乘法器</strong> 与 <strong>33 位并行前缀加法器</strong>。",
     tldr_fpga_t: "FPGA (VCU118 VU9P) -> 复用预制硬核 DSP48E2",
-    tldr_fpga_p: "Xilinx 已在 VU9P 晶圆上固化了 6,840 个 <code>DSP48E2</code>。若不显式映射到 <code>DSP48E2</code>，Vivado 会消耗大量 LUT 且难以收敛 100 MHz，因此 FPGA 版 RTL 才直接例化了 <code>DSP48E2</code>。",
+    tldr_fpga_p: "VU9P 晶圆固化了 6,840 个 <code>DSP48E2</code>，显式映射可避免消耗数万 LUT 并确保 100 MHz 时序收敛。",
     tldr_asic_t: "ASIC (DC / Genus) -> 标准单元 (Booth-Wallace + 前缀加法器)",
-    tldr_asic_p: "ASIC 从晶体管层级定制硬件：只写纯行为级 Verilog (<code>a * b + c</code>)，综合工具即自动生成 <strong>1 个 13x8 乘法器 + 1 个 33 位加法器</strong>，无任何 DSP48E2 冗余面积。",
+    tldr_asic_p: "纯行为级 Verilog (<code>a * b + c</code>) 自动综合出 <strong>1 个 13x8 乘法器 + 1 个 33 位加法器</strong>，零冗余硅片面积。",
+
+    toc_lbl: "技术附录目录",
+    toc_01: "一对一硬件对比",
+    toc_02: "标准单元功能解析",
+    toc_03: "纯 ASIC 微架构",
+    toc_04: "硅片面积 (GE)",
+    toc_05: "统一 ASIC/FPGA RTL",
 
     s1_title: "一对一对比：同样的 A*B + C，FPGA 与 ASIC 底层硬件差异",
-    s1_p: "下图直观对比 <strong>单个 PE</strong> 在 Xilinx FPGA 硬核 DSP（左）与 ASIC 标准单元综合电路（右）中的真实物理结构。",
+    s1_p1: "图 1 直观对比单个 <strong>PE</strong> 在 Xilinx FPGA 硬核 DSP（左）与 ASIC 标准单元电路（右）中的真实物理结构。FPGA 上 27x18 乘法器、预加器与 10 个流水寄存器均已固焊于晶圆。",
+    s1_p2: "ASIC 综合仅按 <code>13 x 8</code> 与 <code>33 位</code> 精确分配晶体管，并将 <code>C[31:0]</code> 融合进 CSA 压缩树形成融合乘加 (FMA)，同时压缩面积、功耗与延迟。",
     fig1_title: "图 1 · 单 PE 内部对比：固定硬核 DSP48E2 (FPGA) vs 按需定制标准单元 (ASIC)",
     svg1_left_h: "FPGA · Xilinx DSP48E2 (固定尺寸硬核)",
     svg1_unused: "完全闲置 (0%)",
@@ -1142,40 +893,53 @@ const I18N = {
     svg1_used_part: "实际使用区",
     svg1_empty_bits1: "多余位宽",
     svg1_empty_bits2: "(27x18 过剩)",
-    svg1_fpga_why_t: "既然浪费这么多位宽，为何 FPGA 还要用 DSP48E2？",
-    svg1_fpga_why_1: "因为硬核已经焊死在 VU9P 芯片上——不用也白白浪费；",
-    svg1_fpga_why_2: "若改用软逻辑 LUT 做乘法，会消耗数万 LUT 并拉垮主频。",
-    svg1_fpga_warn: "ASIC 上不存在该单元！在 DC/Genus 中开启 SYNTHESIS 将报错缺失 DSP48E2。",
+    svg1_fpga_why_t: "既然浪费位宽，为何 FPGA 仍采用 DSP48E2？",
+    svg1_fpga_why_1: "硬核已固化于 VU9P 芯片上，不用亦无法回收面积；",
+    svg1_fpga_why_2: "若用软逻辑 LUT 做乘法会消耗大量资源并拉低主频。",
+    svg1_fpga_warn: "ASIC 上不存在该单元 -- 在 DC/Genus 开启 SYNTHESIS 将报错缺失 DSP48E2。",
     svg1_right_h: "ASIC · 标准单元数据通路 (严丝合缝定制)",
     svg1_booth1: "仅生成 4 行",
     svg1_booth2: "部分积 (8b / 2)",
     svg1_csa1: "无进位并行压缩",
     svg1_csa2: "4行+C -> (Sum,Carry)",
-    svg1_fma: "C[31:0] 直接送入 CSA 压缩树 (融合乘加 FMA -- 延迟更低！)",
+    svg1_fma: "C[31:0] 直接送入 CSA 压缩树 (融合乘加 FMA -- 延迟更低)",
     svg1_asic_why_t: "ASIC 标准单元综合的核心优势：",
-    svg1_asic_why_1: "仅按 13x8 与 33 位精确分配晶体管（0% 冗余面积），",
-    svg1_asic_why_2: "且可将 +C 融合进 CSA 树，实现更小面积与更短关键路径！",
-    svg1_asic_ok: "100% 兼容任意 ASIC 工艺节点 (28nm/12nm/7nm/5nm) 与 UVM 验证！",
+    svg1_asic_why_1: "仅按 13x8 与 33 位分配晶体管（0% 冗余硅片面积），",
+    svg1_asic_why_2: "且将 +C 融合进 CSA 树以降低面积与关键路径延迟。",
+    svg1_asic_ok: "100% 兼容任意 ASIC 工艺节点 (28nm/12nm/7nm/5nm) 与 UVM 验证。",
 
     c1_h: "Radix-4 Booth 编码 + Wallace/Dadda 压缩树",
     c1_p: "针对 8 位乘数 <code>io_in_b[7:0]</code>，<strong>Radix-4 Booth</strong> 每两位编码一次，将 8 行部分积减半为 <strong>4 行</strong>，再由 <strong>3:2 全加器压缩树</strong>无进位链并行压缩。",
     c2_h: "33 位并行前缀加法器 / 融合乘加 (FMA)",
-    c2_p: "无需 DSP48E2 的 48 位固定 ALU，ASIC 仅需 <strong>33 位有符号加法器</strong>（足以经 <code>[32:31]</code> 判定 <code>EXP_ADD</code> 饱和）。DC/Genus 甚至会将 <code>+C</code> 直接融合进 CSA 树！",
+    c2_p: "无需 DSP48E2 的 48 位固定 ALU，ASIC 仅需 <strong>33 位有符号加法器</strong>（足以经 <code>[32:31]</code> 判定 <code>EXP_ADD</code> 饱和）。DC/Genus 可将 <code>+C</code> 直接融合进 CSA 树。",
     c3_h: "标准单元多路选择器与移位电路",
-    c3_p: "模式 MUX2、位归约预钳位器与 9 位 <code>EXP2</code> 移位加法器全部映射为极简的 <code>MUX2 / AOI22 / INV</code> 门电路（每 PE 仅约 300 个等效与非门）。",
+    c3_p: "模式 MUX2、位归约预钳位器与 9 位 <code>EXP2</code> 移位加法器全部映射为极简 <code>MUX2 / AOI22 / INV</code> 门电路（每 PE 约 300 GE）。",
 
-    s2_title: "纯 ASIC 版 Int8MacUnit 微架构（无 DSP48E2，复用单个 13x8 乘法器）",
-    s2_p: "点击框图上方四个模式按钮，直观查看 ASIC 上仅靠 <strong>1 个 13x8 乘法器 + 1 个 33 位加法器</strong>如何完整支持全部 4 种 FSA 指令，无需任何 Xilinx <code>OPMODE</code>。",
+    sf_title: "ASIC 标准单元数据通路功能深度解析",
+    sf1_t: "Radix-4 Booth 13x8 乘法器与 Wallace/Dadda 压缩树机制",
+    sf1_p1: "ASIC 行为分支每 PE 仅需单一有符号乘法 <code>mult_21 = $signed(mult_a13) * $signed(io_in_b)</code>。<strong>Modified Radix-4 Booth</strong> 编码对 8 位乘数按重叠三比特分组，将部分积压缩至仅 <strong>4 行</strong>（取值 <code>{0, +A, -A, +2A, -2A}</code>）。",
+    sf1_p2: "四行部分积经无进位 <strong>Wallace/Dadda CSA 树</strong>在两级全加器延迟内压缩为 <code>(Sum, Carry)</code> 对，完整 13x8 乘法器仅占约 <strong>~580 GE</strong>。",
+
+    sf2_t: "共享 33 位加法器、EXP_ADD 溢出判别与操作数隔离",
+    sf2_p1: "ASIC 仅需一个 <strong>33 位有符号加法器</strong>同时服务 <code>MAC</code> 与 <code>EXP_ADD</code>：<code>MAC</code> 仅取低 32 位，<code>EXP_ADD</code> 两数之和落入 33 位有符号区间，凭 <code>sum_33[32:31]</code> 即可精确判断正负饱和。",
+    sf2_p2: "<code>EXP_S1</code> 旁路加法器直连 <code>s1Clamped</code>，<code>EXP_ADD</code> 旁路乘法器直连加法器，综合工具可自动插入操作数隔离降低空闲周期动态功耗。",
+
+    sf3_t: "DV 仿真、FPGA 与 ASIC 四模式 100% 比特等价",
+    sf3_p1: "模块内全部面积优化（B2 预钳位、共享 13x8 乘法器、两位饱和判定与无乘法器 9 位 <code>EXP2</code>）均属工艺无关数学优化，四种指令与全部 15 组定向测试向量在 DV、FPGA 与 ASIC 上严格 0 偏差。",
+    sf3_p2: "并行 9 位 <code>EXP2</code> 仅约 <strong>~115 GE/PE</strong>（1,024 个 PE 总计不足 <code>118 kGE</code>），即可每拍并行完成 1,024 路 FlashAttention-2 指数运算。",
+
+    s2_title: "纯 ASIC 版 Int8MacUnit 微架构（0 DSP48E2，复用单个 13x8 乘法器）",
+    s2_p: "点击黑白原理图上方四个模式按钮，查看 ASIC 上仅靠 <strong>1 个 13x8 乘法器 + 1 个 33 位加法器</strong>如何完整支持全部 4 种 FSA 指令。",
     fig2_title: "图 2 · 工艺无关纯 ASIC 版 Int8MacUnit (0 DSP48E2) -- 交互式模式通路高亮",
     m_all: "全部模式",
 
-    s3_title: "为什么 ASIC 应保留单乘法器优化（而非退回旧版 3 乘法器 FIRRTL）？",
-    s3_p: "32x32 脉动阵列包含 <strong><code>1,024</code> 个 PE</strong>，单个 PE 内的任何冗余都会被放大 <strong>1,024 倍</strong>。按 ASIC 通用面积指标 <strong>等效二输入与非门 (NAND2 Gate Equivalent, GE)</strong> 对比：",
+    s3_title: "ASIC 面积对比：旧版 3 乘法器 FIRRTL vs 优化单乘法器纯 ASIC",
+    s3_p: "32x32 脉动阵列包含 <strong><code>1,024</code> 个 PE</strong>，单个 PE 内的任何冗余都会被放大 <strong>1,024 倍</strong>。按 <strong>等效二输入与非门 (GE)</strong> 对比：",
     fig3_title: "图 3 · ASIC 标准单元面积对比：旧版 FIRRTL (3 乘法器) vs 优化纯 ASIC 版 (1 共享乘法器)",
     svg3_old_lbl: "旧版代码 (原始 FIRRTL)：3 个独立乘法器 + 3 个加法器 + 16x32b 常量表",
     svg3_old_tot: "总计 ~3,300 GE / PE  ==>  x 1,024 PE = ~338 万等效与非门 (3.38 MGE)",
     svg3_new_lbl: "优化纯 ASIC 版：1 个共享 13x8 乘法器 + 1 个共享 33 位加法器 + 9 位 EXP2",
-    svg3_saved: "节省约 63% 面积与动态功耗 (净省约 214 万等效与非门！)",
+    svg3_saved: "节省约 63% 面积与动态功耗 (净省约 214 万等效与非门)",
     svg3_new_tot: "总计 ~1,210 GE / PE  ==>  x 1,024 PE = ~124 万等效与非门 (1.24 MGE)",
     svg3_note: "* 按典型标准单元库估算（1 个全加器 ~ 6-8 GE，13x8 Booth-Wallace ~ 580 GE，32x8 ~ 1,450 GE）。",
 
@@ -1196,9 +960,9 @@ const I18N = {
     t_r5_4: "100% 纯净 ASIC + DV，面积最小 (~1.24 MGE)",
 
     s4_title: "用同一份 RTL 同时兼容 ASIC、DV 与 FPGA 的工程写法",
-    s4_p: "当前 <code>Int8MacUnit.sv</code> 唯一的问题是把 <code>DSP48E2</code> 放在了 <code>`ifdef SYNTHESIS</code> 内（Vivado 和 ASIC DC/Genus 都会自动定义该宏）。只需将这一行宏改为 <code>`ifdef FPGA_XILINX</code> 即可一劳永逸：",
+    s4_p: "当前 <code>Int8MacUnit.sv</code> 唯一的问题是把 <code>DSP48E2</code> 放在了 <code>`ifdef SYNTHESIS</code> 内（Vivado 和 ASIC DC/Genus 都会自动定义该宏）。只需将这一行改为 <code>`ifdef FPGA_XILINX</code>：",
     s4_note_t: "给 ASIC 与 DV 团队的明确结论",
-    s4_note_p: "改为 <code>`ifdef FPGA_XILINX</code> 后：(1) <strong>Vivado</strong> 编译时加 <code>-verilog_define FPGA_XILINX</code>，继续 1:1 映射 <code>DSP48E2</code>；(2) <strong>ASIC 综合 (DC/Genus)</strong> 与 <strong>DV 仿真</strong>自动走纯净的 <code>`else</code> 行为分支 -> 自动综合出极简的 <strong>13x8 Booth-Wallace 乘法器 + 33 位加法器</strong>！"
+    s4_note_p: "改为 <code>`ifdef FPGA_XILINX</code> 后：(1) <strong>Vivado</strong> 编译时加 <code>-verilog_define FPGA_XILINX</code>，继续 1:1 映射 <code>DSP48E2</code>；(2) <strong>ASIC 综合 (DC/Genus)</strong> 与 <strong>DV 仿真</strong>自动走纯净的 <code>`else</code> 行为分支，自动综合出极简的 <strong>13x8 Booth-Wallace 乘法器 + 33 位加法器</strong>。"
   }
 };
 
@@ -1206,21 +970,21 @@ const MODE_FOOT = {
   vi: {
     all:    "<strong>Tất cả chế độ:</strong> ASIC dùng chung 1 bộ nhân 13x8 + 1 bộ cộng 33-bit (trên) và mạch EXP2 9-bit dịch-cộng chạy song song (dưới).",
     mac:    "<strong>Chế độ 0 (MAC):</strong> <code>a[7:0] * b[7:0]</code> qua bộ nhân 13x8 -> cộng <code>c[31:0]</code> ở bộ cộng 33b -> ra <code>accType = sum[31:0]</code>, <code>elemType = sat_i8</code>.",
-    exp2:   "<strong>Chế độ 1 (EXP2):</strong> Mạch dịch-cộng 9-bit (dưới, ~115 GE) tính trực tiếp <code>exp2_elem [0..127]</code> từ <code>io_in_exp</code> mà KHÔNG đụng tới bộ nhân!",
+    exp2:   "<strong>Chế độ 1 (EXP2):</strong> Mạch dịch-cộng 9-bit (dưới, ~115 GE) tính trực tiếp <code>exp2_elem [0..127]</code> từ <code>io_in_exp</code> mà KHÔNG dùng bộ nhân.",
     expadd: "<strong>Chế độ 2 (EXP_ADD):</strong> <code>io_in_exp</code> đi vòng qua bộ nhân, vào thẳng bộ cộng 33b cộng với <code>io_in_c</code> -> <code>addResult</code> bão hòa bằng <code>sum[32:31]</code>.",
-    exps1:  "<strong>Chế độ 3 (EXP_S1):</strong> Pre-Clamp nén <code>exp</code> về 13b <code>[-2049,2049]</code> -> nhân <code>b[7:0]</code> ở bộ nhân 13x8 -> ra thẳng <code>s1Clamped [-2048,0]</code> (không cần bộ cộng!)."
+    exps1:  "<strong>Chế độ 3 (EXP_S1):</strong> Pre-Clamp nén <code>exp</code> về 13b <code>[-2049,2049]</code> -> nhân <code>b[7:0]</code> ở bộ nhân 13x8 -> ra thẳng <code>s1Clamped [-2048,0]</code> (bỏ qua bộ cộng)."
   },
   en: {
     all:    "<strong>All Modes:</strong> Pure ASIC shares 1x 13x8 Multiplier + 1x 33-bit Adder (top) with the 9-bit shift-add EXP2 engine in parallel (bottom).",
     mac:    "<strong>Mode 0 (MAC):</strong> <code>a[7:0] * b[7:0]</code> via 13x8 Multiplier -> <code>+ c[31:0]</code> in 33b Adder -> <code>accType = sum[31:0]</code>, <code>elemType = sat_i8</code>.",
-    exp2:   "<strong>Mode 1 (EXP2):</strong> Parallel 9-bit shift-add engine (bottom, ~115 GE) computes <code>exp2_elem [0..127]</code> directly from <code>io_in_exp</code> with ZERO multiplier usage!",
+    exp2:   "<strong>Mode 1 (EXP2):</strong> Parallel 9-bit shift-add engine (bottom, ~115 GE) computes <code>exp2_elem [0..127]</code> directly from <code>io_in_exp</code> with ZERO multiplier usage.",
     expadd: "<strong>Mode 2 (EXP_ADD):</strong> <code>io_in_exp</code> bypasses the multiplier directly into the 33b Adder with <code>io_in_c</code> -> <code>addResult</code> saturates via <code>sum[32:31]</code>.",
-    exps1:  "<strong>Mode 3 (EXP_S1):</strong> Pre-Clamp narrows <code>exp</code> to 13b <code>[-2049,2049]</code> -> multiplies <code>b[7:0]</code> in 13x8 Mult -> straight to <code>s1Clamped [-2048,0]</code> (adder bypassed!)."
+    exps1:  "<strong>Mode 3 (EXP_S1):</strong> Pre-Clamp narrows <code>exp</code> to 13b <code>[-2049,2049]</code> -> multiplies <code>b[7:0]</code> in 13x8 Mult -> straight to <code>s1Clamped [-2048,0]</code> (adder bypassed)."
   },
   zh: {
     all:    "<strong>全部模式：</strong>纯 ASIC 上方复用 1 个 13x8 乘法器 + 1 个 33 位加法器，下方并行运行 9 位移位加法 EXP2 引擎。",
     mac:    "<strong>模式 0 (MAC)：</strong><code>a[7:0] * b[7:0]</code> 经 13x8 乘法器 -> 33 位加法器加 <code>c[31:0]</code> -> <code>accType = sum[31:0]</code>，<code>elemType = sat_i8</code>。",
-    exp2:   "<strong>模式 1 (EXP2)：</strong>下方 9 位移位加法引擎 (~115 GE) 直接由 <code>io_in_exp</code> 算出 <code>exp2_elem [0..127]</code>，完全不占用乘法器！",
+    exp2:   "<strong>模式 1 (EXP2)：</strong>下方 9 位移位加法引擎 (~115 GE) 直接由 <code>io_in_exp</code> 算出 <code>exp2_elem [0..127]</code>，完全不占用乘法器。",
     expadd: "<strong>模式 2 (EXP_ADD)：</strong><code>io_in_exp</code> 旁路乘法器直接进入 33 位加法器与 <code>io_in_c</code> 相加 -> 经 <code>sum[32:31]</code> 饱和输出 <code>addResult</code>。",
     exps1:  "<strong>模式 3 (EXP_S1)：</strong>预钳位器将 <code>exp</code> 压缩至 13 位 <code>[-2049,2049]</code> -> 经 13x8 乘法器乘 <code>b[7:0]</code> -> 直接输出 <code>s1Clamped [-2048,0]</code>（旁路加法器）。"
   }

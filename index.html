@@ -16,60 +16,229 @@
     <header class="dv-topbar" id="dv-topbar-mount"></header>
 
     <main class="dv-content">
-      <section class="doc-hero">
-        <div class="doc-kicker" data-i18n="hero_kicker"></div>
-        <h1 class="doc-title" data-i18n="hero_title"></h1>
-        <p class="doc-lead" data-i18n-html="hero_lead"></p>
-        <div class="tag-row">
-          <span class="tag tag-accent" data-i18n="tag_ver"></span>
-          <span class="tag tag-teal" data-i18n="tag_scope"></span>
-          <span class="tag tag-violet" data-i18n="tag_hierarchy"></span>
-          <span class="tag" data-i18n="tag_lang"></span>
-        </div>
-      </section>
+      <div class="doc-sheet">
+        <!-- FORMAL DATASHEET HEADER -->
+        <section class="doc-hero">
+          <div class="doc-meta-top">
+            <div class="doc-kicker" data-i18n="hero_kicker"></div>
+            <span class="doc-id-pill">DOC-ID: FSA-ALPHA-OVW-00 · REV 2.0</span>
+          </div>
+          <h1 class="doc-title" data-i18n="hero_title"></h1>
+          <p class="doc-lead" data-i18n-html="hero_lead"></p>
+          <div class="tag-row">
+            <span class="tag" data-i18n="tag_ver"></span>
+            <span class="tag" data-i18n="tag_scope"></span>
+            <span class="tag" data-i18n="tag_hierarchy"></span>
+            <span class="tag" data-i18n="tag_lang"></span>
+          </div>
+        </section>
 
-      <section class="spec-grid">
-        <div class="spec-card">
-          <div class="spec-card-label" data-i18n="kpi1_lbl"></div>
-          <div class="spec-card-val">Version Alpha</div>
-          <div class="spec-card-sub" data-i18n="kpi1_sub"></div>
-        </div>
-        <div class="spec-card">
-          <div class="spec-card-label" data-i18n="kpi2_lbl"></div>
-          <div class="spec-card-val">6 Tiers / 22 Blocks</div>
-          <div class="spec-card-sub" data-i18n="kpi2_sub"></div>
-        </div>
-        <div class="spec-card">
-          <div class="spec-card-label" data-i18n="kpi3_lbl"></div>
-          <div class="spec-card-val">1 / 22 Ready</div>
-          <div class="spec-card-sub" data-i18n="kpi3_sub"></div>
-        </div>
-        <div class="spec-card">
-          <div class="spec-card-label" data-i18n="kpi4_lbl"></div>
-          <div class="spec-card-val">VI / EN / 中文</div>
-          <div class="spec-card-sub" data-i18n="kpi4_sub"></div>
-        </div>
-      </section>
+        <!-- SPECIFICATION CONTROL GRID -->
+        <section class="spec-grid">
+          <div class="spec-card">
+            <div class="spec-card-label" data-i18n="kpi1_lbl"></div>
+            <div class="spec-card-val">Version Alpha</div>
+            <div class="spec-card-sub" data-i18n="kpi1_sub"></div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-card-label" data-i18n="kpi2_lbl"></div>
+            <div class="spec-card-val">6 Tiers / 22 Blocks</div>
+            <div class="spec-card-sub" data-i18n="kpi2_sub"></div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-card-label" data-i18n="kpi3_lbl"></div>
+            <div class="spec-card-val">1 / 22 Ready</div>
+            <div class="spec-card-sub" data-i18n="kpi3_sub"></div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-card-label" data-i18n="kpi4_lbl"></div>
+            <div class="spec-card-val">VI / EN / 中文</div>
+            <div class="spec-card-sub" data-i18n="kpi4_sub"></div>
+          </div>
+        </section>
 
-      <section class="doc-section">
-        <div class="sec-header">
-          <span class="sec-num">01</span>
-          <h2 class="sec-title" data-i18n="sec1_title"></h2>
-        </div>
-        <p class="prose" data-i18n-html="sec1_desc"></p>
-        <div class="tier-cards" id="dv-overview-tiers"></div>
-      </section>
+        <!-- IN-PAGE TOC -->
+        <nav class="doc-toc" aria-label="Overview Sections">
+          <div class="doc-toc-label" data-i18n="toc_lbl"></div>
+          <div class="doc-toc-links">
+            <a href="#sec-01"><span class="toc-num">01</span><span data-i18n="toc_01"></span></a>
+            <a href="#sec-02"><span class="toc-num">02</span><span data-i18n="toc_02"></span></a>
+            <a href="#sec-03"><span class="toc-num">03</span><span data-i18n="toc_03"></span></a>
+            <a href="#sec-04"><span class="toc-num">04</span><span data-i18n="toc_04"></span></a>
+          </div>
+        </nav>
 
-      <section class="doc-section">
-        <div class="sec-header">
-          <span class="sec-num">02</span>
-          <h2 class="sec-title" data-i18n="sec2_title"></h2>
-        </div>
-        <div class="callout callout-accent">
-          <div class="callout-title" data-i18n="ext_title"></div>
-          <p data-i18n-html="ext_body"></p>
-        </div>
-      </section>
+        <!-- SECTION 01: 6-TIER MONOCHROME ARCHITECTURE HIERARCHY DIAGRAM -->
+        <section class="doc-section" id="sec-01">
+          <div class="sec-header">
+            <span class="sec-num">01</span>
+            <h2 class="sec-title" data-i18n="sec0_title"></h2>
+          </div>
+          <p class="prose" data-i18n-html="sec0_desc"></p>
+
+          <div class="diagram-card">
+            <div class="diagram-bar">
+              <div class="diagram-title" data-i18n="fig0_title"></div>
+              <span class="rtl-ref">Bottom-Up Verification Hierarchy · Tier 1 -> Tier 6</span>
+            </div>
+            <div class="diagram-canvas">
+              <svg viewBox="0 0 1040 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monochrome 6-Tier LPU x FSA Hardware Architecture Hierarchy">
+                <defs>
+                  <marker id="bw-up" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--svg-wire)"/>
+                  </marker>
+                </defs>
+
+                <!-- TIER 6 (TOP) -->
+                <rect x="14" y="14" width="1012" height="54" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
+                <rect x="14" y="14" width="154" height="54" fill="var(--svg-inv-bg)"/>
+                <text x="91" y="38" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-inv-fg)">TIER 6 · TOP</text>
+                <text x="91" y="54" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-inv-fg)">SoC &amp; VCU118</text>
+                <rect x="184" y="24" width="396" height="34" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+                <text x="382" y="45" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">6.1 lpu_soc (100 MHz System Integration)</text>
+                <rect x="598" y="24" width="414" height="34" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+                <text x="805" y="45" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">6.2 chip_vcu118 (VU9P + MIG DDR4 300MHz + JTAG)</text>
+
+                <!-- Arrow T5 -> T6 -->
+                <line x1="520" y1="84" x2="520" y2="71" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#bw-up)"/>
+
+                <!-- TIER 5 -->
+                <rect x="14" y="84" width="1012" height="54" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+                <rect x="14" y="84" width="154" height="54" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="91" y="108" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">TIER 5 · CPU</text>
+                <text x="91" y="124" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">Chisel Subsys</text>
+                <rect x="184" y="94" width="828" height="34" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.3"/>
+                <text x="598" y="115" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--svg-text)">5.1 LPUChiselSubsystem (Scalar RV32IMF · ITCM 1MB · DTCM 256KB · 128b TL-UL Xbar · SRAM 1MiB)</text>
+
+                <!-- Arrow T4 -> T5 -->
+                <line x1="520" y1="154" x2="520" y2="141" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#bw-up)"/>
+
+                <!-- TIER 4 -->
+                <rect x="14" y="154" width="1012" height="54" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+                <rect x="14" y="154" width="154" height="54" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="91" y="178" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">TIER 4 · BUS</text>
+                <text x="91" y="194" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">FPGA Bridges</text>
+                <rect x="184" y="164" width="254" height="34" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="311" y="185" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-text)">4.1 tlul128_to_axi4_32b</text>
+                <rect x="452" y="164" width="286" height="34" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="595" y="185" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-text)">4.2 fsa_wide_dma (4x64b DDR + SRAM)</text>
+                <rect x="752" y="164" width="260" height="34" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="882" y="185" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-text)">4.3 tlul_axi256 &amp; ddr4_mux</text>
+
+                <!-- Arrow T3 -> T4 -->
+                <line x1="520" y1="224" x2="520" y2="211" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#bw-up)"/>
+
+                <!-- TIER 3 -->
+                <rect x="14" y="224" width="1012" height="54" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+                <rect x="14" y="224" width="154" height="54" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="91" y="248" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">TIER 3 · FE</text>
+                <text x="91" y="264" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">AXI4FSA + DMA</text>
+                <rect x="184" y="234" width="130" height="34" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="249" y="255" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">3.1 RawInstQ</text>
+                <rect x="322" y="234" width="132" height="34" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="388" y="255" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">3.2 Decoder</text>
+                <rect x="462" y="234" width="132" height="34" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="528" y="255" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">3.3 Semaphores</text>
+                <rect x="602" y="234" width="132" height="34" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="668" y="255" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">3.4 Mx/DmaQ</text>
+                <rect x="742" y="234" width="132" height="34" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="808" y="255" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">3.5 DMA (8xLSQ)</text>
+                <rect x="882" y="234" width="130" height="34" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="947" y="255" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">3.6 AXI4FSA</text>
+
+                <!-- Arrow T2 -> T3 -->
+                <line x1="520" y1="294" x2="520" y2="281" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#bw-up)"/>
+
+                <!-- TIER 2 -->
+                <rect x="14" y="294" width="1012" height="54" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.4"/>
+                <rect x="14" y="294" width="154" height="54" fill="var(--svg-box-hi)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="91" y="318" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">TIER 2 · CORE</text>
+                <text x="91" y="334" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">FSA Matrix Core</text>
+                <rect x="184" y="304" width="198" height="34" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="283" y="325" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--svg-text)">2.1 SystolicArray (32x32)</text>
+                <rect x="392" y="304" width="198" height="34" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="491" y="325" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--svg-text)">2.2 Accumulator (32 col)</text>
+                <rect x="600" y="304" width="214" height="34" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="707" y="325" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--svg-text)">2.3 MatrixEngineCtrl (4 FSM)</text>
+                <rect x="824" y="304" width="188" height="34" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+                <text x="918" y="325" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--svg-text)">2.4 FSA Top Core</text>
+
+                <!-- Arrow T1 -> T2 -->
+                <line x1="520" y1="364" x2="520" y2="351" stroke="var(--svg-wire)" stroke-width="1.6" marker-end="url(#bw-up)"/>
+
+                <!-- TIER 1 (LEAF UNITS: 1.1 READY highlighted in solid inverted monochrome) -->
+                <rect x="14" y="364" width="1012" height="58" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.8"/>
+                <rect x="14" y="364" width="154" height="58" fill="var(--svg-inv-bg)"/>
+                <text x="91" y="389" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-inv-fg)">TIER 1 · LEAF</text>
+                <text x="91" y="406" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--svg-inv-fg)">Atomic Units</text>
+
+                <rect x="184" y="374" width="144" height="38" fill="var(--svg-inv-bg)" stroke="var(--svg-stroke)" stroke-width="1.6"/>
+                <text x="256" y="391" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--svg-inv-fg)">1.1 Int8MacUnit</text>
+                <text x="256" y="405" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--svg-inv-fg)">[READY · DV SPEC]</text>
+
+                <rect x="336" y="374" width="116" height="38" fill="var(--svg-box)" stroke="var(--svg-stroke-soft)" stroke-dasharray="3 2"/>
+                <text x="394" y="397" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">1.2 PE</text>
+
+                <rect x="460" y="374" width="124" height="38" fill="var(--svg-box)" stroke="var(--svg-stroke-soft)" stroke-dasharray="3 2"/>
+                <text x="522" y="397" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">1.3 CMP</text>
+
+                <rect x="592" y="374" width="136" height="38" fill="var(--svg-box)" stroke="var(--svg-stroke-soft)" stroke-dasharray="3 2"/>
+                <text x="660" y="397" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">1.4 Int32AccUnit</text>
+
+                <rect x="736" y="374" width="136" height="38" fill="var(--svg-box)" stroke="var(--svg-stroke-soft)" stroke-dasharray="3 2"/>
+                <text x="804" y="397" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">1.5 Delayers</text>
+
+                <rect x="880" y="374" width="132" height="38" fill="var(--svg-box)" stroke="var(--svg-stroke-soft)" stroke-dasharray="3 2"/>
+                <text x="946" y="397" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">1.6 Spad/AccSRAM</text>
+
+                <!-- Bottom Legend -->
+                <rect x="14" y="430" width="1012" height="20" fill="var(--svg-box)" stroke="var(--svg-stroke-light)" stroke-width="1"/>
+                <text x="26" y="444" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">LEGEND:   Inverted Solid Block = Full DV Specification Ready   |   Dashed / Outlined Block = Scheduled Bottom-Up DV Spec   |   Arrows = RTL Instantiation Hierarchy</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 02: 6-TIER BLOCK DIRECTORY -->
+        <section class="doc-section" id="sec-02">
+          <div class="sec-header">
+            <span class="sec-num">02</span>
+            <h2 class="sec-title" data-i18n="sec1_title"></h2>
+          </div>
+          <p class="prose" data-i18n-html="sec1_desc"></p>
+          <div class="tier-cards" id="dv-overview-tiers"></div>
+        </section>
+
+        <!-- SECTION 03: TECHNICAL APPENDICES -->
+        <section class="doc-section" id="sec-03">
+          <div class="sec-header">
+            <span class="sec-num">03</span>
+            <h2 class="sec-title" data-i18n="sec3_title"></h2>
+          </div>
+          <div class="dual-grid">
+            <div class="dual-box">
+              <div class="dual-box-title" data-i18n="apx1_t"></div>
+              <p data-i18n-html="apx1_p"></p>
+            </div>
+            <div class="dual-box">
+              <div class="dual-box-title" data-i18n="apx2_t"></div>
+              <p data-i18n-html="apx2_p"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 04: EXTENSIBILITY -->
+        <section class="doc-section" id="sec-04">
+          <div class="sec-header">
+            <span class="sec-num">04</span>
+            <h2 class="sec-title" data-i18n="sec2_title"></h2>
+          </div>
+          <div class="callout">
+            <div class="callout-title" data-i18n="ext_title"></div>
+            <p data-i18n-html="ext_body"></p>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 </div>
@@ -80,9 +249,9 @@ window.PAGE_I18N = {
     _doc_title: "LPU x FSA -- Tài liệu Kiến trúc Phần cứng cho DV (Version Alpha)",
     hero_kicker: "TÀI LIỆU KIẾN TRÚC PHẦN CỨNG & ĐẶC TẢ VERIFICATION (DV)",
     hero_title: "LPU x FSA -- Bản đồ Kiến trúc Version Alpha",
-    hero_lead: "Cổng tài liệu kỹ thuật phục vụ đội <strong>Design Verification (DV)</strong>, mô tả chi tiết từng khối RTL từ đơn vị tính toán nhỏ nhất (<code>Int8MacUnit</code>) lên đến toàn bộ SoC trên FPGA VCU118 (<code>chip_vcu118</code>). Thanh bên trái hỗ trợ mở rộng nhiều phiên bản kiến trúc về sau (hiện tại: <strong>Alpha</strong>).",
+    hero_lead: "Cổng tài liệu kỹ thuật định dạng datasheet đen-trắng phục vụ đội <strong>Design Verification (DV)</strong> và thiết kế ASIC/FPGA, mô tả chi tiết từng khối RTL theo phương pháp từ đáy lên đỉnh — từ đơn vị tính toán nguyên tử (<code>Int8MacUnit</code>) cho tới toàn bộ SoC trên FPGA VCU118 (<code>chip_vcu118</code>).",
     tag_ver: "PHIÊN BẢN HIỆN TẠI: ALPHA (v106)",
-    tag_scope: "THUẦN INT8 · GEMM + FLASHATTENTION",
+    tag_scope: "THUẦN INT8 · GEMM + FLASHATTENTION-2",
     tag_hierarchy: "PHÂN CẤP 6 TẦNG · 22 KHỐI RTL",
     tag_lang: "ĐA NGÔN NGỮ: VI / EN / 中文",
     kpi1_lbl: "Phiên bản hoạt động",
@@ -90,11 +259,29 @@ window.PAGE_I18N = {
     kpi2_lbl: "Quy mô kiến trúc",
     kpi2_sub: "Đi từ đáy lên đỉnh: Tầng 1 (Leaf) -> Tầng 6 (VCU118 Top).",
     kpi3_lbl: "Tiến độ đặc tả DV",
-    kpi3_sub: "Đã hoàn thiện chi tiết khối 1.1 Int8MacUnit (sơ đồ + mô phỏng bit-exact).",
+    kpi3_sub: "Hoàn thiện khối 1.1 Int8MacUnit (>1.000 chữ chức năng + mô phỏng bit-exact).",
     kpi4_lbl: "Chuyển đổi ngôn ngữ",
     kpi4_sub: "Đổi tức thời tiếng Việt, tiếng Anh và tiếng Trung ở góc trên phải.",
+
+    toc_lbl: "Mục lục trang tổng quan",
+    toc_01: "Sơ đồ phân cấp 6 tầng",
+    toc_02: "Danh mục 22 khối RTL",
+    toc_03: "Tài liệu sẵn sàng & Phụ lục",
+    toc_04: "Cấu trúc mở rộng phiên bản",
+
+    sec0_title: "Sơ đồ Phân cấp Kiến trúc 6 Tầng (Bottom-Up DV Hierarchy)",
+    sec0_desc: "Mỗi tầng kiến trúc được kiểm chứng tuần tự từ dưới lên: khóa chặt tính tương đương bit-exact ở các phần tử lá (<code>Tầng 1</code>) trước khi tích hợp lên mảng 32x32 (<code>Tầng 2</code>), giao diện lệnh/DMA (<code>Tầng 3</code>), cầu nối bus FPGA (<code>Tầng 4</code>), phân hệ CPU Chisel (<code>Tầng 5</code>) và toàn bộ SoC (<code>Tầng 6</code>).",
+    fig0_title: "Hình 0 · Kiến trúc phân cấp 6 tầng từ Int8MacUnit (Tầng 1) lên chip_vcu118 (Tầng 6)",
+
     sec1_title: "Danh mục 6 Tầng Kiến trúc (Version Alpha)",
-    sec1_desc: "Nhấp vào các khối ở trạng thái <strong>SẴN SÀNG</strong> để mở trang đặc tả chi tiết (gồm sơ đồ khối, bảng chân tín hiệu, giải thích từng khối con, bộ mô phỏng bit-exact và tập test vector cho DV).",
+    sec1_desc: "Nhấp vào các khối ở trạng thái <strong>SẴN SÀNG</strong> để mở trang đặc tả chi tiết (gồm đặc tả chức năng đầy đủ, sơ đồ nguyên lý đen-trắng, bảng chân tín hiệu, bộ mô phỏng bit-exact và tập 15 test vector cho DV).",
+
+    sec3_title: "Tài liệu Sẵn sàng & Phụ lục Triển khai ASIC / FPGA",
+    apx1_t: "ĐẶC TẢ CHÍNH · Khối 1.1 Int8MacUnit",
+    apx1_p: "Đặc tả đầy đủ chức năng 4 chế độ (<code>MAC</code>, <code>EXP2</code>, <code>EXP_ADD</code>, <code>EXP_S1</code>), 3 sơ đồ vi kiến trúc đen-trắng, chứng minh toán học tiền kẹp <code>[-2049, 2049]</code>, bộ mô phỏng 48-bit BigInt và 15 test vector chuẩn: <a href=\"alpha/int8-mac-unit.html\"><strong>Mở trang 1.1 Int8MacUnit</strong></a>.",
+    apx2_t: "PHỤ LỤC · ASIC Standard Cell vs FPGA DSP48E2",
+    apx2_p: "Phân tích kiến trúc chuyển đổi <code>Int8MacUnit</code> từ khối cứng <code>DSP48E2</code> (FPGA) sang mạch Standard Cell (<code>Booth-4 + Wallace CSA + 33b Prefix Adder</code>), ước lượng diện tích GE trên 1.024 PE và cách viết cờ <code>`ifdef FPGA_XILINX</code>: <a href=\"asic-vs-fpga-mac.html\"><strong>Mở phụ lục ASIC vs FPGA</strong></a>.",
+
     sec2_title: "Thiết kế mở rộng cho nhiều phiên bản & nhiều kiến trúc",
     ext_title: "Cấu trúc đăng ký tập trung (assets/dv-registry.js)",
     ext_body: "Toàn bộ danh sách phiên bản ở khung trái (<code>Alpha</code>, sau này là <code>Beta</code>, <code>Gamma</code>...) và danh mục mô-đun của từng phiên bản được quản lý trong một tệp duy nhất <code>assets/dv-registry.js</code>. Khi bổ sung đặc tả khối mới hoặc phiên bản mới, thanh điều hướng và bản đồ này tự động cập nhật đồng bộ."
@@ -103,9 +290,9 @@ window.PAGE_I18N = {
     _doc_title: "LPU x FSA -- Hardware Architecture & DV Specification (Version Alpha)",
     hero_kicker: "HARDWARE ARCHITECTURE & DESIGN VERIFICATION (DV) SPECIFICATION",
     hero_title: "LPU x FSA -- Version Alpha Architecture Map",
-    hero_lead: "Technical documentation portal built for <strong>Design Verification (DV)</strong> engineers, specifying every RTL module bottom-up from the atomic arithmetic leaf (<code>Int8MacUnit</code>) to the full VCU118 FPGA top-level (<code>chip_vcu118</code>). The far-left version rail scales cleanly to future hardware generations (currently active: <strong>Alpha</strong>).",
+    hero_lead: "Monochrome semiconductor datasheet portal built for <strong>Design Verification (DV)</strong> and ASIC/FPGA engineers, documenting every RTL module bottom-up from the atomic arithmetic leaf (<code>Int8MacUnit</code>) to the full VCU118 FPGA top-level (<code>chip_vcu118</code>).",
     tag_ver: "ACTIVE VERSION: ALPHA (v106)",
-    tag_scope: "PURE INT8 · GEMM + FLASHATTENTION",
+    tag_scope: "PURE INT8 · GEMM + FLASHATTENTION-2",
     tag_hierarchy: "6-TIER HIERARCHY · 22 RTL BLOCKS",
     tag_lang: "TRILINGUAL: VI / EN / 中文",
     kpi1_lbl: "Active Version",
@@ -113,11 +300,29 @@ window.PAGE_I18N = {
     kpi2_lbl: "Hierarchy Scope",
     kpi2_sub: "Bottom-up coverage: Tier 1 (Leaf Units) through Tier 6 (VCU118 Top).",
     kpi3_lbl: "DV Spec Coverage",
-    kpi3_sub: "Block 1.1 Int8MacUnit completed with diagrams, proofs & bit-exact sim.",
+    kpi3_sub: "Block 1.1 Int8MacUnit complete (deep functional spec + bit-exact sim).",
     kpi4_lbl: "Instant i18n",
     kpi4_sub: "Switch Vietnamese, English, and Simplified Chinese in top-right bar.",
+
+    toc_lbl: "Overview Contents",
+    toc_01: "6-Tier Hierarchy Diagram",
+    toc_02: "22-Block RTL Directory",
+    toc_03: "Ready Specs & Appendices",
+    toc_04: "Multi-Version Extensibility",
+
+    sec0_title: "6-Tier Hardware Architecture Hierarchy (Bottom-Up DV Flow)",
+    sec0_desc: "Verification progresses strictly bottom-up: proving bit-exact leaf invariants (<code>Tier 1</code>) before integrating into the 32x32 systolic core (<code>Tier 2</code>), command/DMA frontend (<code>Tier 3</code>), FPGA bus bridges (<code>Tier 4</code>), Chisel CPU subsystem (<code>Tier 5</code>), and top-level SoC (<code>Tier 6</code>).",
+    fig0_title: "Figure 0 · 6-Tier RTL Instantiation Hierarchy from Int8MacUnit (Tier 1) to chip_vcu118 (Tier 6)",
+
     sec1_title: "6-Tier Hardware Block Directory (Version Alpha)",
-    sec1_desc: "Click any block marked <strong>READY</strong> to open its full DV specification (micro-architecture diagrams, pinout tables, sub-block internals, interactive bit-exact golden model, and directed test vectors).",
+    sec1_desc: "Click any block marked <strong>READY</strong> to open its full DV specification (comprehensive functional description, monochrome schematics, pinout tables, bit-exact golden simulator, and 15 directed test vectors).",
+
+    sec3_title: "Published Specifications & ASIC / FPGA Implementation Appendix",
+    apx1_t: "PRIMARY SPEC · Block 1.1 Int8MacUnit",
+    apx1_p: "Complete functional spec across all 4 modes (<code>MAC</code>, <code>EXP2</code>, <code>EXP_ADD</code>, <code>EXP_S1</code>), 3 monochrome schematics, lossless pre-clamp proof, 48-bit BigInt simulator, and 15 verified vectors: <a href=\"alpha/int8-mac-unit.html\"><strong>Open 1.1 Int8MacUnit Spec</strong></a>.",
+    apx2_t: "APPENDIX · ASIC Standard Cell vs. FPGA DSP48E2",
+    apx2_p: "Detailed comparison of replacing FPGA <code>DSP48E2</code> with ASIC Standard Cells (<code>Booth-4 + Wallace CSA + 33b Prefix Adder</code>), NAND2 gate-equivalent analysis across 1,024 PEs, and the <code>`ifdef FPGA_XILINX</code> guard: <a href=\"asic-vs-fpga-mac.html\"><strong>Open ASIC vs. FPGA Appendix</strong></a>.",
+
     sec2_title: "Multi-Version & Multi-Architecture Extensibility",
     ext_title: "Centralized Registry Architecture (assets/dv-registry.js)",
     ext_body: "Both the far-left Version Rail (<code>Alpha</code> today; <code>Beta</code>, <code>Gamma</code> next) and each version's 6-tier module tree are driven from a single registry file <code>assets/dv-registry.js</code>. Adding new module specs or new hardware versions automatically propagates across all pages."
@@ -126,9 +331,9 @@ window.PAGE_I18N = {
     _doc_title: "LPU x FSA -- 硬件架构与设计验证 (DV) 规格书 (Alpha 版)",
     hero_kicker: "硬件微架构与设计验证 (DV) 技术规格书",
     hero_title: "LPU x FSA -- Alpha 版架构总览图",
-    hero_lead: "面向 <strong>设计验证 (DV)</strong> 团队的硬件架构规格平台，采用自底向上方式详细描述从最小算术叶子单元 (<code>Int8MacUnit</code>) 到 VCU118 FPGA 顶层 (<code>chip_vcu118</code>) 的每一个 RTL 模块。最左侧版本栏专为后续多版本架构扩展而设计（当前版本：<strong>Alpha</strong>）。",
+    hero_lead: "面向 <strong>设计验证 (DV)</strong> 与 ASIC/FPGA 工程师的黑白数据手册级规格平台，采用自底向上方式详细描述从最小算术叶子单元 (<code>Int8MacUnit</code>) 到 VCU118 FPGA 顶层 (<code>chip_vcu118</code>) 的每一个 RTL 模块。",
     tag_ver: "当前版本: ALPHA (v106)",
-    tag_scope: "纯 INT8 · GEMM + FLASHATTENTION",
+    tag_scope: "纯 INT8 · GEMM + FLASHATTENTION-2",
     tag_hierarchy: "6 层结构 · 22 个 RTL 模块",
     tag_lang: "三语切换: VI / EN / 中文",
     kpi1_lbl: "当前激活版本",
@@ -136,11 +341,29 @@ window.PAGE_I18N = {
     kpi2_lbl: "架构层级规模",
     kpi2_sub: "自底向上覆盖：第1层 (基础单元) 至第6层 (VCU118 顶层)。",
     kpi3_lbl: "DV 规格完成度",
-    kpi3_sub: "已完成模块 1.1 Int8MacUnit 完整微架构图解、数学证明与比特级仿真器。",
+    kpi3_sub: "已完成模块 1.1 Int8MacUnit 详细功能规格与比特级仿真器。",
     kpi4_lbl: "三语实时切换",
     kpi4_sub: "点击右上角按钮即可在越南语、英语与简体中文之间无缝切换。",
+
+    toc_lbl: "总览页目录",
+    toc_01: "6 层架构框图",
+    toc_02: "22 模块目录",
+    toc_03: "已就绪文档与附录",
+    toc_04: "多版本扩展设计",
+
+    sec0_title: "6 层硬件架构层次框图 (自底向上验证流程)",
+    sec0_desc: "验证严格按自底向上推进：先在叶子单元 (<code>第1层</code>) 锁定比特级等价性，再依次向上集成至 32x32 脉动阵列 (<code>第2层</code>)、前端译码与 DMA (<code>第3层</code>)、FPGA 总线桥 (<code>第4层</code>)、Chisel CPU 子系统 (<code>第5层</code>) 与顶层 SoC (<code>第6层</code>)。",
+    fig0_title: "图 0 · 从 Int8MacUnit (第1层) 到 chip_vcu118 (第6层) 的 6 层 RTL 实例化层次",
+
     sec1_title: "6 层硬件模块目录 (Alpha 版本)",
-    sec1_desc: "点击标记为 <strong>已就绪</strong> 的模块即可进入完整 DV 规格页（包含微架构框图、端口定义表、子模块详解、比特级参考模型及定向测试向量）。",
+    sec1_desc: "点击标记为 <strong>已就绪</strong> 的模块即可进入完整 DV 规格页（包含详尽功能描述、黑白工程框图、端口定义表、比特级参考模型及 15 组定向测试向量）。",
+
+    sec3_title: "已发布规格书与 ASIC / FPGA 实现附录",
+    apx1_t: "核心规格 · 模块 1.1 Int8MacUnit",
+    apx1_p: "包含全部 4 种模式 (<code>MAC</code>、<code>EXP2</code>、<code>EXP_ADD</code>、<code>EXP_S1</code>) 详尽功能规格、3 幅黑白原理图、预钳位无损证明、48 位 BigInt 仿真器与 15 组测试向量：<a href=\"alpha/int8-mac-unit.html\"><strong>打开 1.1 Int8MacUnit 规格书</strong></a>。",
+    apx2_t: "技术附录 · ASIC 标准单元 vs FPGA DSP48E2",
+    apx2_p: "深度解析如何以 ASIC 标准单元 (<code>Booth-4 + Wallace CSA + 33位前缀加法器</code>) 替代 FPGA <code>DSP48E2</code>，包含 1,024 PE 等效门面积对比与 <code>`ifdef FPGA_XILINX</code> 工程写法：<a href=\"asic-vs-fpga-mac.html\"><strong>打开 ASIC vs FPGA 附录</strong></a>。",
+
     sec2_title: "面向多版本与多架构的可扩展设计",
     ext_title: "集中式架构注册表 (assets/dv-registry.js)",
     ext_body: "左侧版本栏（当前 <code>Alpha</code>，后续可扩展 <code>Beta</code>、<code>Gamma</code> 等）及各版本的 6 层模块树均由 <code>assets/dv-registry.js</code> 统一驱动。新增模块规格或新硬件版本时，全站导航与总览页将自动同步更新。"
