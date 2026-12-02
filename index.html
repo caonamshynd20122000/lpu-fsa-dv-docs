@@ -47,7 +47,7 @@
           </div>
           <div class="spec-card">
             <div class="spec-card-label" data-i18n="kpi3_lbl"></div>
-            <div class="spec-card-val">1 / 22 Ready</div>
+            <div class="spec-card-val">2 / 22 Ready</div>
             <div class="spec-card-sub" data-i18n="kpi3_sub"></div>
           </div>
           <div class="spec-card">
@@ -161,7 +161,7 @@
 
                 <line x1="520" y1="364" x2="520" y2="351" stroke="var(--c-slate)" stroke-width="1.7" marker-end="url(#tier-up)"/>
 
-                <!-- TIER 1 (LEAF UNITS: 1.1 READY highlighted in solid teal) -->
+                <!-- TIER 1 (LEAF UNITS: 1.1 & 1.2 READY highlighted in solid teal) -->
                 <rect x="14" y="364" width="1012" height="58" rx="6" fill="var(--c-teal-bg)" stroke="var(--c-teal)" stroke-width="1.8"/>
                 <rect x="14" y="364" width="154" height="58" rx="5" fill="var(--c-teal)"/>
                 <text x="91" y="389" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="#ffffff">TIER 1 · LEAF</text>
@@ -171,8 +171,9 @@
                 <text x="256" y="391" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="#ffffff">1.1 Int8MacUnit</text>
                 <text x="256" y="405" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="#ccfbf1">[READY · DV SPEC]</text>
 
-                <rect x="336" y="374" width="116" height="38" rx="4" fill="var(--svg-panel)" stroke="var(--c-teal-bd)" stroke-dasharray="3 2"/>
-                <text x="394" y="397" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">1.2 PE</text>
+                <rect x="336" y="374" width="116" height="38" rx="5" fill="var(--c-teal)" stroke="var(--c-teal)" stroke-width="1.6"/>
+                <text x="394" y="391" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="#ffffff">1.2 PE</text>
+                <text x="394" y="405" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="#ccfbf1">[READY · DV SPEC]</text>
 
                 <rect x="460" y="374" width="124" height="38" rx="4" fill="var(--svg-panel)" stroke="var(--c-teal-bd)" stroke-dasharray="3 2"/>
                 <text x="522" y="397" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">1.3 CMP</text>
@@ -189,7 +190,7 @@
                 <!-- Bottom Color Legend -->
                 <rect x="14" y="430" width="1012" height="24" rx="4" fill="var(--svg-box)" stroke="var(--svg-stroke-light)" stroke-width="1"/>
                 <rect x="26" y="437" width="10" height="10" rx="2" fill="var(--c-teal)"/>
-                <text x="42" y="446" font-family="var(--font-mono)" font-size="9" fill="var(--svg-text)">Solid Teal = DV Spec Ready (1.1)</text>
+                <text x="42" y="446" font-family="var(--font-mono)" font-size="9" fill="var(--svg-text)">Solid Teal = DV Spec Ready (1.1, 1.2)</text>
                 <rect x="252" y="437" width="10" height="10" rx="2" fill="var(--svg-panel)" stroke="var(--c-teal-bd)" stroke-dasharray="2 1"/>
                 <text x="268" y="446" font-family="var(--font-mono)" font-size="9" fill="var(--svg-text)">Dashed = Scheduled DV Spec</text>
                 <text x="456" y="446" font-family="var(--font-mono)" font-size="9" fill="var(--svg-sub)">Color Bands: T1 Leaf · T2 FSA · T3 FE/DMA · T4 Bus · T5 CPU · T6 SoC Top</text>
@@ -208,7 +209,7 @@
           <div class="tier-cards" id="dv-overview-tiers"></div>
         </section>
 
-        <!-- SECTION 03: TECHNICAL APPENDICES -->
+        <!-- SECTION 03: READY SPECS & TECHNICAL APPENDICES -->
         <section class="doc-section" id="sec-03">
           <div class="sec-header">
             <span class="sec-num">03</span>
@@ -219,10 +220,14 @@
               <div class="dual-box-title" data-i18n="apx1_t"></div>
               <p data-i18n-html="apx1_p"></p>
             </div>
-            <div class="dual-box dual-teal">
-              <div class="dual-box-title" data-i18n="apx2_t"></div>
-              <p data-i18n-html="apx2_p"></p>
+            <div class="dual-box dual-violet">
+              <div class="dual-box-title" data-i18n="apx_pe_t"></div>
+              <p data-i18n-html="apx_pe_p"></p>
             </div>
+          </div>
+          <div class="callout callout-teal" style="margin-top:4px;">
+            <div class="callout-title" data-i18n="apx2_t"></div>
+            <p data-i18n-html="apx2_p"></p>
           </div>
         </section>
 
@@ -258,7 +263,7 @@ window.PAGE_I18N = {
     kpi2_lbl: "Quy mô kiến trúc",
     kpi2_sub: "Đi từ đáy lên đỉnh: Tầng 1 (Leaf) -> Tầng 6 (VCU118 Top).",
     kpi3_lbl: "Tiến độ đặc tả DV",
-    kpi3_sub: "Hoàn thiện khối 1.1 Int8MacUnit (>1.000 chữ chức năng + mô phỏng bit-exact).",
+    kpi3_sub: "Hoàn thiện 1.1 Int8MacUnit và 1.2 PE (đặc tả ASIC chi tiết + mô phỏng bit-exact).",
     kpi4_lbl: "Chuyển đổi ngôn ngữ",
     kpi4_sub: "Đổi tức thời tiếng Việt, tiếng Anh và tiếng Trung ở góc trên phải.",
 
@@ -277,7 +282,9 @@ window.PAGE_I18N = {
 
     sec3_title: "Tài liệu Sẵn sàng & Phụ lục Triển khai ASIC / FPGA",
     apx1_t: "ĐẶC TẢ CHÍNH · Khối 1.1 Int8MacUnit",
-    apx1_p: "Đặc tả đầy đủ chức năng 4 chế độ (<code>MAC</code>, <code>EXP2</code>, <code>EXP_ADD</code>, <code>EXP_S1</code>), 3 sơ đồ vi kiến trúc có màu theo đường dữ liệu, chứng minh toán học tiền kẹp <code>[-2049, 2049]</code>, bộ mô phỏng 48-bit BigInt và 15 test vector chuẩn: <a href=\"alpha/int8-mac-unit.html\"><strong>Mở trang 1.1 Int8MacUnit</strong></a>.",
+    apx1_p: "Đặc tả đầy đủ chức năng 4 chế độ (<code>MAC</code>, <code>EXP2</code>, <code>EXP_ADD</code>, <code>EXP_S1</code>) chuẩn ASIC Standard Cell (<code>13x8 Booth-Wallace + 33b Prefix CPA + 9b EXP2</code>), 3 sơ đồ vi kiến trúc có màu, chứng minh tiền kẹp <code>[-2049, 2049]</code>, bộ mô phỏng bit-exact và 15 test vector chuẩn: <a href=\"alpha/int8-mac-unit.html\"><strong>Mở trang 1.1 Int8MacUnit</strong></a>.",
+    apx_pe_t: "ĐẶC TẢ CHÍNH · Khối 1.2 PE (Processing Element)",
+    apx_pe_p: "Đặc tả ASIC DV đầy đủ cho nút lưới 32x32 <code>PE</code> (<code>49 FF không reset</code>: <code>reg_0</code>, <code>regShadow</code>, <code>expReg</code>, <code>exp2Done</code>; định tuyến 4 hướng 0 chu kỳ; chuyển đổi bóng 0 bong bóng), 3 sơ đồ kiến trúc/thời gian, bộ mô phỏng trạng thái có nút <code>Step Clock</code> và 15 vector <code>P01..P15</code>: <a href=\"alpha/pe.html\"><strong>Mở trang 1.2 PE</strong></a>.",
     apx2_t: "PHỤ LỤC · ASIC Standard Cell vs FPGA DSP48E2",
     apx2_p: "Phân tích kiến trúc chuyển đổi <code>Int8MacUnit</code> từ khối cứng <code>DSP48E2</code> (FPGA) sang mạch Standard Cell (<code>Booth-4 + Wallace CSA + 33b Prefix Adder</code>), ước lượng diện tích GE trên 1.024 PE và cách viết cờ <code>`ifdef FPGA_XILINX</code>: <a href=\"asic-vs-fpga-mac.html\"><strong>Mở phụ lục ASIC vs FPGA</strong></a>.",
 
@@ -299,7 +306,7 @@ window.PAGE_I18N = {
     kpi2_lbl: "Hierarchy Scope",
     kpi2_sub: "Bottom-up coverage: Tier 1 (Leaf Units) through Tier 6 (VCU118 Top).",
     kpi3_lbl: "DV Spec Coverage",
-    kpi3_sub: "Block 1.1 Int8MacUnit complete (deep functional spec + bit-exact sim).",
+    kpi3_sub: "Blocks 1.1 Int8MacUnit & 1.2 PE complete (deep ASIC specs + bit-exact sims).",
     kpi4_lbl: "Instant i18n",
     kpi4_sub: "Switch Vietnamese, English, and Simplified Chinese in top-right bar.",
 
@@ -318,7 +325,9 @@ window.PAGE_I18N = {
 
     sec3_title: "Published Specifications & ASIC / FPGA Implementation Appendix",
     apx1_t: "PRIMARY SPEC · Block 1.1 Int8MacUnit",
-    apx1_p: "Complete functional spec across all 4 modes (<code>MAC</code>, <code>EXP2</code>, <code>EXP_ADD</code>, <code>EXP_S1</code>), 3 color-coded schematics, lossless pre-clamp proof, 48-bit BigInt simulator, and 15 verified vectors: <a href=\"alpha/int8-mac-unit.html\"><strong>Open 1.1 Int8MacUnit Spec</strong></a>.",
+    apx1_p: "Complete ASIC Standard-Cell functional spec across all 4 modes (<code>MAC</code>, <code>EXP2</code>, <code>EXP_ADD</code>, <code>EXP_S1</code> — <code>13x8 Booth-Wallace + 33b Prefix CPA + 9b EXP2</code>), 3 color-coded schematics, lossless pre-clamp proof, bit-exact simulator, and 15 verified vectors: <a href=\"alpha/int8-mac-unit.html\"><strong>Open 1.1 Int8MacUnit Spec</strong></a>.",
+    apx_pe_t: "PRIMARY SPEC · Block 1.2 PE (Processing Element)",
+    apx_pe_p: "Complete ASIC DV spec for the 32x32 mesh node <code>PE</code> (<code>49 reset-free FFs</code>: <code>reg_0</code>, <code>regShadow</code>, <code>expReg</code>, <code>exp2Done</code>; 0-cycle 4-way routing; zero-bubble shadow swap), 3 schematics/timelines, stateful simulator with <code>Step Clock</code>, and 15 vectors <code>P01..P15</code>: <a href=\"alpha/pe.html\"><strong>Open 1.2 PE Spec</strong></a>.",
     apx2_t: "APPENDIX · ASIC Standard Cell vs. FPGA DSP48E2",
     apx2_p: "Detailed comparison of replacing FPGA <code>DSP48E2</code> with ASIC Standard Cells (<code>Booth-4 + Wallace CSA + 33b Prefix Adder</code>), NAND2 gate-equivalent analysis across 1,024 PEs, and the <code>`ifdef FPGA_XILINX</code> guard: <a href=\"asic-vs-fpga-mac.html\"><strong>Open ASIC vs. FPGA Appendix</strong></a>.",
 
@@ -340,7 +349,7 @@ window.PAGE_I18N = {
     kpi2_lbl: "架构层级规模",
     kpi2_sub: "自底向上覆盖：第1层 (基础单元) 至第6层 (VCU118 顶层)。",
     kpi3_lbl: "DV 规格完成度",
-    kpi3_sub: "已完成模块 1.1 Int8MacUnit 详细功能规格与比特级仿真器。",
+    kpi3_sub: "已完成 1.1 Int8MacUnit 与 1.2 PE 纯 ASIC 规格书与比特级仿真器。",
     kpi4_lbl: "三语实时切换",
     kpi4_sub: "点击右上角按钮即可在越南语、英语与简体中文之间无缝切换。",
 
@@ -359,7 +368,9 @@ window.PAGE_I18N = {
 
     sec3_title: "已发布规格书与 ASIC / FPGA 实现附录",
     apx1_t: "核心规格 · 模块 1.1 Int8MacUnit",
-    apx1_p: "包含全部 4 种模式 (<code>MAC</code>、<code>EXP2</code>、<code>EXP_ADD</code>、<code>EXP_S1</code>) 详尽功能规格、3 幅彩色原理图、预钳位无损证明、48 位 BigInt 仿真器与 15 组测试向量：<a href=\"alpha/int8-mac-unit.html\"><strong>打开 1.1 Int8MacUnit 规格书</strong></a>。",
+    apx1_p: "纯 ASIC 标准单元功能规格（<code>13x8 Booth-Wallace + 33位前缀加法器 + 9位 EXP2</code>），涵盖 4 种模式、3 幅彩色原理图、预钳位无损证明、比特级仿真器与 15 组测试向量：<a href=\"alpha/int8-mac-unit.html\"><strong>打开 1.1 Int8MacUnit 规格书</strong></a>。",
+    apx_pe_t: "核心规格 · 模块 1.2 PE (处理单元)",
+    apx_pe_p: "32x32 脉动网格节点 <code>PE</code> 的完整 ASIC DV 规格书（<code>49 个无复位 FF</code>：<code>reg_0</code>、<code>regShadow</code>、<code>expReg</code>、<code>exp2Done</code>；0 周期四向路由与零气泡影子切换），含 3 幅架构/时序图、支持时钟步进的仿真器与 15 组向量 <code>P01..P15</code>：<a href=\"alpha/pe.html\"><strong>打开 1.2 PE 规格书</strong></a>。",
     apx2_t: "技术附录 · ASIC 标准单元 vs FPGA DSP48E2",
     apx2_p: "深度解析如何以 ASIC 标准单元 (<code>Booth-4 + Wallace CSA + 33位前缀加法器</code>) 替代 FPGA <code>DSP48E2</code>，包含 1,024 PE 等效门面积对比与 <code>`ifdef FPGA_XILINX</code> 工程写法：<a href=\"asic-vs-fpga-mac.html\"><strong>打开 ASIC vs FPGA 附录</strong></a>。",
 

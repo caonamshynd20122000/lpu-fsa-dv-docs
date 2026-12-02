@@ -35,9 +35,9 @@ window.DV_REGISTRY = {
               href: "alpha/int8-mac-unit.html",
               status: "ready",
               summary: {
-                vi: "Nhân-cộng INT8 + EXP2/EXP_ADD/EXP_S1 (DSP48E2, 0 chu kỳ)",
-                en: "Dual-mode INT8 MAC + Softmax EXP2/EXP_ADD/EXP_S1 (0-cycle comb)",
-                zh: "双模 INT8 乘加与 Softmax 指数计算单元 (DSP48E2，零周期组合逻辑)"
+                vi: "Nhân-cộng INT8 + EXP2/EXP_ADD/EXP_S1 (ASIC 13x8 Mult + 33b CPA, 0 chu kỳ)",
+                en: "Dual-mode INT8 MAC + Softmax EXP2/EXP_ADD/EXP_S1 (ASIC 13x8 + 33b, 0-cycle)",
+                zh: "双模 INT8 乘加与 Softmax 指数计算单元 (ASIC 13x8 乘法器 + 33位加法器，零周期)"
               }
             },
             {
@@ -45,12 +45,12 @@ window.DV_REGISTRY = {
               key: "pe",
               name: "PE",
               rtl: "LPU/hdl/verilog/fsa/PE.sv",
-              href: null,
-              status: "planned",
+              href: "alpha/pe.html",
+              status: "ready",
               summary: {
-                vi: "Ô xử lý chứa Int8MacUnit + reg + regShadow (SWAP 1 chu kỳ)",
-                en: "Processing Element with reg + regShadow (1-cycle shadow swap)",
-                zh: "含主/影子权重寄存器 (单周期切换) 的处理单元 PE"
+                vi: "Ô xử lý ASIC chứa Int8MacUnit + 49 FF (reg_0, regShadow, expReg, exp2Done; SWAP 0 bong bóng)",
+                en: "ASIC Processing Element: Int8MacUnit + 49 FFs (reg_0, regShadow, expReg, exp2Done; 0-bubble swap)",
+                zh: "ASIC 处理单元：Int8MacUnit + 49 个无复位触发器 (主/影子权重零气泡切换 + 32位 expReg)"
               }
             },
             {
