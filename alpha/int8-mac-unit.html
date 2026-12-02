@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Int8MacUnit -- DV Hardware Architecture Specification (Alpha)</title>
+  <link rel="stylesheet" href="../assets/dv-style.css">
+  <script src="../assets/dv-registry.js"></script>
+  <script src="../assets/dv-shell.js"></script>
+</head>
+<body data-root="../" data-version="alpha" data-module="int8-mac-unit" data-crumb-tier="crumb_tier" data-crumb-mod="Int8MacUnit">
+<div class="dv-shell">
+  <div id="dv-shell-mount"></div>
+
+  <div class="dv-main">
+    <header class="dv-topbar" id="dv-topbar-mount"></header>
+
+    <main class="dv-content">
+      <!-- HERO -->
+      <section class="doc-hero">
+        <div class="doc-kicker" data-i18n="hero_kicker"></div>
+        <h1 class="doc-title">1.1 · Int8MacUnit</h1>
+        <p class="doc-lead" data-i18n-html="hero_lead"></p>
+        <div class="tag-row">
+          <span class="tag tag-accent">RTL: LPU/hdl/verilog/fsa/Int8MacUnit.sv (96 LOC)</span>
+          <span class="tag tag-teal" data-i18n="tag_comb"></span>
+          <span class="tag tag-violet">1,024x / SystolicArray (32x32 PE)</span>
+          <span class="tag tag-amber">Xilinx UltraScale+ DSP48E2 + 9b PWL EXP2</span>
+        </div>
+      </section>
+
+      <!-- SPEC STRIP -->
+      <section class="spec-grid">
+        <div class="spec-card">
+          <div class="spec-card-label" data-i18n="kpi1_lbl"></div>
+          <div class="spec-card-val" data-i18n="kpi1_val"></div>
+          <div class="spec-card-sub" data-i18n="kpi1_sub"></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-label" data-i18n="kpi2_lbl"></div>
+          <div class="spec-card-val">4 Modes (3-bit)</div>
+          <div class="spec-card-sub" data-i18n="kpi2_sub"></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-label" data-i18n="kpi3_lbl"></div>
+          <div class="spec-card-val">1x DSP48E2 / PE</div>
+          <div class="spec-card-sub" data-i18n="kpi3_sub"></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-label" data-i18n="kpi4_lbl"></div>
+          <div class="spec-card-val">INT8 · INT32 · Q5.7</div>
+          <div class="spec-card-sub" data-i18n="kpi4_sub"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 01: CONTEXT IN PE -->
+      <section class="doc-section">
+        <div class="sec-header">
+          <span class="sec-num">01</span>
+          <h2 class="sec-title" data-i18n="s1_title"></h2>
+        </div>
+        <p class="prose" data-i18n-html="s1_p1"></p>
+        <p class="prose" data-i18n-html="s1_p2"></p>
+
+        <div class="diagram-card">
+          <div class="diagram-bar">
+            <div class="diagram-title" data-i18n="fig1_title"></div>
+            <span class="rtl-ref">PE.sv:L144-L153</span>
+          </div>
+          <div class="diagram-canvas">
+            <svg viewBox="0 0 980 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Int8MacUnit inside PE">
+              <defs>
+                <marker id="arr-ctx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--svg-wire)"/>
+                </marker>
+                <marker id="arr-ctx-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent)"/>
+                </marker>
+                <marker id="arr-ctx-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--teal)"/>
+                </marker>
+              </defs>
+
+              <!-- Enclosing PE Boundary -->
+              <rect x="14" y="14" width="952" height="287" rx="12" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5" stroke-dasharray="6 4"/>
+              <text x="30" y="37" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--text-muted)">module PE (1 of 1,024 in SystolicArray) · posedge clock registers surround Int8MacUnit</text>
+
+              <!-- Left Input Sources inside PE -->
+              <rect x="34" y="54" width="232" height="38" rx="6" fill="var(--svg-box)" stroke="var(--accent)" stroke-width="1.2"/>
+              <text x="46" y="70" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)">swap_shadow ? regShadow : reg_0</text>
+              <text x="46" y="84" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_in_a"></text>
+
+              <rect x="34" y="102" width="232" height="38" rx="6" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+              <text x="46" y="118" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)">io_l_input_bits [7:0]</text>
+              <text x="46" y="132" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_in_b"></text>
+
+              <rect x="34" y="150" width="232" height="38" rx="6" fill="var(--svg-box)" stroke="var(--svg-stroke)" stroke-width="1.2"/>
+              <text x="46" y="166" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)">acc_ui ? u_in : d_in [31:0]</text>
+              <text x="46" y="180" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_in_c"></text>
+
+              <rect x="34" y="198" width="232" height="38" rx="6" fill="var(--svg-box)" stroke="var(--violet)" stroke-width="1.2"/>
+              <text x="46" y="214" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)">expReg [31:0] (FF)</text>
+              <text x="46" y="228" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_in_exp"></text>
+
+              <rect x="34" y="246" width="232" height="38" rx="6" fill="var(--svg-box)" stroke="var(--amber)" stroke-width="1.2"/>
+              <text x="46" y="262" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)">Priority Enc: exp2|add|s1</text>
+              <text x="46" y="276" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_in_cmd"></text>
+
+              <!-- Arrows Left -> Center -->
+              <line x1="266" y1="73"  x2="366" y2="73"  stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-ctx-b)"/>
+              <line x1="266" y1="121" x2="366" y2="121" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#arr-ctx)"/>
+              <line x1="266" y1="169" x2="366" y2="169" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#arr-ctx)"/>
+              <line x1="266" y1="217" x2="366" y2="217" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#arr-ctx)"/>
+              <line x1="266" y1="265" x2="366" y2="265" stroke="var(--svg-wire)" stroke-width="1.8" marker-end="url(#arr-ctx)"/>
+
+              <text x="275" y="68"  font-family="var(--font-mono)" font-size="10" fill="var(--accent)">io_in_a[7:0]</text>
+              <text x="275" y="116" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">io_in_b[7:0]</text>
+              <text x="275" y="164" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">io_in_c[31:0]</text>
+              <text x="275" y="212" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">io_in_exp[31:0]</text>
+              <text x="275" y="260" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">io_in_cmd[2:0]</text>
+
+              <!-- Center Int8MacUnit Box -->
+              <rect x="372" y="50" width="234" height="238" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+              <text x="489" y="84" text-anchor="middle" font-family="var(--font-mono)" font-size="15" font-weight="700" fill="var(--accent)">Int8MacUnit</text>
+              <text x="489" y="103" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--svg-sub)">instance: macUnit</text>
+
+              <rect x="392" y="122" width="194" height="46" rx="6" fill="var(--svg-panel)" stroke="var(--accent-border)" stroke-width="1.2"/>
+              <text x="489" y="142" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)">Unified DSP48E2</text>
+              <text x="489" y="158" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">MAC · EXP_ADD · EXP_S1</text>
+
+              <rect x="392" y="178" width="194" height="46" rx="6" fill="var(--svg-panel)" stroke="var(--teal-border)" stroke-width="1.2"/>
+              <text x="489" y="198" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--teal)">9-bit PWL EXP2</text>
+              <text x="489" y="214" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">Shift-Add, No Multiplier</text>
+
+              <text x="489" y="252" text-anchor="middle" font-family="var(--font-sans)" font-size="11.5" font-weight="600" fill="var(--accent)" data-i18n="svg1_comb"></text>
+              <text x="489" y="270" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">No clock · No reset</text>
+
+              <!-- Arrows Center -> Right -->
+              <line x1="606" y1="92"  x2="716" y2="92"  stroke="var(--teal)" stroke-width="1.8" marker-end="url(#arr-ctx-t)"/>
+              <line x1="606" y1="168" x2="716" y2="168" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#arr-ctx-t)"/>
+              <line x1="606" y1="244" x2="716" y2="244" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#arr-ctx-t)"/>
+
+              <text x="614" y="86"  font-family="var(--font-mono)" font-size="10" fill="var(--teal)">io_out_accType[31:0]</text>
+              <text x="614" y="162" font-family="var(--font-mono)" font-size="10" fill="var(--teal)">io_out_elemType[7:0]</text>
+              <text x="614" y="238" font-family="var(--font-mono)" font-size="10" fill="var(--teal)">io_out_exp2 (1b)</text>
+
+              <!-- Right Consumers inside PE -->
+              <rect x="722" y="58" width="224" height="68" rx="6" fill="var(--svg-box)" stroke="var(--teal)" stroke-width="1.2"/>
+              <text x="734" y="77" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)">u/d_output_bits &amp; expReg</text>
+              <text x="734" y="95" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_out_acc1"></text>
+              <text x="734" y="111" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_out_acc2"></text>
+
+              <rect x="722" y="138" width="224" height="62" rx="6" fill="var(--svg-box)" stroke="var(--teal)" stroke-width="1.2"/>
+              <text x="734" y="157" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)">reg_0 [7:0] (FF)</text>
+              <text x="734" y="175" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_out_elem1"></text>
+              <text x="734" y="190" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_out_elem2"></text>
+
+              <rect x="722" y="212" width="224" height="62" rx="6" fill="var(--svg-box)" stroke="var(--amber)" stroke-width="1.2"/>
+              <text x="734" y="231" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--svg-text)">exp2Done Latch (1b FF)</text>
+              <text x="734" y="249" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_out_exp1"></text>
+              <text x="734" y="264" font-family="var(--font-sans)" font-size="10.5" fill="var(--svg-sub)" data-i18n="svg1_out_exp2"></text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 02: PORT SPECIFICATION -->
+      <section class="doc-section">
+        <div class="sec-header">
+          <span class="sec-num">02</span>
+          <h2 class="sec-title" data-i18n="s2_title"></h2>
+        </div>
+        <p class="prose" data-i18n-html="s2_desc"></p>
+
+        <div class="table-wrap">
+          <table class="dv-table">
+            <thead>
+              <tr>
+                <th data-i18n="th_port"></th>
+                <th data-i18n="th_dir"></th>
+                <th data-i18n="th_width"></th>
+                <th data-i18n="th_fmt"></th>
+                <th data-i18n="th_pe_bind"></th>
+                <th data-i18n="th_func"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>io_in_a</code></td>
+                <td><span class="dir-in">IN</span></td>
+                <td class="mono">[7:0] (8b)</td>
+                <td class="mono">SInt8 [-128, 127]</td>
+                <td class="mono">swap_shadow ? regShadow : reg_0</td>
+                <td data-i18n-html="p_in_a"></td>
+              </tr>
+              <tr>
+                <td><code>io_in_b</code></td>
+                <td><span class="dir-in">IN</span></td>
+                <td class="mono">[7:0] (8b)</td>
+                <td class="mono">SInt8 / Q1.7</td>
+                <td class="mono">io_l_input_bits</td>
+                <td data-i18n-html="p_in_b"></td>
+              </tr>
+              <tr>
+                <td><code>io_in_c</code></td>
+                <td><span class="dir-in">IN</span></td>
+                <td class="mono">[31:0] (32b)</td>
+                <td class="mono">SInt32</td>
+                <td class="mono">acc_ui ? u_in : d_in</td>
+                <td data-i18n-html="p_in_c"></td>
+              </tr>
+              <tr>
+                <td><code>io_in_exp</code></td>
+                <td><span class="dir-in">IN</span></td>
+                <td class="mono">[31:0] (32b)</td>
+                <td class="mono">SInt32 / Q5.7</td>
+                <td class="mono">expReg</td>
+                <td data-i18n-html="p_in_exp"></td>
+              </tr>
+              <tr>
+                <td><code>io_in_cmd</code></td>
+                <td><span class="dir-in">IN</span></td>
+                <td class="mono">[2:0] (3b)</td>
+                <td class="mono">UInt3 (0..3)</td>
+                <td class="mono">exp2?1 : add?2 : s1?3 : 0</td>
+                <td data-i18n-html="p_in_cmd"></td>
+              </tr>
+              <tr>
+                <td><code>io_out_accType</code></td>
+                <td><span class="dir-out">OUT</span></td>
+                <td class="mono">[31:0] (32b)</td>
+                <td class="mono">SInt32 / Q5.7</td>
+                <td class="mono">u/d_out, expReg</td>
+                <td data-i18n-html="p_out_acc"></td>
+              </tr>
+              <tr>
+                <td><code>io_out_elemType</code></td>
+                <td><span class="dir-out">OUT</span></td>
+                <td class="mono">[7:0] (8b)</td>
+                <td class="mono">SInt8 / [0..127]</td>
+                <td class="mono">reg_0 (on update/exp2)</td>
+                <td data-i18n-html="p_out_elem"></td>
+              </tr>
+              <tr>
+                <td><code>io_out_exp2</code></td>
+                <td><span class="dir-out">OUT</span></td>
+                <td class="mono">1b</td>
+                <td class="mono">Bool</td>
+                <td class="mono">exp2Done &amp; reg_0 WE</td>
+                <td data-i18n-html="p_out_exp2"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 03: FULL MICRO-ARCHITECTURE DIAGRAM -->
+      <section class="doc-section">
+        <div class="sec-header">
+          <span class="sec-num">03</span>
+          <h2 class="sec-title" data-i18n="s3_title"></h2>
+        </div>
+        <p class="prose" data-i18n-html="s3_desc"></p>
+
+        <div class="diagram-card">
+          <div class="diagram-bar">
+            <div class="diagram-title" data-i18n="fig2_title"></div>
+            <div class="mode-pills" id="arch-mode-pills">
+              <button type="button" class="mode-btn active" data-arch-mode="all" data-i18n="mode_all"></button>
+              <button type="button" class="mode-btn" data-arch-mode="mac">0: MAC</button>
+              <button type="button" class="mode-btn" data-arch-mode="exp2">1: EXP2</button>
+              <button type="button" class="mode-btn" data-arch-mode="expadd">2: EXP_ADD</button>
+              <button type="button" class="mode-btn" data-arch-mode="exps1">3: EXP_S1</button>
+            </div>
+          </div>
+
+          <div class="diagram-canvas">
+            <svg id="int8-arch-svg" class="arch-svg" data-active-mode="all" viewBox="0 0 1100 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Int8MacUnit Internal Micro-Architecture">
+              <defs>
+                <marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--svg-wire)"/>
+                </marker>
+                <marker id="ma-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent)"/>
+                </marker>
+                <marker id="ma-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--teal)"/>
+                </marker>
+                <marker id="ma-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--amber)"/>
+                </marker>
+                <marker id="ma-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--violet)"/>
+                </marker>
+              </defs>
+
+              <!-- Outer Module Frame -->
+              <rect x="142" y="12" width="816" height="546" rx="12" fill="var(--svg-panel)" stroke="var(--svg-stroke)" stroke-width="1.5"/>
+              <text x="158" y="34" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--text-muted)">module Int8MacUnit (LPU/hdl/verilog/fsa/Int8MacUnit.sv)</text>
+
+              <!-- ===== LEFT INPUT PINS ===== -->
+              <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
+                <rect x="12" y="48" width="114" height="34" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.4"/>
+                <text x="69" y="69" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--amber)">io_in_cmd[2:0]</text>
+                <line x1="126" y1="65" x2="178" y2="65" stroke="var(--amber)" stroke-width="1.8" marker-end="url(#ma-amber)"/>
+              </g>
+
+              <g class="dimmable m-mac m-exp2">
+                <rect x="12" y="136" width="114" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+                <text x="69" y="157" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent)">io_in_a[7:0]</text>
+                <path d="M 126 153 L 368 153" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ma-blue)"/>
+              </g>
+
+              <g class="dimmable m-mac m-exp2 m-exps1">
+                <rect x="12" y="218" width="114" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+                <text x="69" y="239" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent)">io_in_b[7:0]</text>
+                <path d="M 126 235 L 368 235" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ma-blue)"/>
+              </g>
+
+              <g class="dimmable m-mac m-exp2 m-expadd">
+                <rect x="12" y="294" width="114" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+                <text x="69" y="315" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--accent)">io_in_c[31:0]</text>
+                <path d="M 126 311 L 486 311" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ma-blue)"/>
+                <text x="278" y="305" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">sign-ext -&gt; dsp_c[47:0]</text>
+              </g>
+
+              <g class="dimmable m-exp2 m-expadd m-exps1">
+                <rect x="12" y="406" width="114" height="36" rx="6" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.5"/>
+                <text x="69" y="428" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--violet)">io_in_exp[31:0]</text>
+                <!-- Branch to B2 (Pre-Clamper) -->
+                <path d="M 126 424 L 158 424 L 158 192 L 180 192" fill="none" stroke="var(--violet)" stroke-width="1.8" marker-end="url(#ma-violet)"/>
+                <!-- Branch to B5 (EXP2) -->
+                <line x1="158" y1="424" x2="180" y2="424" stroke="var(--violet)" stroke-width="1.8" marker-end="url(#ma-violet)"/>
+                <circle cx="158" cy="424" r="3.5" fill="var(--violet)"/>
+              </g>
+
+              <!-- Direct EXP_ADD wire io_in_exp -> B3 (dsp_a/dsp_b) -->
+              <g class="dimmable m-expadd">
+                <path d="M 158 358 L 352 358 L 352 174 L 368 174" fill="none" stroke="var(--violet)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ma-violet)"/>
+                <path d="M 352 252 L 368 252" fill="none" stroke="var(--violet)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ma-violet)"/>
+                <circle cx="158" cy="358" r="3" fill="var(--violet)"/>
+                <circle cx="352" cy="252" r="3" fill="var(--violet)"/>
+                <text x="166" y="352" font-family="var(--font-mono)" font-size="9.5" fill="var(--violet)">EXP_ADD: {sext16, exp[31:18]} &amp; exp[17:0]</text>
+              </g>
+
+              <!-- ===== BLOCK B1: COMMAND DECODER ===== -->
+              <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
+                <rect x="184" y="44" width="522" height="58" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
+                <text x="198" y="64" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--amber)">B1 · Command Decoder (L13-15, L34)</text>
+                <text x="198" y="82" font-family="var(--font-mono)" font-size="10.5" fill="var(--svg-text)">isExp2=(cmd==1) · isExpAdd=(cmd==2) · isExpS1=(cmd==3) | OPMODE: 0x035 / 0x005 / 0x033</text>
+                <!-- Control line down to DSP48E2 -->
+                <line x1="590" y1="102" x2="590" y2="146" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ma-amber)"/>
+                <text x="598" y="130" font-family="var(--font-mono)" font-size="9.5" fill="var(--amber)">dsp_opmode[8:0]</text>
+                <!-- Control line right to io_out_exp2 -->
+                <path d="M 706 64 L 932 64 L 932 508 L 972 508" fill="none" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ma-amber)"/>
+                <text x="720" y="58" font-family="var(--font-mono)" font-size="9.5" fill="var(--amber)">isExp2 -&gt; io_out_exp2 &amp; output MUX select</text>
+              </g>
+
+              <!-- ===== BLOCK B2: BIT-REDUCTION PRE-CLAMPER ===== -->
+              <g class="dimmable m-exps1 m-exp2">
+                <rect x="184" y="160" width="154" height="68" rx="8" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.5"/>
+                <text x="194" y="179" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--violet)">B2 · Pre-Clamp</text>
+                <text x="194" y="195" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">&amp;exp[30:11] / ~|</text>
+                <text x="194" y="211" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-sub)">clamp [-2049,2049]</text>
+              </g>
+              <!-- B2 -> B3 (EXP_S1 only) -->
+              <g class="dimmable m-exps1">
+                <line x1="338" y1="186" x2="368" y2="186" stroke="var(--violet)" stroke-width="1.8" marker-end="url(#ma-violet)"/>
+                <text x="342" y="166" font-family="var(--font-mono)" font-size="9" fill="var(--violet)">13b</text>
+              </g>
+              <!-- B2 -> B5 (exp_all_ones_hi shared) -->
+              <g class="dimmable m-exp2">
+                <path d="M 260 228 L 260 398" fill="none" stroke="var(--violet)" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#ma-violet)"/>
+                <text x="266" y="344" font-family="var(--font-mono)" font-size="9.5" fill="var(--violet)">exp_all_ones_hi</text>
+              </g>
+
+              <!-- ===== BLOCK B3: OPERAND MUX + UNIFIED DSP48E2 ===== -->
+              <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
+                <rect x="372" y="122" width="334" height="222" rx="10" fill="var(--svg-box)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text x="386" y="142" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--accent)">B3 · Operand MUX + Unified DSP48E2 (L24-67)</text>
+
+                <!-- MUX A -->
+                <rect x="384" y="152" width="84" height="52" rx="6" fill="var(--svg-panel)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="426" y="172" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">MUX A</text>
+                <text x="426" y="187" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">3-to-1</text>
+                <text x="426" y="199" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--accent)">dsp_a[29:0]</text>
+
+                <!-- MUX B -->
+                <rect x="384" y="216" width="84" height="50" rx="6" fill="var(--svg-panel)" stroke="var(--accent)" stroke-width="1.2"/>
+                <text x="426" y="236" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">MUX B</text>
+                <text x="426" y="251" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">2-to-1</text>
+                <text x="426" y="262" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--accent)">dsp_b[17:0]</text>
+
+                <!-- Wires MUX -> DSP -->
+                <line x1="468" y1="178" x2="494" y2="178" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#ma-blue)"/>
+                <line x1="468" y1="241" x2="494" y2="241" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#ma-blue)"/>
+
+                <!-- DSP48E2 Core Box -->
+                <rect x="498" y="152" width="194" height="178" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+                <text x="595" y="176" text-anchor="middle" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--accent)">DSP48E2 (u_dsp)</text>
+                <text x="595" y="194" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">AREG..PREG = 0 · DYNAMIC</text>
+
+                <rect x="512" y="206" width="166" height="28" rx="4" fill="var(--svg-panel)" stroke="var(--border-strong)"/>
+                <text x="595" y="224" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-text)">MAC: P = C + A * B</text>
+
+                <rect x="512" y="240" width="166" height="28" rx="4" fill="var(--svg-panel)" stroke="var(--border-strong)"/>
+                <text x="595" y="258" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-text)">S1: P = 0 + A * B</text>
+
+                <rect x="512" y="274" width="166" height="28" rx="4" fill="var(--svg-panel)" stroke="var(--border-strong)"/>
+                <text x="595" y="292" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-text)">ADD: P = C + {A, B}</text>
+
+                <text x="595" y="320" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--accent)">Output: dsp_p[47:0]</text>
+              </g>
+
+              <!-- ===== BLOCK B4: POST-DSP CLAMP & SATURATION ===== -->
+              <rect x="734" y="122" width="166" height="222" rx="10" fill="var(--svg-box)" stroke="var(--teal)" stroke-width="1.6"/>
+              <text x="746" y="142" font-family="var(--font-mono)" font-size="11.5" font-weight="700" fill="var(--teal)">B4 · Clamp &amp; Sat</text>
+
+              <!-- dsp_p bus out of B3 -->
+              <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
+                <line x1="706" y1="232" x2="722" y2="232" stroke="var(--svg-wire)" stroke-width="2"/>
+                <line x1="722" y1="176" x2="722" y2="306" stroke="var(--svg-wire)" stroke-width="1.8"/>
+              </g>
+
+              <!-- Sub-box s1Clamped -->
+              <g class="dimmable m-exps1">
+                <line x1="722" y1="176" x2="742" y2="176" stroke="var(--violet)" stroke-width="1.6" marker-end="url(#ma-violet)"/>
+                <rect x="746" y="154" width="142" height="46" rx="6" fill="var(--svg-panel)" stroke="var(--violet)" stroke-width="1.3"/>
+                <text x="817" y="172" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--violet)">s1Clamped[31:0]</text>
+                <text x="817" y="189" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">clamp [-2048, 0]</text>
+              </g>
+
+              <!-- Sub-box addResult -->
+              <g class="dimmable m-expadd">
+                <line x1="722" y1="234" x2="742" y2="234" stroke="var(--teal)" stroke-width="1.6" marker-end="url(#ma-teal)"/>
+                <rect x="746" y="210" width="142" height="48" rx="6" fill="var(--svg-panel)" stroke="var(--teal)" stroke-width="1.3"/>
+                <text x="817" y="229" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--teal)">addResult[31:0]</text>
+                <text x="817" y="246" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">sat32 via P[32:31]</text>
+              </g>
+
+              <!-- Sub-box sat_i8 -->
+              <g class="dimmable m-mac m-expadd">
+                <line x1="722" y1="298" x2="742" y2="298" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#ma-blue)"/>
+                <rect x="746" y="270" width="142" height="58" rx="6" fill="var(--svg-panel)" stroke="var(--accent)" stroke-width="1.3"/>
+                <text x="817" y="290" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--accent)">sat_i8[7:0]</text>
+                <text x="817" y="305" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">sat8(addRes|P[31:0])</text>
+                <text x="817" y="319" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">clamp [-128, 127]</text>
+              </g>
+
+              <!-- ===== BLOCK B5: COMPACT 9-BIT EXP2 ENGINE ===== -->
+              <g class="dimmable m-exp2">
+                <rect x="184" y="402" width="716" height="122" rx="10" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.8"/>
+                <text x="198" y="423" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--teal)">B5 · Compact 9-Bit Multiplier-Free PWL EXP2 Engine (L78-88) -- Parallel to DSP48E2</text>
+
+                <rect x="198" y="438" width="144" height="68" rx="6" fill="var(--svg-panel)" stroke="var(--teal-border)" stroke-width="1.2"/>
+                <text x="270" y="458" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">1. Clamp &amp; Shift</text>
+                <text x="270" y="475" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">u_clamped [-2048,0]</text>
+                <text x="270" y="492" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--teal)">_u_T = {~b11, b10:0}</text>
+
+                <line x1="342" y1="472" x2="366" y2="472" stroke="var(--teal)" stroke-width="1.6" marker-end="url(#ma-teal)"/>
+
+                <rect x="370" y="438" width="144" height="68" rx="6" fill="var(--svg-panel)" stroke="var(--teal-border)" stroke-width="1.2"/>
+                <text x="442" y="458" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">2. Piece Split</text>
+                <text x="442" y="475" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">k[3:0] (0..15)</text>
+                <text x="442" y="492" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">frac8[7:0] (0..128)</text>
+
+                <line x1="514" y1="472" x2="538" y2="472" stroke="var(--teal)" stroke-width="1.6" marker-end="url(#ma-teal)"/>
+
+                <rect x="542" y="438" width="166" height="68" rx="6" fill="var(--svg-panel)" stroke="var(--teal-border)" stroke-width="1.2"/>
+                <text x="625" y="458" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">3. Shift-Add PWL</text>
+                <text x="625" y="475" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">(1&lt;&lt;k[2:0]) + hi_term</text>
+                <text x="625" y="492" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--teal)">pwl_sum9[8:0]</text>
+
+                <line x1="708" y1="472" x2="732" y2="472" stroke="var(--teal)" stroke-width="1.6" marker-end="url(#ma-teal)"/>
+
+                <rect x="736" y="438" width="150" height="68" rx="6" fill="var(--svg-panel)" stroke="var(--teal-border)" stroke-width="1.2"/>
+                <text x="811" y="458" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--svg-text)">4. Round &amp; Clamp</text>
+                <text x="811" y="475" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">!k[3] ? 0 : min(127)</text>
+                <text x="811" y="492" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--teal)">exp2_elem[7:0]</text>
+              </g>
+
+              <!-- ===== BLOCK B6: OUTPUT MUXES & PINS ===== -->
+              <!-- Output Acc MUX -->
+              <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
+                <line x1="888" y1="176" x2="914" y2="176" stroke="var(--svg-wire)" stroke-width="1.5"/>
+                <line x1="888" y1="234" x2="914" y2="234" stroke="var(--svg-wire)" stroke-width="1.5"/>
+                <rect x="914" y="156" width="32" height="106" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+                <text x="930" y="213" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--accent)" transform="rotate(-90 930 213)">B6 MUX</text>
+                <line x1="946" y1="208" x2="972" y2="208" stroke="var(--accent)" stroke-width="2" marker-end="url(#ma-blue)"/>
+                <rect x="976" y="186" width="114" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+                <text x="1033" y="205" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--accent)">io_out_accType</text>
+                <text x="1033" y="221" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">[31:0]</text>
+              </g>
+
+              <!-- Output Elem MUX -->
+              <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
+                <line x1="888" y1="300" x2="914" y2="300" stroke="var(--svg-wire)" stroke-width="1.5"/>
+                <path d="M 900 472 L 906 472 L 906 376 L 914 376" fill="none" stroke="var(--teal)" stroke-width="1.6"/>
+                <rect x="914" y="290" width="32" height="106" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5"/>
+                <text x="930" y="347" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--teal)" transform="rotate(-90 930 347)">B6 MUX</text>
+                <line x1="946" y1="344" x2="972" y2="344" stroke="var(--teal)" stroke-width="2" marker-end="url(#ma-teal)"/>
+                <rect x="976" y="322" width="114" height="44" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.5"/>
+                <text x="1033" y="341" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--teal)">io_out_elemType</text>
+                <text x="1033" y="357" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">[7:0]</text>
+              </g>
+
+              <!-- Output Exp2 Pin -->
+              <g class="dimmable m-mac m-exp2 m-expadd m-exps1">
+                <rect x="976" y="486" width="114" height="44" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
+                <text x="1033" y="505" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--amber)">io_out_exp2</text>
+                <text x="1033" y="521" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--svg-sub)">1-bit (= isExp2)</text>
+              </g>
+            </svg>
+          </div>
+          <div class="diagram-status" id="arch-mode-status"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 04: DETAILED SUB-BLOCK BREAKDOWN (B1..B6) -->
+      <section class="doc-section">
+        <div class="sec-header">
+          <span class="sec-num">04</span>
+          <h2 class="sec-title" data-i18n="s4_title"></h2>
+        </div>
+
+        <div class="subblock-grid">
+          <!-- B1 -->
+          <article class="subblock-card">
+            <div class="subblock-head">
+              <div class="subblock-id-wrap">
+                <span class="subblock-badge sb-amber">B1</span>
+                <h3 class="subblock-title" data-i18n="b1_title"></h3>
+              </div>
+              <span class="rtl-ref">Int8MacUnit.sv:L13-L15, L34</span>
+            </div>
+            <p class="prose" data-i18n-html="b1_desc"></p>
+            <div class="table-wrap">
+              <table class="dv-table">
+                <thead>
+                  <tr>
+                    <th>io_in_cmd</th>
+                    <th>Mode</th>
+                    <th>isExp2 / isExpAdd / isExpS1</th>
+                    <th>DSP48E2 OPMODE[8:0]</th>
+                    <th data-i18n="b1_th_op"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">3'h0</td>
+                    <td class="mono"><strong>MAC</strong></td>
+                    <td class="mono">0 / 0 / 0</td>
+                    <td class="mono">9'h035 (W=0, Z=C, Y=M, X=M)</td>
+                    <td class="mono">P = C + A * B</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">3'h1</td>
+                    <td class="mono"><strong>EXP2</strong></td>
+                    <td class="mono">1 / 0 / 0</td>
+                    <td class="mono">9'h035 (DSP runs MAC in parallel)</td>
+                    <td data-i18n-html="b1_row_exp2"></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">3'h2</td>
+                    <td class="mono"><strong>EXP_ADD</strong></td>
+                    <td class="mono">0 / 1 / 0</td>
+                    <td class="mono">9'h033 (W=0, Z=C, Y=0, X=A:B)</td>
+                    <td class="mono">P = C + {A, B} (sat32)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">3'h3</td>
+                    <td class="mono"><strong>EXP_S1</strong></td>
+                    <td class="mono">0 / 0 / 1</td>
+                    <td class="mono">9'h005 (W=0, Z=0, Y=M, X=M)</td>
+                    <td class="mono">P = exp_clamped13 * B (clamp [-2048, 0])</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">3'h4 .. 3'h7</td>
+                    <td class="mono">Reserved</td>
+                    <td class="mono">0 / 0 / 0</td>
+                    <td class="mono">9'h035 (fallback = MAC)</td>
+                    <td data-i18n="b1_row_res"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- B2 -->
+          <article class="subblock-card">
+            <div class="subblock-head">
+              <div class="subblock-id-wrap">
+                <span class="subblock-badge sb-violet">B2</span>
+                <h3 class="subblock-title" data-i18n="b2_title"></h3>
+              </div>
+              <span class="rtl-ref">Int8MacUnit.sv:L18-L21</span>
+            </div>
+            <p class="prose" data-i18n-html="b2_desc"></p>
+            <div class="eq-box">exp_all_ones_hi  = &amp;io_in_exp[30:11];    // 1 iff io_in_exp in [-2048, -1] (when bit31==1)
+exp_all_zeros_hi = ~(|io_in_exp[30:11]); // 1 iff io_in_exp in [0, +2047]  (when bit31==0)
+
+exp_clamped13[12:0] = io_in_exp[31]
+  ? (exp_all_ones_hi  ? {1'b1, io_in_exp[11:0]} : -13'sh801)   // -2049
+  : (exp_all_zeros_hi ? {1'b0, io_in_exp[11:0]} :  13'sh801);  // +2049</div>
+            <div class="callout callout-teal">
+              <div class="callout-title" data-i18n="b2_proof_title"></div>
+              <p data-i18n-html="b2_proof_body"></p>
+            </div>
+          </article>
+
+          <!-- B3 -->
+          <article class="subblock-card">
+            <div class="subblock-head">
+              <div class="subblock-id-wrap">
+                <span class="subblock-badge">B3</span>
+                <h3 class="subblock-title" data-i18n="b3_title"></h3>
+              </div>
+              <span class="rtl-ref">Int8MacUnit.sv:L24-L67</span>
+            </div>
+            <p class="prose" data-i18n-html="b3_desc"></p>
+            <div class="eq-box">// Operand Packing into 30b A, 18b B, 48b C:
+dsp_a[29:0] = isExpAdd ? {{16{io_in_exp[31]}}, io_in_exp[31:18]} :  // Upper 14b of 48b A:B
+              isExpS1  ? {{17{exp_clamped13[12]}}, exp_clamped13} : // 13b signed [-2049, +2049]
+                         {{22{io_in_a[7]}}, io_in_a};               // 8b signed  [-128, +127]
+
+dsp_b[17:0] = isExpAdd ? io_in_exp[17:0] :                          // Lower 18b of 48b A:B
+                         {{10{io_in_b[7]}}, io_in_b};               // 8b signed  [-128, +127]
+
+dsp_c[47:0] = {{16{io_in_c[31]}}, io_in_c};                         // 32b signed acc input
+
+// Simulation Behavioral Model (`else of `ifdef SYNTHESIS):
+sim_ab[47:0] = $signed(dsp_a[12:0]) * $signed(dsp_b[7:0]);          // Exact 13b x 8b signed
+dsp_p[47:0]  = isExpAdd ? ($signed({dsp_a, dsp_b}) + $signed(dsp_c))
+             : isExpS1  ? sim_ab
+             :            (sim_ab + $signed(dsp_c));</div>
+            <p class="prose" data-i18n-html="b3_sim_note"></p>
+          </article>
+
+          <!-- B4 -->
+          <article class="subblock-card">
+            <div class="subblock-head">
+              <div class="subblock-id-wrap">
+                <span class="subblock-badge sb-teal">B4</span>
+                <h3 class="subblock-title" data-i18n="b4_title"></h3>
+              </div>
+              <span class="rtl-ref">Int8MacUnit.sv:L69-L75, L90-L92</span>
+            </div>
+            <p class="prose" data-i18n-html="b4_desc"></p>
+            <div class="eq-box">// 1) EXP_S1 Clamp to [-2048, 0] (21-bit signed dsp_p[20:0] covers [-262272, +262272]):
+s1_ge_neg2048 = &amp;dsp_p[19:11];
+s1Clamped     = (~dsp_p[20]) ? 32'h00000000
+              : s1_ge_neg2048 ? {{11{dsp_p[20]}}, dsp_p[20:0]}
+              :                 32'hFFFFF800;  // -2048 (Q5.7 = -16.0)
+
+// 2) EXP_ADD 32-bit Signed Saturation (two 32b signed sums lie in [-2^32, 2^32 - 2]):
+addResult     = (dsp_p[32:31] == 2'b10) ? 32'h80000000  // Negative underflow
+              : (dsp_p[32:31] == 2'b01) ? 32'h7FFFFFFF  // Positive overflow
+              :                           dsp_p[31:0];
+
+// 3) 32-bit -> 8-bit Signed Saturator (shared by MAC and EXP_ADD):
+sat_in = isExpAdd ? addResult : dsp_p[31:0];
+sat_i8 = sat_in[31] ? ((&amp;sat_in[30:7]) ? sat_in[7:0] : 8'h80)   // -128
+                    : ((|sat_in[30:7]) ? 8'h7F       : sat_in[7:0]); // +127</div>
+          </article>
+
+          <!-- B5 (Dedicated SVG #3 + 16-Piece Table) -->
+          <article class="subblock-card">
+            <div class="subblock-head">
+              <div class="subblock-id-wrap">
+                <span class="subblock-badge sb-teal">B5</span>
+                <h3 class="subblock-title" data-i18n="b5_title"></h3>
+              </div>
+              <span class="rtl-ref">Int8MacUnit.sv:L78-L88</span>
+            </div>
+            <p class="prose" data-i18n-html="b5_desc"></p>
+
+            <!-- Dedicated Zoom SVG #3 for Block B5 -->
+            <div class="diagram-card" style="margin:14px 0 18px;">
+              <div class="diagram-bar">
+                <div class="diagram-title" data-i18n="fig3_title"></div>
+                <span class="rtl-ref">Example: io_in_exp = -64 (Q5.7 = -0.50) -&gt; exp2_elem = 96</span>
+              </div>
+              <div class="diagram-canvas">
+                <svg viewBox="0 0 1060 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Block B5 EXP2 9-bit PWL Internal Pipeline">
+                  <defs>
+                    <marker id="mb5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--teal)"/>
+                    </marker>
+                  </defs>
+
+                  <!-- Stage 1 -->
+                  <rect x="14" y="24" width="152" height="142" rx="8" fill="var(--svg-panel)" stroke="var(--violet)" stroke-width="1.5"/>
+                  <text x="90" y="46" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--violet)">Stage 1 · Clamp</text>
+                  <text x="90" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">u_clamped[11:0]</text>
+                  <text x="90" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">&gt;=0 -&gt; 12'h000</text>
+                  <text x="90" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">&lt;-2048 -&gt; 12'h800</text>
+                  <text x="90" y="120" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">else exp[11:0]</text>
+                  <rect x="24" y="132" width="132" height="24" rx="4" fill="var(--violet-soft)"/>
+                  <text x="90" y="148" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--violet)">-64 -&gt; 12'hFC0</text>
+
+                  <line x1="166" y1="95" x2="188" y2="95" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#mb5)"/>
+
+                  <!-- Stage 2 -->
+                  <rect x="192" y="24" width="148" height="142" rx="8" fill="var(--svg-panel)" stroke="var(--teal)" stroke-width="1.5"/>
+                  <text x="266" y="46" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--teal)">Stage 2 · +2048</text>
+                  <text x="266" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">_u_T[11:0]</text>
+                  <text x="266" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">{~u[11], u[10:0]}</text>
+                  <text x="266" y="106" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg3_not_gate"></text>
+                  <text x="266" y="121" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">range [0 .. 2048]</text>
+                  <rect x="202" y="132" width="128" height="24" rx="4" fill="var(--teal-soft)"/>
+                  <text x="266" y="148" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--teal)">12'h7C0 (1984)</text>
+
+                  <line x1="340" y1="95" x2="362" y2="95" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#mb5)"/>
+
+                  <!-- Stage 3 -->
+                  <rect x="366" y="24" width="154" height="142" rx="8" fill="var(--svg-panel)" stroke="var(--teal)" stroke-width="1.5"/>
+                  <text x="443" y="46" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--teal)">Stage 3 · Split</text>
+                  <text x="443" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-text)">_frac_T = (u[11:7]==16)</text>
+                  <text x="443" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">k = _frac_T?15:u[10:7]</text>
+                  <text x="443" y="106" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">frac8 = _frac_T?128:u[6:0]</text>
+                  <text x="443" y="122" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">16 pieces on [-16, 0]</text>
+                  <rect x="376" y="132" width="134" height="24" rx="4" fill="var(--teal-soft)"/>
+                  <text x="443" y="148" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--teal)">k=15, frac8=64</text>
+
+                  <line x1="520" y1="95" x2="542" y2="95" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#mb5)"/>
+
+                  <!-- Stage 4 -->
+                  <rect x="546" y="24" width="166" height="142" rx="8" fill="var(--svg-panel)" stroke="var(--accent)" stroke-width="1.5"/>
+                  <text x="629" y="46" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--accent)">Stage 4 · Shift-Add</text>
+                  <text x="629" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="9.4" fill="var(--svg-text)">hi = (k[2:0]&lt;=1)?f[7:6]</text>
+                  <text x="629" y="82" text-anchor="middle" font-family="var(--font-mono)" font-size="9.4" fill="var(--svg-text)">     : f &gt;&gt; (7 - k[2:0])</text>
+                  <text x="629" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--svg-sub)">sum9 = (1&lt;&lt;k[2:0]) + hi</text>
+                  <text x="629" y="121" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">exact pwl &gt;&gt; 16 (9b)</text>
+                  <rect x="556" y="132" width="146" height="24" rx="4" fill="var(--accent-soft)"/>
+                  <text x="629" y="148" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--accent)">128 + 64 = 192</text>
+
+                  <line x1="712" y1="95" x2="734" y2="95" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#mb5)"/>
+
+                  <!-- Stage 5 -->
+                  <rect x="738" y="24" width="144" height="142" rx="8" fill="var(--svg-panel)" stroke="var(--teal)" stroke-width="1.5"/>
+                  <text x="810" y="46" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--teal)">Stage 5 · Round</text>
+                  <text x="810" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">p8_sum[7:0]</text>
+                  <text x="810" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="9.4" fill="var(--svg-sub)">sum9[8:1] + sum9[0]</text>
+                  <text x="810" y="106" text-anchor="middle" font-family="var(--font-sans)" font-size="10" fill="var(--svg-sub)" data-i18n="svg3_round"></text>
+                  <text x="810" y="122" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">range [1 .. 128]</text>
+                  <rect x="748" y="132" width="124" height="24" rx="4" fill="var(--teal-soft)"/>
+                  <text x="810" y="148" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--teal)">96 + 0 = 96</text>
+
+                  <line x1="882" y1="95" x2="904" y2="95" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#mb5)"/>
+
+                  <!-- Stage 6 -->
+                  <rect x="908" y="24" width="138" height="142" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="1.8"/>
+                  <text x="977" y="46" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--teal)">Stage 6 · Gate</text>
+                  <text x="977" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" fill="var(--svg-text)">exp2_elem[7:0]</text>
+                  <text x="977" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="9.4" fill="var(--svg-sub)">!k[3] -&gt; 8'h00</text>
+                  <text x="977" y="106" text-anchor="middle" font-family="var(--font-mono)" font-size="9.4" fill="var(--svg-sub)">p8[7] -&gt; 8'h7F</text>
+                  <text x="977" y="122" text-anchor="middle" font-family="var(--font-mono)" font-size="9.4" fill="var(--svg-sub)">else p8_sum</text>
+                  <rect x="918" y="132" width="118" height="24" rx="4" fill="var(--svg-panel)"/>
+                  <text x="977" y="148" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--teal)">96 (8'h60)</text>
+
+                  <!-- Bottom Note Bar -->
+                  <rect x="14" y="182" width="1032" height="46" rx="7" fill="var(--svg-box)" stroke="var(--border)"/>
+                  <text x="30" y="202" font-family="var(--font-sans)" font-size="11.5" font-weight="600" fill="var(--svg-text)" data-i18n="svg3_foot1"></text>
+                  <text x="30" y="219" font-family="var(--font-mono)" font-size="10.5" fill="var(--svg-sub)">Exact math identity: ((intercept[k] + ((frac * slope[k]) &lt;&lt; 10)) + 2^16) &gt;&gt; 17  ===  (pwl_sum9 + 1) &gt;&gt; 1  (0 mismatches over all 2^32 inputs)</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 16-Piece PWL Breakpoint Table -->
+            <div class="table-wrap">
+              <table class="dv-table">
+                <thead>
+                  <tr>
+                    <th>k (4b)</th>
+                    <th data-i18n="pwl_th_x"></th>
+                    <th data-i18n="pwl_th_raw"></th>
+                    <th>Scala Intercept (Q8.24)</th>
+                    <th>Scala Slope</th>
+                    <th>SV Base (1&lt;&lt;k[2:0])</th>
+                    <th>SV pwl_hi_term</th>
+                    <th>exp2_elem Range</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">0 .. 7</td>
+                    <td class="mono">[-16.0, -8.0)</td>
+                    <td class="mono">[-2048, -1025]</td>
+                    <td class="mono">256 .. 32,768</td>
+                    <td class="mono">0</td>
+                    <td class="mono">Gated (!k[3]=1)</td>
+                    <td class="mono">Gated</td>
+                    <td class="mono"><strong>0</strong> (exact)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">8</td>
+                    <td class="mono">[-8.0, -7.0)</td>
+                    <td class="mono">[-1024, -897]</td>
+                    <td class="mono">65,536 (2^16)</td>
+                    <td class="mono">1</td>
+                    <td class="mono">1 (1&lt;&lt;0)</td>
+                    <td class="mono">frac8[7:6]</td>
+                    <td class="mono">1</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">9</td>
+                    <td class="mono">[-7.0, -6.0)</td>
+                    <td class="mono">[-896, -769]</td>
+                    <td class="mono">131,072 (2^17)</td>
+                    <td class="mono">1</td>
+                    <td class="mono">2 (1&lt;&lt;1)</td>
+                    <td class="mono">frac8[7:6]</td>
+                    <td class="mono">1 .. 2</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">10</td>
+                    <td class="mono">[-6.0, -5.0)</td>
+                    <td class="mono">[-768, -641]</td>
+                    <td class="mono">262,144 (2^18)</td>
+                    <td class="mono">2</td>
+                    <td class="mono">4 (1&lt;&lt;2)</td>
+                    <td class="mono">frac8 &gt;&gt; 5</td>
+                    <td class="mono">2 .. 4</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">11</td>
+                    <td class="mono">[-5.0, -4.0)</td>
+                    <td class="mono">[-640, -513]</td>
+                    <td class="mono">524,288 (2^19)</td>
+                    <td class="mono">4</td>
+                    <td class="mono">8 (1&lt;&lt;3)</td>
+                    <td class="mono">frac8 &gt;&gt; 4</td>
+                    <td class="mono">4 .. 8</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">12</td>
+                    <td class="mono">[-4.0, -3.0)</td>
+                    <td class="mono">[-512, -385]</td>
+                    <td class="mono">1,048,576 (2^20)</td>
+                    <td class="mono">8</td>
+                    <td class="mono">16 (1&lt;&lt;4)</td>
+                    <td class="mono">frac8 &gt;&gt; 3</td>
+                    <td class="mono">8 .. 16</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">13</td>
+                    <td class="mono">[-3.0, -2.0)</td>
+                    <td class="mono">[-384, -257]</td>
+                    <td class="mono">2,097,152 (2^21)</td>
+                    <td class="mono">16</td>
+                    <td class="mono">32 (1&lt;&lt;5)</td>
+                    <td class="mono">frac8 &gt;&gt; 2</td>
+                    <td class="mono">16 .. 32</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">14</td>
+                    <td class="mono">[-2.0, -1.0)</td>
+                    <td class="mono">[-256, -129]</td>
+                    <td class="mono">4,194,304 (2^22)</td>
+                    <td class="mono">32</td>
+                    <td class="mono">64 (1&lt;&lt;6)</td>
+                    <td class="mono">frac8 &gt;&gt; 1</td>
+                    <td class="mono">32 .. 64</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">15</td>
+                    <td class="mono">[-1.0, 0.0]</td>
+                    <td class="mono">[-128, 0]</td>
+                    <td class="mono">8,388,608 (2^23)</td>
+                    <td class="mono">64</td>
+                    <td class="mono">128 (1&lt;&lt;7)</td>
+                    <td class="mono">frac8 &gt;&gt; 0</td>
+                    <td class="mono">64 .. <strong>127</strong> (clamped)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- B6 -->
+          <article class="subblock-card">
+            <div class="subblock-head">
+              <div class="subblock-id-wrap">
+                <span class="subblock-badge sb-rose">B6</span>
+                <h3 class="subblock-title" data-i18n="b6_title"></h3>
+              </div>
+              <span class="rtl-ref">Int8MacUnit.sv:L93-L95</span>
+            </div>
+            <p class="prose" data-i18n-html="b6_desc"></p>
+            <div class="eq-box">assign io_out_accType  = isExpAdd ? addResult : isExpS1 ? s1Clamped      : dsp_p[31:0];
+assign io_out_elemType = isExp2   ? exp2_elem : isExpS1 ? s1Clamped[7:0] : sat_i8;
+assign io_out_exp2     = isExp2;</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 05: INTERACTIVE BIT-EXACT GOLDEN SIMULATOR -->
+      <section class="doc-section">
+        <div class="sec-header">
+          <span class="sec-num">05</span>
+          <h2 class="sec-title" data-i18n="s5_title"></h2>
+        </div>
+        <p class="prose" data-i18n-html="s5_desc"></p>
+
+        <div class="sim-card">
+          <div class="preset-row" id="sim-presets"></div>
+
+          <div class="sim-inputs">
+            <div class="sim-field">
+              <label for="sim-cmd">io_in_cmd [2:0]</label>
+              <select id="sim-cmd">
+                <option value="0">0 · MAC</option>
+                <option value="1">1 · EXP2</option>
+                <option value="2">2 · EXP_ADD</option>
+                <option value="3">3 · EXP_S1</option>
+                <option value="4">4 · Reserved (MAC)</option>
+              </select>
+            </div>
+            <div class="sim-field">
+              <label for="sim-a">io_in_a (SInt8)</label>
+              <input id="sim-a" type="number" min="-128" max="127" value="-12">
+            </div>
+            <div class="sim-field">
+              <label for="sim-b">io_in_b (SInt8)</label>
+              <input id="sim-b" type="number" min="-128" max="127" value="10">
+            </div>
+            <div class="sim-field">
+              <label for="sim-c">io_in_c (SInt32)</label>
+              <input id="sim-c" type="number" min="-2147483648" max="2147483647" value="500">
+            </div>
+            <div class="sim-field">
+              <label for="sim-exp">io_in_exp (SInt32)</label>
+              <input id="sim-exp" type="number" min="-2147483648" max="2147483647" value="-64">
+            </div>
+          </div>
+
+          <div class="sim-outputs">
+            <div class="sim-out-box">
+              <div class="sim-out-lbl">io_out_accType [31:0]</div>
+              <div class="sim-out-val" id="out-acc-dec">380</div>
+              <div class="sim-out-hex" id="out-acc-hex">0x0000017C</div>
+            </div>
+            <div class="sim-out-box out-teal">
+              <div class="sim-out-lbl">io_out_elemType [7:0]</div>
+              <div class="sim-out-val" id="out-elem-dec">127</div>
+              <div class="sim-out-hex" id="out-elem-hex">0x7F</div>
+            </div>
+            <div class="sim-out-box out-violet">
+              <div class="sim-out-lbl">io_out_exp2 (1-bit)</div>
+              <div class="sim-out-val" id="out-exp2-val">0</div>
+              <div class="sim-out-hex" id="out-mode-note">OPMODE = 9'h035</div>
+            </div>
+          </div>
+
+          <div class="sim-trace" id="sim-trace"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 06: CRITICAL DV NOTICES & GOLDEN VECTORS -->
+      <section class="doc-section">
+        <div class="sec-header">
+          <span class="sec-num">06</span>
+          <h2 class="sec-title" data-i18n="s6_title"></h2>
+        </div>
+
+        <div class="callout callout-rose">
+          <div class="callout-title" data-i18n="dv1_title"></div>
+          <p data-i18n-html="dv1_body"></p>
+        </div>
+        <div class="callout callout-amber">
+          <div class="callout-title" data-i18n="dv2_title"></div>
+          <p data-i18n-html="dv2_body"></p>
+        </div>
+        <div class="callout callout-amber">
+          <div class="callout-title" data-i18n="dv3_title"></div>
+          <p data-i18n-html="dv3_body"></p>
+        </div>
+        <div class="callout callout-accent">
+          <div class="callout-title" data-i18n="dv4_title"></div>
+          <p data-i18n-html="dv4_body"></p>
+        </div>
+        <div class="callout callout-teal">
+          <div class="callout-title" data-i18n="dv5_title"></div>
+          <p data-i18n-html="dv5_body"></p>
+        </div>
+
+        <h3 style="margin:24px 0 10px;font-size:17px;" data-i18n="vec_title"></h3>
+        <div class="table-wrap">
+          <table class="dv-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th data-i18n="v_th_case"></th>
+                <th>cmd</th>
+                <th>a / b</th>
+                <th>c</th>
+                <th>exp</th>
+                <th>io_out_accType</th>
+                <th>io_out_elemType</th>
+                <th>exp2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">V01</td><td data-i18n="v01"></td><td class="mono">0</td><td class="mono">-12 / 10</td><td class="mono">500</td><td class="mono">0</td><td class="mono">380 (0x0000017C)</td><td class="mono">127 (0x7F)</td><td class="mono">0</td></tr>
+              <tr><td class="mono">V02</td><td data-i18n="v02"></td><td class="mono">0</td><td class="mono">-128 / -128</td><td class="mono">0</td><td class="mono">0</td><td class="mono">16384 (0x00004000)</td><td class="mono">127 (0x7F)</td><td class="mono">0</td></tr>
+              <tr><td class="mono">V03</td><td data-i18n="v03"></td><td class="mono">0</td><td class="mono">1 / 1</td><td class="mono">2147483647</td><td class="mono">0</td><td class="mono">-2147483648 (0x80000000)</td><td class="mono">-128 (0x80)</td><td class="mono">0</td></tr>
+              <tr><td class="mono">V04</td><td data-i18n="v04"></td><td class="mono">0</td><td class="mono">-10 / 20</td><td class="mono">0</td><td class="mono">0</td><td class="mono">-200 (0xFFFFFF38)</td><td class="mono">-128 (0x80)</td><td class="mono">0</td></tr>
+              <tr><td class="mono">V05</td><td data-i18n="v05"></td><td class="mono">2</td><td class="mono">0 / 0</td><td class="mono">300</td><td class="mono">-500</td><td class="mono">-200 (0xFFFFFF38)</td><td class="mono">-128 (0x80)</td><td class="mono">0</td></tr>
+              <tr><td class="mono">V06</td><td data-i18n="v06"></td><td class="mono">2</td><td class="mono">0 / 0</td><td class="mono">2147483647</td><td class="mono">10</td><td class="mono">2147483647 (0x7FFFFFFF)</td><td class="mono">127 (0x7F)</td><td class="mono">0</td></tr>
+              <tr><td class="mono">V07</td><td data-i18n="v07"></td><td class="mono">2</td><td class="mono">0 / 0</td><td class="mono">-2147483648</td><td class="mono">-10</td><td class="mono">-2147483648 (0x80000000)</td><td class="mono">-128 (0x80)</td><td class="mono">0</td></tr>
+              <tr><td class="mono">V08</td><td data-i18n="v08"></td><td class="mono">3</td><td class="mono">0 / 16</td><td class="mono">0</td><td class="mono">-128</td><td class="mono">-2048 (0xFFFFF800)</td><td class="mono"><strong>0 (0x00)</strong></td><td class="mono">0</td></tr>
+              <tr><td class="mono">V09</td><td data-i18n="v09"></td><td class="mono">3</td><td class="mono">0 / 18</td><td class="mono">0</td><td class="mono">-500</td><td class="mono">-2048 (0xFFFFF800)</td><td class="mono">0 (0x00)</td><td class="mono">0</td></tr>
+              <tr><td class="mono">V10</td><td data-i18n="v10"></td><td class="mono">3</td><td class="mono">0 / 18</td><td class="mono">0</td><td class="mono">50</td><td class="mono">0 (0x00000000)</td><td class="mono">0 (0x00)</td><td class="mono">0</td></tr>
+              <tr><td class="mono">V11</td><td data-i18n="v11"></td><td class="mono">1</td><td class="mono">5 / 6</td><td class="mono">10</td><td class="mono">0</td><td class="mono"><strong>40 (0x00000028)</strong></td><td class="mono">127 (0x7F)</td><td class="mono">1</td></tr>
+              <tr><td class="mono">V12</td><td data-i18n="v12"></td><td class="mono">1</td><td class="mono">0 / 0</td><td class="mono">0</td><td class="mono">-64</td><td class="mono">0 (0x00000000)</td><td class="mono">96 (0x60)</td><td class="mono">1</td></tr>
+              <tr><td class="mono">V13</td><td data-i18n="v13"></td><td class="mono">1</td><td class="mono">0 / 0</td><td class="mono">0</td><td class="mono">-1024</td><td class="mono">0 (0x00000000)</td><td class="mono">1 (0x01)</td><td class="mono">1</td></tr>
+              <tr><td class="mono">V14</td><td data-i18n="v14"></td><td class="mono">1</td><td class="mono">0 / 0</td><td class="mono">0</td><td class="mono">-1025</td><td class="mono">0 (0x00000000)</td><td class="mono">0 (0x00)</td><td class="mono">1</td></tr>
+              <tr><td class="mono">V15</td><td data-i18n="v15"></td><td class="mono">4</td><td class="mono">7 / -3</td><td class="mono">50</td><td class="mono">-1024</td><td class="mono">29 (0x0000001D)</td><td class="mono">29 (0x1D)</td><td class="mono">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+window.PAGE_I18N = {
+  vi: {
+    _doc_title: "Int8MacUnit -- Đặc tả Kiến trúc & Verification (Version Alpha)",
+    crumb_tier: "Tầng 1 · Phần tử cơ bản",
+    hero_kicker: "TẦNG 1 · KHỐI 1.1 · ĐẶC TẢ KIẾN TRÚC & VERIFICATION (DV)",
+    hero_lead: "<code>Int8MacUnit</code> là khối tính toán nguyên tử nằm trong mỗi ô <code>PE</code> của mảng systolic 32x32 (<code>1.024</code> bản thể). Khối thực thi mạch tổ hợp thuần (0 chu kỳ) cho cả <strong>nhân-cộng GEMM INT8</strong> lẫn <strong>3 phép toán Softmax trực tuyến (FlashAttention)</strong> bằng đúng <strong>1 khối DSP48E2</strong> kết hợp bộ tính <code>EXP2</code> 9-bit không dùng bộ nhân.",
+    tag_comb: "TỔ HỢP THUẦN · ĐỘ TRỄ 0 CHU KỲ",
+    kpi1_lbl: "Độ trễ / Xung nhịp",
+    kpi1_val: "0 chu kỳ (Comb)",
+    kpi1_sub: "Không có chân clock/reset; toàn bộ thanh ghi pipeline của DSP48E2 đều tắt (REG=0).",
+    kpi2_lbl: "Tập lệnh (io_in_cmd)",
+    kpi2_sub: "0: MAC | 1: EXP2 | 2: EXP_ADD | 3: EXP_S1 (4..7 rơi về MAC).",
+    kpi3_lbl: "Tài nguyên tổng hợp",
+    kpi3_sub: "1 DSP48E2 dùng chung cho MAC/EXP_ADD/EXP_S1 + đường dịch-cộng EXP2 9-bit.",
+    kpi4_lbl: "Hệ số dấu phẩy tĩnh",
+    kpi4_sub: "Trọng số/đầu vào SInt8, cộng dồn SInt32, hệ số Q1.7, số mũ Q5.7 [-16, 0].",
+
+    s1_title: "Vị trí hệ thống & Vai trò trong PE",
+    s1_p1: "Trong <code>SystolicArray</code> 32x32, mỗi ô <code>PE</code> khởi tạo đúng một khối <code>Int8MacUnit</code> (<code>PE.sv:L144-L153</code>). Thay vì phải xây dựng một bộ Softmax tách rời bên ngoài mảng tính, kiến trúc FSA tái sử dụng trực tiếp khối MAC trong từng PE để vừa nhân ma trận GEMM (<code>Q*K^T</code>, <code>P*V</code>, Linear Projection), vừa tính tại chỗ <code>S - row_max</code>, nhân hệ số <code>log2(e)/sqrt(d_k)</code> và hàm mũ <code>2^x</code>.",
+    s1_p2: "Vì <code>Int8MacUnit</code> hoàn toàn là <strong>mạch tổ hợp</strong>, ranh giới đồng bộ xung nhịp (<code>posedge clock</code>) nằm ở các thanh ghi <code>reg_0</code>, <code>regShadow</code>, <code>expReg</code> và <code>exp2Done</code> bên trong <code>PE</code> bao bọc xung quanh nó.",
+    fig1_title: "Hình 1 · Môi trường kết nối của Int8MacUnit bên trong PE",
+    svg1_in_a: "Trọng số cố định (8b có dấu)",
+    svg1_in_b: "Dữ liệu từ biên trái / Hệ số Q1.7",
+    svg1_in_c: "Tổng riêng từ trên/dưới (32b)",
+    svg1_in_exp: "Thanh ghi nháp Softmax (32b)",
+    svg1_in_cmd: "Bộ mã hóa ưu tiên 3-bit",
+    svg1_comb: "Mạch tổ hợp thuần (0 chu kỳ)",
+    svg1_out_acc1: "Truyền dọc mảng khi MAC",
+    svg1_out_acc2: "Nạp expReg khi update_reg=1",
+    svg1_out_elem1: "Ghi reg_0 khi update_reg=1",
+    svg1_out_elem2: "hoặc (out_exp2 & ~exp2Done)",
+    svg1_out_exp1: "Chốt 1 lần duy nhất cho",
+    svg1_out_exp2: "xác suất P8 khi chế độ EXP2",
+
+    s2_title: "Đặc tả chân tín hiệu (Port Interface Specification)",
+    s2_desc: "Tất cả tín hiệu vào/ra của <code>Int8MacUnit</code> đều là số bù 2 có dấu (two's complement signed), ngoại trừ <code>io_in_cmd</code> (không dấu 3-bit), <code>io_out_exp2</code> (1-bit cờ) và <code>io_out_elemType</code> ở chế độ <code>EXP2</code> (nằm trong đoạn <code>[0, 127]</code>).",
+    th_port: "Tên cổng",
+    th_dir: "Chiều",
+    th_width: "Độ rộng",
+    th_fmt: "Định dạng số",
+    th_pe_bind: "Nguồn / Đích trong PE",
+    th_func: "Mô tả chức năng theo chế độ",
+    p_in_a: "Toán hạng nhân A trong chế độ <code>MAC</code> (trọng số đang chạy <code>reg_0</code> hoặc <code>regShadow</code> khi có xung <code>swap_shadow</code>).",
+    p_in_b: "Toán hạng nhân B: activation 8-bit trong <code>MAC</code>, hoặc hệ số nhân <code>scale</code> (Q1.7) trong <code>EXP_S1</code>.",
+    p_in_c: "Tổng riêng 32-bit đầu vào: cộng dồn <code>C + A*B</code> trong <code>MAC</code>, hoặc điểm số <code>S</code> trong <code>EXP_ADD</code> (<code>S + (-max)</code>). Bị bỏ qua trong <code>EXP_S1</code>.",
+    p_in_exp: "Thanh ghi nháp 32-bit của PE: chứa <code>-max</code> (hoặc <code>S</code>) khi <code>EXP_ADD</code>, chứa <code>(S - max)</code> khi <code>EXP_S1</code>, và chứa số mũ Q5.7 <code>x in [-2048, 0]</code> khi <code>EXP2</code>.",
+    p_in_cmd: "Mã lệnh 3-bit: <code>0=MAC</code>, <code>1=EXP2</code>, <code>2=EXP_ADD</code>, <code>3=EXP_S1</code>. Các giá trị <code>4..7</code> rơi mặc định về <code>MAC</code>.",
+    p_out_acc: "Đầu ra 32-bit: <code>addResult</code> (bão hòa 32b) khi <code>EXP_ADD</code>; <code>s1Clamped</code> (<code>[-2048, 0]</code>) khi <code>EXP_S1</code>; <code>dsp_p[31:0]</code> (cuộn 32b) khi <code>MAC</code> hoặc <code>EXP2</code>.",
+    p_out_elem: "Đầu ra 8-bit: xác suất <code>exp2_elem [0..127]</code> khi <code>EXP2</code>; cắt trực tiếp <code>s1Clamped[7:0]</code> khi <code>EXP_S1</code>; bão hòa <code>sat_i8 [-128, 127]</code> khi <code>MAC</code> hoặc <code>EXP_ADD</code>.",
+    p_out_exp2: "Bằng <code>1'b1</code> khi và chỉ khi <code>io_in_cmd == 3'h1</code>. Dùng để PE chốt <code>reg_0</code> và bật cờ <code>exp2Done</code> đúng một lần.",
+
+    s3_title: "Sơ đồ Vi kiến trúc nội bộ (6 Khối con B1 -- B6)",
+    s3_desc: "Nhấp chọn từng chế độ lệnh ở thanh công cụ phía trên sơ đồ để làm nổi bật đúng đường dữ liệu, bộ dồn kênh và khối phần cứng hoạt động trong chế độ đó.",
+    fig2_title: "Hình 2 · Vi kiến trúc nội bộ Int8MacUnit (B1 -- B6) với bộ lọc đường dẫn theo chế độ",
+    mode_all: "Tất cả đường dẫn",
+
+    s4_title: "Giải thích chi tiết từng khối chức năng (B1 -> B6)",
+    b1_title: "Bộ giải mã lệnh & Tạo DSP48E2 OPMODE",
+    b1_desc: "So sánh trực tiếp <code>io_in_cmd[2:0]</code> để sinh 3 cờ one-hot (<code>isExp2</code>, <code>isExpAdd</code>, <code>isExpS1</code>) và từ điều khiển 9-bit <code>dsp_opmode</code> cho <code>DSP48E2</code> (theo tài liệu Xilinx UG579 với <code>ALUMODE=4'b0000</code>, <code>CARRYIN=0</code>). Lưu ý các mã dự phòng <code>4..7</code> khiến cả 3 cờ đều bằng 0 và chạy theo nhánh <code>MAC</code>.",
+    b1_th_op: "Phép toán thực thi",
+    b1_row_exp2: "B5 chạy <code>2^x</code> song song (ra <code>elemType</code>); DSP vẫn chạy MAC (ra <code>accType</code>)",
+    b1_row_res: "Mặc định rơi về nhánh MAC (P = C + A*B)",
+
+    b2_title: "Bộ kẹp tiền xử lý bằng rút gọn bit (Bit-Reduction Pre-Clamper)",
+    b2_desc: "Thay vì tốn hai bộ so sánh có dấu 32-bit (chuỗi <code>CARRY8</code> sâu, tốn LUT và làm xấu timing trên 1.024 PE), khối B2 chỉ dùng đúng 2 cổng rút gọn bit <code>&amp;io_in_exp[30:11]</code> và <code>~(|io_in_exp[30:11])</code> để nén <code>io_in_exp[31:0]</code> về số có dấu 13-bit <code>exp_clamped13</code> trong đoạn <code>[-2049, +2049]</code>. Tín hiệu <code>exp_all_ones_hi</code> đồng thời được tái sử dụng cho khối B5 (<code>EXP2</code>).",
+    b2_proof_title: "Chứng minh toán học: Kẹp trước [-2049, +2049] không làm sai lệch bất kỳ bit nào của EXP_S1",
+    b2_proof_body: "Phép <code>EXP_S1</code> cần tính <code>clamp(io_in_exp * io_in_b, -2048, 0)</code> với <code>io_in_b</code> là số nguyên 8-bit <code>[-128, 127]</code>. Xét 2 trường hợp: (1) Nếu <code>io_in_b == 0</code>, tích luôn bằng <code>0</code> bất kể <code>io_in_exp</code> bị kẹp hay không. (2) Nếu <code>|io_in_b| &gt;= 1</code>, thì với mọi <code>|io_in_exp| &gt;= 2049</code> ta chắc chắn có <code>|io_in_exp * io_in_b| &gt;= 2049</code>, nên sau bước kẹp về <code>[-2048, 0]</code> kết quả chắc chắn bị ghim về <code>-2048</code> (nếu âm) hoặc <code>0</code> (nếu dương). Đồng thời, tích lớn nhất <code>|-2049 * -128| = 262.272 &lt; 2^19</code> nên kết quả luôn nằm gọn trong <strong>21 bit có dấu</strong> <code>dsp_p[20:0]</code>!",
+
+    b3_title: "Bộ dồn kênh toán hạng & Lõi DSP48E2 hợp nhất",
+    b3_desc: "Khối B3 ghép chung cả 3 phép toán (<code>MAC</code>, <code>EXP_S1</code>, <code>EXP_ADD</code>) vào đúng <strong>1 lát DSP48E2</strong> (giảm 2/3 lượng DSP trên FPGA VU9P). Ở chế độ <code>EXP_ADD</code>, <code>io_in_exp</code> được mở rộng dấu lên 48-bit rồi cắt ghép vào hai cổng <code>{A[29:0], B[17:0]}</code> (cổng nối tiếp <code>A:B</code> của DSP48E2), cộng trực tiếp với <code>C</code> qua <code>OPMODE = 9'h033</code> mà không dùng bộ nhân.",
+    b3_sim_note: "<strong>Tương đương Synthesis vs Simulation:</strong> Khi tổng hợp (<code>`ifdef SYNTHESIS</code>), khối gọi trực tiếp primitive <code>DSP48E2</code> với tất cả thanh ghi nội bộ bằng 0 (<code>AREG=BREG=CREG=MREG=PREG=0</code>). Khi mô phỏng Verilator/RTL (<code>`else</code>), biểu thức <code>$signed(dsp_a[12:0]) * $signed(dsp_b[7:0])</code> hoàn toàn tương đương bit-for-bit vì mọi toán hạng nhân của <code>MAC</code> (8b x 8b) và <code>EXP_S1</code> (13b x 8b) đều nằm gọn trong phạm vi 13b x 8b.",
+
+    b4_title: "Khối kẹp & bão hòa sau DSP (s1Clamped, addResult, sat_i8)",
+    b4_desc: "Biến đổi đầu ra 48-bit <code>dsp_p[47:0]</code> thành 3 nhánh kết quả chuẩn hóa theo từng chế độ: (1) <code>s1Clamped</code> kẹp tích 21-bit của <code>EXP_S1</code> về <code>[-2048, 0]</code> (Q5.7 = <code>[-16.0, 0.0]</code>); (2) <code>addResult</code> kiểm tra tràn cộng 32-bit của <code>EXP_ADD</code> chỉ bằng đúng 2 bit <code>dsp_p[32:31]</code> (vì tổng hai số 32b có dấu luôn nằm trong <code>[-2^32, 2^32 - 2]</code>); (3) <code>sat_i8</code> bão hòa về đoạn <code>[-128, +127]</code> bằng phép kiểm tra rút gọn bit <code>[30:7]</code>.",
+
+    b5_title: "Động cơ tính 2^x tuyến tính từng đoạn 9-bit không dùng bộ nhân (EXP2)",
+    b5_desc: "Khối B5 tính gần đúng hàm mũ <code>2^x</code> trên 16 đoạn tuyến tính (Piecewise-Linear) cho đầu vào <code>x = io_in_exp / 128</code> (định dạng <strong>Q5.7</strong> trong <code>[-16.0, 0.0]</code>) và xuất trực tiếp xác suất 8-bit <code>exp2_elem</code> trong <code>[0, 127]</code>. Vì toàn bộ hệ số chặn <code>intercept[k] = 2^(k+8)</code> và hệ số góc <code>slope[k]</code> đều là lũy thừa của 2, bộ nhân Q8.24 trong Chisel được rút gọn hoàn toàn thành <strong>dịch bit + cộng 9-bit</strong> với 0 sai số trên toàn bộ <code>2^32</code> đầu vào.",
+    fig3_title: "Hình 3 · Chi tiết 6 chặng tổ hợp bên trong khối B5 (EXP2 9-bit không bộ nhân)",
+    svg3_not_gate: "Đảo MSB = +2048 (0 cổng cộng!)",
+    svg3_round: "Làm tròn nửa lên (+0.5)",
+    svg3_foot1: "Tối ưu diện tích: Loại bỏ hoàn toàn 1.024 bộ nhân 32-bit PWL trên mảng 32x32, giữ sai số bằng 0 so với mô hình Scala Q8.24.",
+    pwl_th_x: "Miền x (Q5.7)",
+    pwl_th_raw: "Giá trị nguyên io_in_exp",
+
+    b6_title: "Bộ chọn đầu ra cuối cùng (Output Multiplexers)",
+    b6_desc: "Định tuyến kết quả từ B3, B4 và B5 ra 3 cổng đầu ra. Lưu ý thứ tự ưu tiên của từng cổng là độc lập nhau: <code>io_out_accType</code> chỉ xét <code>isExpAdd</code> rồi <code>isExpS1</code> (không có nhánh <code>isExp2</code>), trong khi <code>io_out_elemType</code> xét <code>isExp2</code> trước tiên rồi tới <code>isExpS1</code>.",
+
+    s5_title: "Bộ mô phỏng tham chiếu Bit-Exact cho DV (48-bit BigInt)",
+    s5_desc: "Thay đổi bất kỳ giá trị đầu vào nào hoặc bấm các bộ test góc (corner-case presets) bên dưới để kiểm tra tức thời giá trị đầu ra và toàn bộ dây trung gian khớp 100% với <code>Int8MacUnit.sv</code>.",
+
+    s6_title: "Lưu ý quan trọng cho DV (Critical Alerts) & Tập Test Vector chuẩn",
+    dv1_title: "CẢNH BÁO DV #1 (QUAN TRỌNG NHẤT) · Khác biệt giữa Int8MacUnit.sv và Scala ở chế độ EXP2",
+    dv1_body: "Trong bản Chisel gốc (<code>Int8ArithmeticImpl.scala:L106</code>), khi <code>cmd == EXP2 (1)</code> thì <code>io_out_accType</code> xuất giá trị Q8.24 <code>pwl</code>. Tuy nhiên ở bản RTL tối ưu diện tích thực tế (<code>Int8MacUnit.sv:L77, L93</code>), do <code>PE.sv</code> <strong>chỉ đọc <code>io_out_elemType</code></strong> trong chế độ <code>EXP2</code>, nên <code>io_out_accType</code> xuất kết quả MAC song song <code>dsp_p[31:0] = (in_a * in_b + in_c)[31:0]</code>. Scoreboard DV cấp unit của <code>Int8MacUnit</code> <strong>bắt buộc</strong> phải kiểm tra theo <code>Int8MacUnit.sv:L93</code> (hoặc bỏ qua kiểm tra <code>io_out_accType</code> khi <code>cmd=1</code> ở cấp PE).",
+    dv2_title: "CẢNH BÁO DV #2 · MAC cuộn 32-bit (Wrap-Around) khác với EXP_ADD bão hòa 32-bit",
+    dv2_body: "Khi <code>cmd == MAC (0)</code>, <code>io_out_accType</code> lấy trực tiếp <code>dsp_p[31:0]</code> nên sẽ <strong>cuộn tràn bù 2</strong> nếu vượt quá <code>[-2^31, 2^31 - 1]</code> (xem vector <code>V03</code>). Ngược lại, khi <code>cmd == EXP_ADD (2)</code>, <code>addResult</code> thực hiện <strong>bão hòa 32-bit</strong> về <code>0x7FFFFFFF</code> / <code>0x80000000</code> để tránh lật dấu trên các ô bị causal-mask âm cực lớn (xem <code>V06</code>, <code>V07</code>).",
+    dv3_title: "CẢNH BÁO DV #3 · Đầu ra io_out_elemType trong chế độ EXP_S1 là cắt bit (Truncated), KHÔNG bão hòa",
+    dv3_body: "Theo dòng <code>Int8MacUnit.sv:L94</code>, khi <code>cmd == EXP_S1 (3)</code>, <code>io_out_elemType = s1Clamped[7:0]</code>. Ví dụ khi <code>s1Clamped = -2048 (0xFFFFF800)</code> thì <code>io_out_elemType = 8'h00 (0)</code> chứ không phải <code>8'h80 (-128)</code> (xem <code>V08</code>, <code>V09</code>).",
+    dv4_title: "CẢNH BÁO DV #4 · Các mã lệnh dự phòng io_in_cmd = 4, 5, 6, 7",
+    dv4_body: "Trong hệ thống thực, <code>PE.sv:L149</code> chỉ phát <code>0..3</code> (lệnh <code>ACC_NORM=4</code> chỉ tồn tại ở <code>Int32AccUnit</code>). Tuy nhiên khi chạy random stimulus cấp unit trên <code>Int8MacUnit</code>, các lệnh <code>4..7</code> sẽ có <code>isExp2=isExpAdd=isExpS1=0</code> và hành xử giống hệt <code>cmd=0 (MAC)</code> (xem <code>V15</code>).",
+    dv5_title: "CẢNH BÁO DV #5 · Kiểm tra tương đương Gate-Level / Post-Synth (DSP48E2 Unisim)",
+    dv5_body: "Cần chạy regression chéo giữa mô phỏng RTL (nhánh <code>`else</code>) và mô phỏng thư viện Xilinx <code>DSP48E2</code> (nhánh <code>`ifdef SYNTHESIS</code>) trên đầy đủ các biên dấu âm/dương của <code>a, b, c, exp</code> để xác nhận <code>OPMODE</code> 9-bit (<code>0x035 / 0x005 / 0x033</code>) cho kết quả trùng khớp 100%.",
+    vec_title: "Bảng 15 Test Vector định hướng chuẩn (Đã kiểm chứng bit-exact)",
+    v_th_case: "Trường hợp kiểm tra",
+    v01: "MAC thông thường (acc dương, elem bão hòa +127)",
+    v02: "MAC biên âm cực đại (-128 * -128 = +16384)",
+    v03: "MAC cuộn tràn 32-bit dương sang 0x80000000",
+    v04: "MAC âm bão hòa elem xuống -128",
+    v05: "EXP_ADD thông thường (S - max = 300 - 500)",
+    v06: "EXP_ADD tràn dương -> bão hòa 0x7FFFFFFF",
+    v07: "EXP_ADD tràn âm (causal mask) -> bão hòa 0x80000000",
+    v08: "EXP_S1 đúng biên -2048 (lưu ý elem cắt bit = 0x00)",
+    v09: "EXP_S1 vượt biên âm (-9000) -> kẹp -2048",
+    v10: "EXP_S1 dương (+900) -> kẹp về 0",
+    v11: "EXP2 tại x=0 -> elem=127; acc vẫn chạy MAC (5*6+10=40)",
+    v12: "EXP2 điểm giữa đoạn 15 (x=-0.5 -> nội suy = 96)",
+    v13: "EXP2 điểm ngưỡng cuối còn khác 0 (x=-8.0, k=8 -> 1)",
+    v14: "EXP2 ngay dưới ngưỡng cắt (x=-8.008, k=7 -> 0)",
+    v15: "Mã lệnh dự phòng cmd=4 rơi mặc định về MAC"
+  },
+
+  en: {
+    _doc_title: "Int8MacUnit -- Hardware Architecture & DV Specification (Version Alpha)",
+    crumb_tier: "Tier 1 · Leaf Units",
+    hero_kicker: "TIER 1 · BLOCK 1.1 · HARDWARE ARCHITECTURE & DV SPECIFICATION",
+    hero_lead: "<code>Int8MacUnit</code> is the atomic arithmetic engine instantiated inside every <code>PE</code> of the 32x32 systolic array (<code>1,024</code> instances). It implements a purely combinational (0-cycle) dual-mode datapath supporting both <strong>INT8 GEMM MAC</strong> and <strong>3 online Softmax operations (FlashAttention)</strong> using a single shared <strong>DSP48E2</strong> slice plus a multiplier-free 9-bit <code>EXP2</code> engine.",
+    tag_comb: "PURE COMBINATIONAL · 0-CYCLE LATENCY",
+    kpi1_lbl: "Latency / Clocking",
+    kpi1_val: "0 Cycles (Comb)",
+    kpi1_sub: "No clock or reset ports; all DSP48E2 internal pipeline registers disabled (REG=0).",
+    kpi2_lbl: "Command Set (io_in_cmd)",
+    kpi2_sub: "0: MAC | 1: EXP2 | 2: EXP_ADD | 3: EXP_S1 (4..7 fall back to MAC).",
+    kpi3_lbl: "Synthesis Footprint",
+    kpi3_sub: "1 shared DSP48E2 for MAC/EXP_ADD/EXP_S1 + compact 9-bit shift-add EXP2.",
+    kpi4_lbl: "Fixed-Point Formats",
+    kpi4_sub: "SInt8 operands, SInt32 accumulator, Q1.7 scale, Q5.7 exponent [-16, 0].",
+
+    s1_title: "System Context & Role inside PE",
+    s1_p1: "Inside the 32x32 <code>SystolicArray</code>, each <code>PE</code> instantiates exactly one <code>Int8MacUnit</code> (<code>PE.sv:L144-L153</code>). Rather than building a dedicated external Softmax unit, the FSA architecture reuses each PE's arithmetic datapath to perform both standard INT8 GEMM (<code>Q*K^T</code>, <code>P*V</code>, linear layers) and in-place online Softmax stages: <code>S - row_max</code>, scaling by <code>log2(e)/sqrt(d_k)</code>, and base-2 exponentiation <code>2^x</code>.",
+    s1_p2: "Because <code>Int8MacUnit</code> is strictly <strong>combinational</strong>, all sequential timing boundaries (<code>posedge clock</code>) live in the enclosing <code>PE</code> registers: <code>reg_0</code>, <code>regShadow</code>, <code>expReg</code>, and <code>exp2Done</code>.",
+    fig1_title: "Figure 1 · Signal Context of Int8MacUnit Inside PE",
+    svg1_in_a: "Stationary weight (SInt8)",
+    svg1_in_b: "West activation / Q1.7 scale",
+    svg1_in_c: "North/South partial sum (32b)",
+    svg1_in_exp: "Softmax scratch register (32b)",
+    svg1_in_cmd: "3-bit priority command encoder",
+    svg1_comb: "Pure Combinational (0-Cycle)",
+    svg1_out_acc1: "Vertical flow in MAC mode",
+    svg1_out_acc2: "Latches expReg if update_reg=1",
+    svg1_out_elem1: "Updates reg_0 if update_reg=1",
+    svg1_out_elem2: "or (out_exp2 & ~exp2Done)",
+    svg1_out_exp1: "Single-shot capture guard",
+    svg1_out_exp2: "for P8 probability in EXP2",
+
+    s2_title: "Port Interface Specification",
+    s2_desc: "All numeric ports use two's-complement signed representation except <code>io_in_cmd</code> (3-bit unsigned), <code>io_out_exp2</code> (1-bit flag), and <code>io_out_elemType</code> during <code>EXP2</code> (non-negative probability in <code>[0, 127]</code>).",
+    th_port: "Port Name",
+    th_dir: "Dir",
+    th_width: "Width",
+    th_fmt: "Format",
+    th_pe_bind: "PE Connection",
+    th_func: "Functional Description by Mode",
+    p_in_a: "Multiplicand A in <code>MAC</code> mode (active stationary weight <code>reg_0</code>, or <code>regShadow</code> on a 1-cycle <code>swap_shadow</code> pulse).",
+    p_in_b: "Multiplicand B: 8-bit activation in <code>MAC</code> mode, or Q1.7 attention scaling factor in <code>EXP_S1</code> mode.",
+    p_in_c: "32-bit partial sum input: accumulated in <code>MAC</code> (<code>C + A*B</code>) or score input <code>S</code> in <code>EXP_ADD</code> (<code>S + (-max)</code>). Ignored in <code>EXP_S1</code>.",
+    p_in_exp: "PE's 32-bit scratch register: carries <code>-max</code> in <code>EXP_ADD</code>, <code>S - max</code> in <code>EXP_S1</code>, and Q5.7 exponent <code>x in [-2048, 0]</code> in <code>EXP2</code>.",
+    p_in_cmd: "3-bit opcode: <code>0=MAC</code>, <code>1=EXP2</code>, <code>2=EXP_ADD</code>, <code>3=EXP_S1</code>. Undecoded values <code>4..7</code> fall through to <code>MAC</code>.",
+    p_out_acc: "32-bit output: saturated <code>addResult</code> in <code>EXP_ADD</code>; clamped <code>s1Clamped [-2048, 0]</code> in <code>EXP_S1</code>; wrapped <code>dsp_p[31:0]</code> in <code>MAC</code> and <code>EXP2</code>.",
+    p_out_elem: "8-bit output: PWL probability <code>exp2_elem [0..127]</code> in <code>EXP2</code>; raw truncated <code>s1Clamped[7:0]</code> in <code>EXP_S1</code>; saturated <code>sat_i8 [-128, 127]</code> in <code>MAC</code> / <code>EXP_ADD</code>.",
+    p_out_exp2: "Asserted (<code>1'b1</code>) iff <code>io_in_cmd == 3'h1</code>. Enables single-shot <code>reg_0</code> latch and sets <code>exp2Done</code> in <code>PE</code>.",
+
+    s3_title: "Internal Micro-Architecture Diagram (Sub-Blocks B1 -- B6)",
+    s3_desc: "Use the command-mode filter buttons above the diagram to highlight the exact active datapath, multiplexer selections, and functional blocks for each opcode.",
+    fig2_title: "Figure 2 · Int8MacUnit Micro-Architecture (B1 -- B6) with Mode Path Highlighter",
+    mode_all: "All Paths",
+
+    s4_title: "Detailed Functional Sub-Block Specification (B1 -> B6)",
+    b1_title: "Command Decoder & DSP48E2 OPMODE Generator",
+    b1_desc: "Decodes <code>io_in_cmd[2:0]</code> into three one-hot flags (<code>isExp2</code>, <code>isExpAdd</code>, <code>isExpS1</code>) and generates the 9-bit dynamic <code>DSP48E2 OPMODE</code> (Xilinx UG579, <code>ALUMODE=4'b0000</code>, <code>CARRYIN=0</code>). Reserved opcodes <code>4..7</code> deassert all three flags and execute the default <code>MAC</code> path.",
+    b1_th_op: "Executed Operation",
+    b1_row_exp2: "B5 computes <code>2^x</code> in parallel (to <code>elemType</code>); DSP still executes MAC (to <code>accType</code>)",
+    b1_row_res: "Default fallback to MAC (P = C + A*B)",
+
+    b2_title: "Bit-Reduction Pre-Clamper for io_in_exp",
+    b2_desc: "To avoid synthesizing two 32-bit signed <code>CARRY8</code> comparator chains across 1,024 PEs, Block B2 uses two 20-bit reduction gates (<code>&amp;io_in_exp[30:11]</code> and <code>~(|io_in_exp[30:11])</code>) to clamp <code>io_in_exp[31:0]</code> into a 13-bit signed value <code>exp_clamped13</code> in <code>[-2049, +2049]</code>. The <code>exp_all_ones_hi</code> flag is also shared with Block B5 (<code>EXP2</code>).",
+    b2_proof_title: "Mathematical Proof: Pre-Clamping to [-2049, +2049] is 100% Bit-Lossless for EXP_S1",
+    b2_proof_body: "<code>EXP_S1</code> computes <code>clamp(io_in_exp * io_in_b, -2048, 0)</code> where <code>io_in_b</code> is an 8-bit signed integer in <code>[-128, 127]</code>. Case 1: if <code>io_in_b == 0</code>, the product is <code>0</code> regardless of clamping. Case 2: if <code>|io_in_b| &gt;= 1</code>, any <code>|io_in_exp| &gt;= 2049</code> guarantees <code>|io_in_exp * io_in_b| &gt;= 2049</code>, which always saturates identically to <code>-2048</code> (negative) or <code>0</code> (positive). Furthermore, the maximum magnitude is <code>|-2049 * -128| = 262,272 &lt; 2^19</code>, guaranteeing the exact product fits inside <strong>21-bit signed</strong> <code>dsp_p[20:0]</code>.",
+
+    b3_title: "Operand Packing MUXes & Unified DSP48E2 Core",
+    b3_desc: "Block B3 time-multiplexes <code>MAC</code>, <code>EXP_S1</code>, and <code>EXP_ADD</code> onto a single <strong>DSP48E2</strong> slice per PE (saving 2x DSP resources across VU9P). During <code>EXP_ADD</code>, 48-bit sign-extended <code>io_in_exp</code> is split across <code>{A[29:0], B[17:0]}</code> (the 48-bit concatenated <code>A:B</code> port) and added directly to <code>C</code> via <code>OPMODE = 9'h033</code>, bypassing the multiplier.",
+    b3_sim_note: "<strong>Synthesis vs. Simulation Parity:</strong> Under <code>`ifdef SYNTHESIS</code>, Xilinx primitive <code>DSP48E2</code> is instantiated with all internal registers bypassed (<code>AREG..PREG=0</code>). Under <code>`else</code> (Verilator/RTL sim), <code>$signed(dsp_a[12:0]) * $signed(dsp_b[7:0])</code> matches DSP48E2 bit-for-bit since both <code>MAC</code> (8b x 8b) and <code>EXP_S1</code> (13b x 8b) fall strictly within 13b x 8b signed bounds.",
+
+    b4_title: "Post-DSP Clamping & Saturation (s1Clamped, addResult, sat_i8)",
+    b4_desc: "Converts the 48-bit <code>dsp_p[47:0]</code> output into three mode-specific results: (1) <code>s1Clamped</code> bounds the 21-bit signed <code>EXP_S1</code> product to <code>[-2048, 0]</code> (Q5.7 <code>[-16.0, 0.0]</code>); (2) <code>addResult</code> detects 32-bit signed overflow/underflow in <code>EXP_ADD</code> purely from <code>dsp_p[32:31]</code> (since the sum of two 32b signed integers lies in <code>[-2^32, 2^32 - 2]</code>); (3) <code>sat_i8</code> saturates 32-bit signed values into <code>[-128, +127]</code> via bit-reduction on <code>[30:7]</code>.",
+
+    b5_title: "Compact 9-Bit Multiplier-Free PWL EXP2 Engine",
+    b5_desc: "Block B5 evaluates a 16-piece Piecewise-Linear approximation of <code>2^x</code> for Q5.7 input <code>x = io_in_exp / 128</code> over <code>[-16.0, 0.0]</code>, producing an 8-bit probability <code>exp2_elem in [0, 127]</code>. Because every piece intercept <code>2^(k+8)</code> and slope is a pure power of two, the 32-bit Q8.24 Chisel formula collapses into a <strong>9-bit shift-add datapath</strong> with zero multipliers and 0 bit-mismatches across all <code>2^32</code> inputs.",
+    fig3_title: "Figure 3 · 6-Stage Combinational Pipeline Inside Block B5 (9-Bit Multiplier-Free EXP2)",
+    svg3_not_gate: "Flip MSB = +2048 (zero-adder trick!)",
+    svg3_round: "Round-half-up (+0.5)",
+    svg3_foot1: "Area optimization: Eliminates 1,024 copies of 32-bit PWL multipliers across the 32x32 array with 0 LSB error vs. Scala Q8.24.",
+    pwl_th_x: "x Interval (Q5.7)",
+    pwl_th_raw: "Raw io_in_exp",
+
+    b6_title: "Final Output Multiplexers",
+    b6_desc: "Routes B3, B4, and B5 outputs to the module boundary. Note the asymmetric priority across the two data outputs: <code>io_out_accType</code> selects <code>isExpAdd -> isExpS1 -> dsp_p[31:0]</code> (no <code>isExp2</code> branch), whereas <code>io_out_elemType</code> selects <code>isExp2 -> isExpS1 -> sat_i8</code>.",
+
+    s5_title: "Interactive Bit-Exact DV Golden Simulator (48-bit BigInt)",
+    s5_desc: "Modify any input operand or select a corner-case preset below to inspect exact decimal/hex outputs and internal RTL probe wires matching <code>Int8MacUnit.sv</code>.",
+
+    s6_title: "Critical DV Alerts & Verified Golden Test Vectors",
+    dv1_title: "DV ALERT #1 (CRITICAL) · RTL vs. Chisel Scala Divergence on io_out_accType During EXP2",
+    dv1_body: "In the Chisel reference (<code>Int8ArithmeticImpl.scala:L106</code>), <code>cmd == EXP2 (1)</code> drives Q8.24 <code>pwl</code> onto <code>io_out_accType</code>. However, in the area-optimized synthesized RTL (<code>Int8MacUnit.sv:L77, L93</code>), because <code>PE.sv</code> <strong>only reads <code>io_out_elemType</code></strong> during <code>EXP2</code>, <code>io_out_accType</code> outputs the parallel MAC result <code>dsp_p[31:0] = (in_a * in_b + in_c)[31:0]</code>. Unit-level DV scoreboards for <code>Int8MacUnit</code> <strong>must</strong> model <code>Int8MacUnit.sv:L93</code> (or treat <code>io_out_accType</code> as don't-care under <code>cmd=1</code> at PE level).",
+    dv2_title: "DV ALERT #2 · MAC 32-Bit Wrap-Around vs. EXP_ADD 32-Bit Saturation",
+    dv2_body: "Under <code>cmd == MAC (0)</code>, <code>io_out_accType</code> outputs raw <code>dsp_p[31:0]</code> and <strong>wraps modulo 2^32</strong> on 32-bit overflow (see <code>V03</code>). Under <code>cmd == EXP_ADD (2)</code>, <code>addResult</code> performs <strong>32-bit signed saturation</strong> to <code>0x7FFFFFFF</code> / <code>0x80000000</code> so strongly negative causal-masked attention scores never wrap to positive numbers (see <code>V06</code>, <code>V07</code>).",
+    dv3_title: "DV ALERT #3 · EXP_S1 io_out_elemType is Raw Truncated, NOT Saturated",
+    dv3_body: "Per <code>Int8MacUnit.sv:L94</code>, under <code>cmd == EXP_S1 (3)</code>, <code>io_out_elemType = s1Clamped[7:0]</code>. When <code>s1Clamped = -2048 (0xFFFFF800)</code>, <code>io_out_elemType = 8'h00 (0)</code> rather than saturated <code>8'h80 (-128)</code> (see <code>V08</code>, <code>V09</code>).",
+    dv4_title: "DV ALERT #4 · Reserved Opcodes io_in_cmd = 4, 5, 6, 7",
+    dv4_body: "In full-chip integration, <code>PE.sv:L149</code> only drives opcodes <code>0..3</code> (<code>ACC_NORM=4</code> exists only in <code>Int32AccUnit</code>). In unit-level constrained-random DV, opcodes <code>4..7</code> clear all three flags and execute identically to <code>cmd=0 (MAC)</code> (see <code>V15</code>).",
+    dv5_title: "DV ALERT #5 · Gate-Level / Post-Synth DSP48E2 Unisim Equivalence Check",
+    dv5_body: "Run cross-simulation comparing the behavioral RTL branch (<code>`else</code>) against Xilinx's <code>DSP48E2</code> simulation primitive (<code>`ifdef SYNTHESIS</code>) across signed boundaries of <code>a, b, c, exp</code> to guarantee 100% parity on dynamic 9-bit <code>OPMODE</code> switching.",
+    vec_title: "15 Verified Directed Golden Test Vectors (Bit-Exact)",
+    v_th_case: "Test Scenario",
+    v01: "Normal MAC (positive acc, elem saturates to +127)",
+    v02: "MAC max negative product (-128 * -128 = +16384)",
+    v03: "MAC 32-bit positive wrap-around to 0x80000000",
+    v04: "MAC negative acc saturates elem to -128",
+    v05: "Normal EXP_ADD (S - max = 300 - 500)",
+    v06: "EXP_ADD positive overflow -> saturates 0x7FFFFFFF",
+    v07: "EXP_ADD negative underflow (causal mask) -> 0x80000000",
+    v08: "EXP_S1 exact -2048 boundary (note truncated elem = 0x00)",
+    v09: "EXP_S1 negative clamp (-9000 -> -2048)",
+    v10: "EXP_S1 positive clamp (+900 -> 0)",
+    v11: "EXP2 at x=0 -> elem=127; acc runs parallel MAC (5*6+10=40)",
+    v12: "EXP2 piece-15 midpoint (x=-0.5 -> linear interp = 96)",
+    v13: "EXP2 lowest non-zero boundary (x=-8.0, k=8 -> 1)",
+    v14: "EXP2 immediate underflow cutoff (x=-8.008, k=7 -> 0)",
+    v15: "Reserved opcode cmd=4 falls back to MAC"
+  },
+
+  zh: {
+    _doc_title: "Int8MacUnit -- 硬件微架构与设计验证 (DV) 规格书 (Alpha 版)",
+    crumb_tier: "第1层 · 基础单元",
+    hero_kicker: "第1层 · 模块 1.1 · 硬件微架构与设计验证 (DV) 规格书",
+    hero_lead: "<code>Int8MacUnit</code> 是 32x32 脉动阵列中每个 <code>PE</code> 内部的核心算术引擎（全阵列共实例化 <code>1,024</code> 个）。该模块为纯组合逻辑（零周期延迟），复用单个 <strong>DSP48E2</strong> 硬件单元并配合 9 位无乘法器 <code>EXP2</code> 引擎，同时支持 <strong>INT8 GEMM 乘加</strong> 与 <strong>FlashAttention 在线 Softmax 三种运算模式</strong>。",
+    tag_comb: "纯组合逻辑 · 零周期延迟",
+    kpi1_lbl: "延迟与时序",
+    kpi1_val: "0 周期 (组合逻辑)",
+    kpi1_sub: "无时钟与复位端口；DSP48E2 内部流水寄存器全部旁路 (REG=0)。",
+    kpi2_lbl: "指令模式 (io_in_cmd)",
+    kpi2_sub: "0: MAC | 1: EXP2 | 2: EXP_ADD | 3: EXP_S1 (4..7 回退至 MAC)。",
+    kpi3_lbl: "FPGA 综合资源",
+    kpi3_sub: "每 PE 共享 1 个 DSP48E2 + 紧凑型 9 位移位加法 EXP2 数据通路。",
+    kpi4_lbl: "定点数格式",
+    kpi4_sub: "SInt8 输入、SInt32 累加、Q1.7 缩放因子、Q5.7 指数输入 [-16, 0]。",
+
+    s1_title: "系统位置与在 PE 中的角色",
+    s1_p1: "在 32x32 <code>SystolicArray</code> 中，每个 <code>PE</code> 实例化唯一一个 <code>Int8MacUnit</code>（<code>PE.sv:L144-L153</code>）。FSA 架构无需在阵列外增设独立 Softmax 硬件，而是复用每个 PE 内的算术单元：在矩阵模式下执行 INT8 GEMM（<code>Q*K^T</code>、<code>P*V</code>、线性层），在注意力模式下就地完成 <code>S - row_max</code>、乘以缩放系数 <code>log2(e)/sqrt(d_k)</code> 及 <code>2^x</code> 指数近似。",
+    s1_p2: "由于 <code>Int8MacUnit</code> 完全为<strong>纯组合逻辑</strong>，所有时序边界（<code>posedge clock</code>）均由外层 <code>PE</code> 中的寄存器 <code>reg_0</code>、<code>regShadow</code>、<code>expReg</code> 与 <code>exp2Done</code> 承担。",
+    fig1_title: "图 1 · Int8MacUnit 在 PE 内部的信号连接上下文",
+    svg1_in_a: "常驻权重 (8位有符号)",
+    svg1_in_b: "左侧激活值 / Q1.7 缩放系数",
+    svg1_in_c: "上下方向部分和 (32位)",
+    svg1_in_exp: "Softmax 32位暂存寄存器",
+    svg1_in_cmd: "3位优先级命令编码器",
+    svg1_comb: "纯组合逻辑 (0 周期)",
+    svg1_out_acc1: "MAC 模式下向纵列传递",
+    svg1_out_acc2: "update_reg=1 时锁存至 expReg",
+    svg1_out_elem1: "update_reg=1 时写入 reg_0",
+    svg1_out_elem2: "或 (out_exp2 & ~exp2Done)",
+    svg1_out_exp1: "单次锁存保护标志",
+    svg1_out_exp2: "用于在 EXP2 中捕获 P8 概率",
+
+    s2_title: "端口接口规范 (Port Interface Specification)",
+    s2_desc: "除 <code>io_in_cmd</code>（3位无符号）、<code>io_out_exp2</code>（1位标志）以及 <code>EXP2</code> 模式下的 <code>io_out_elemType</code>（非负概率 <code>[0, 127]</code>）外，所有数据端口均为二进制补码有符号数。",
+    th_port: "端口名称",
+    th_dir: "方向",
+    th_width: "位宽",
+    th_fmt: "数据格式",
+    th_pe_bind: "PE 内部连接",
+    th_func: "各模式功能说明",
+    p_in_a: "<code>MAC</code> 模式下的被乘数 A（当前权重 <code>reg_0</code>，或在 <code>swap_shadow</code> 单周期脉冲期间切换为 <code>regShadow</code>）。",
+    p_in_b: "乘数 B：在 <code>MAC</code> 模式下为 8 位输入激活，在 <code>EXP_S1</code> 模式下为 Q1.7 注意力缩放因子。",
+    p_in_c: "32 位部分和输入：在 <code>MAC</code> 中参与 <code>C + A*B</code>，在 <code>EXP_ADD</code> 中作为分数 <code>S</code> 参与 <code>S + (-max)</code>；<code>EXP_S1</code> 模式下忽略。",
+    p_in_exp: "PE 的 32 位 Softmax 暂存输入：<code>EXP_ADD</code> 时为 <code>-max</code>，<code>EXP_S1</code> 时为 <code>S - max</code>，<code>EXP2</code> 时为 Q5.7 指数 <code>x in [-2048, 0]</code>。",
+    p_in_cmd: "3 位模式选择：<code>0=MAC</code>、<code>1=EXP2</code>、<code>2=EXP_ADD</code>、<code>3=EXP_S1</code>。未解码值 <code>4..7</code> 默认回退至 <code>MAC</code>。",
+    p_out_acc: "32 位输出：<code>EXP_ADD</code> 输出 32 位饱和 <code>addResult</code>；<code>EXP_S1</code> 输出钳位值 <code>s1Clamped [-2048, 0]</code>；<code>MAC</code> 与 <code>EXP2</code> 输出截断回绕的 <code>dsp_p[31:0]</code>。",
+    p_out_elem: "8 位输出：<code>EXP2</code> 输出 PWL 概率 <code>exp2_elem [0..127]</code>；<code>EXP_S1</code> 输出低 8 位直接截断 <code>s1Clamped[7:0]</code>；<code>MAC</code> / <code>EXP_ADD</code> 输出饱和值 <code>sat_i8 [-128, 127]</code>。",
+    p_out_exp2: "当且仅当 <code>io_in_cmd == 3'h1</code> 时拉高为 <code>1'b1</code>，用于触发 PE 单次写入 <code>reg_0</code> 并置位 <code>exp2Done</code>。",
+
+    s3_title: "内部微架构总框图 (子模块 B1 -- B6)",
+    s3_desc: "点击框图上方任意模式按钮，即可高亮显示该指令实际激活的数据通路、多路选择器及硬件子模块，同时灰显空闲路径。",
+    fig2_title: "图 2 · Int8MacUnit 内部微架构 (B1 -- B6) 与交互式模式通路高亮",
+    mode_all: "全部通路",
+
+    s4_title: "内部子模块逐一详解 (B1 -> B6)",
+    b1_title: "指令译码器与 DSP48E2 OPMODE 生成器",
+    b1_desc: "对 <code>io_in_cmd[2:0]</code> 进行等值比较，产生 3 个独热控制标志（<code>isExp2</code>、<code>isExpAdd</code>、<code>isExpS1</code>）及 9 位动态 <code>DSP48E2 OPMODE</code>（遵循 Xilinx UG579，固定 <code>ALUMODE=4'b0000</code>、<code>CARRYIN=0</code>）。保留编码 <code>4..7</code> 使三个标志全为 0，从而默认执行 <code>MAC</code>。",
+    b1_th_op: "实际执行运算",
+    b1_row_exp2: "B5 并行计算 <code>2^x</code>（输出至 <code>elemType</code>）；DSP 仍并行执行 MAC（输出至 <code>accType</code>）",
+    b1_row_res: "默认回退至 MAC (P = C + A*B)",
+
+    b2_title: "基于位归约的输入预钳位器 (Bit-Reduction Pre-Clamper)",
+    b2_desc: "为避免在 1,024 个 PE 中综合 32 位有符号 <code>CARRY8</code> 比较器链，模块 B2 仅用两条 20 位归约逻辑（<code>&amp;io_in_exp[30:11]</code> 与 <code>~(|io_in_exp[30:11])</code>）将 <code>io_in_exp[31:0]</code> 预钳位至 13 位有符号数 <code>exp_clamped13</code>，范围为 <code>[-2049, +2049]</code>。其中 <code>exp_all_ones_hi</code> 亦复用于模块 B5。",
+    b2_proof_title: "数学证明：预钳位至 [-2049, +2049] 对 EXP_S1 完全无损",
+    b2_proof_body: "<code>EXP_S1</code> 目标为 <code>clamp(io_in_exp * io_in_b, -2048, 0)</code>，其中 <code>io_in_b</code> 为 8 位有符号整数 <code>[-128, 127]</code>。情况 1：若 <code>io_in_b == 0</code>，无论是否预钳位，乘积恒为 <code>0</code>。情况 2：若 <code>|io_in_b| &gt;= 1</code>，则凡是 <code>|io_in_exp| &gt;= 2049</code> 必有 <code>|io_in_exp * io_in_b| &gt;= 2049</code>，最终必定饱和为 <code>-2048</code>（负）或 <code>0</code>（正）。同时最大幅值 <code>|-2049 * -128| = 262,272 &lt; 2^19</code>，保证精确乘积严格落入 <strong>21 位有符号</strong> <code>dsp_p[20:0]</code> 内。",
+
+    b3_title: "操作数打包多路选择器与统一 DSP48E2 核心",
+    b3_desc: "模块 B3 将 <code>MAC</code>、<code>EXP_S1</code>、<code>EXP_ADD</code> 三种运算复用到单个 <strong>DSP48E2</strong> 上（在 VU9P 上节省 2/3 DSP 资源）。在 <code>EXP_ADD</code> 模式下，48 位符号扩展后的 <code>io_in_exp</code> 被拆分送入 <code>{A[29:0], B[17:0]}</code>（DSP48E2 的 48 位拼接端口 <code>A:B</code>），通过 <code>OPMODE = 9'h033</code> 旁路乘法器直接与 <code>C</code> 相加。",
+    b3_sim_note: "<strong>综合与仿真一致性：</strong>在 <code>`ifdef SYNTHESIS</code> 分支中例化 Xilinx <code>DSP48E2</code> 原语且所有内部寄存器置 0（<code>AREG..PREG=0</code>）；在 <code>`else</code> 仿真分支中，<code>$signed(dsp_a[12:0]) * $signed(dsp_b[7:0])</code> 与 DSP48E2 27x18 乘法器比特完全一致，因 <code>MAC</code>（8b x 8b）和 <code>EXP_S1</code>（13b x 8b）均未超出 13b x 8b 范围。",
+
+    b4_title: "DSP 后级钳位与饱和逻辑 (s1Clamped, addResult, sat_i8)",
+    b4_desc: "将 48 位输出 <code>dsp_p[47:0]</code> 转换为三路规整输出：(1) <code>s1Clamped</code> 将 <code>EXP_S1</code> 的 21 位有符号积钳位至 <code>[-2048, 0]</code>（Q5.7 对应 <code>[-16.0, 0.0]</code>）；(2) <code>addResult</code> 仅通过 <code>dsp_p[32:31]</code> 两位即可准确判定 32 位有符号加法的正负溢出（因两个 32 位有符号数之和必在 <code>[-2^32, 2^32 - 2]</code>）；(3) <code>sat_i8</code> 对高 24 位 <code>[30:7]</code> 做归约判断，饱和至 <code>[-128, +127]</code>。",
+
+    b5_title: "紧凑型 9 位无乘法器分段线性 EXP2 引擎",
+    b5_desc: "模块 B5 对 Q5.7 输入 <code>x = io_in_exp / 128</code>（区间 <code>[-16.0, 0.0]</code>）执行 16 段分段线性 (PWL) 近似计算 <code>2^x</code>，直接输出 8 位概率 <code>exp2_elem in [0, 127]</code>。由于每段截距 <code>2^(k+8)</code> 与斜率均为 2 的幂次，Chisel 中的 32 位 Q8.24 公式可无损化简为 <strong>9 位移位加法通路</strong>，完全消除乘法器并在全部 <code>2^32</code> 输入空间上达到 0 比特误差。",
+    fig3_title: "图 3 · 模块 B5 (9 位无乘法器 EXP2) 内部 6 级组合流水详解",
+    svg3_not_gate: "翻转最高位 = +2048 (零加法器技巧)",
+    svg3_round: "四舍五入 (+0.5 进位)",
+    svg3_foot1: "面积优化收益：在 32x32 阵列中省去 1,024 个 32 位 PWL 乘法器，与 Scala Q8.24 参考模型 100% 比特一致。",
+    pwl_th_x: "x 区间 (Q5.7)",
+    pwl_th_raw: "整数输入 io_in_exp",
+
+    b6_title: "最终输出多路选择器 (Output Multiplexers)",
+    b6_desc: "将 B3、B4 与 B5 的结果路由至模块输出端口。验证时需特别注意两个数据口的选择优先级并不对称：<code>io_out_accType</code> 仅按 <code>isExpAdd -> isExpS1 -> dsp_p[31:0]</code> 选择（无 <code>isExp2</code> 分支），而 <code>io_out_elemType</code> 按 <code>isExp2 -> isExpS1 -> sat_i8</code> 选择。",
+
+    s5_title: "交互式比特级 DV 参考仿真器 (48-bit BigInt)",
+    s5_desc: "输入任意测试激励或点击下方边界条件预设，即可实时查看与 <code>Int8MacUnit.sv</code> 完全比特一致的输出结果及内部关键连线探针值。",
+
+    s6_title: "关键 DV 验证注意事项 (Critical Alerts) 与标准定向测试向量",
+    dv1_title: "DV 警示 #1 (最关键) · EXP2 模式下 Int8MacUnit.sv 与 Scala 在 io_out_accType 上的差异",
+    dv1_body: "在原始 Chisel 代码（<code>Int8ArithmeticImpl.scala:L106</code>）中，<code>cmd == EXP2 (1)</code> 时 <code>io_out_accType</code> 输出 Q8.24 格式的 <code>pwl</code>。但在实际综合的面积优化 RTL（<code>Int8MacUnit.sv:L77, L93</code>）中，由于 <code>PE.sv</code> 在 <code>EXP2</code> 期间<strong>仅读取 <code>io_out_elemType</code></strong>，故 <code>io_out_accType</code> 直接输出并行 MAC 结果 <code>dsp_p[31:0] = (in_a * in_b + in_c)[31:0]</code>。模块级 DV Scoreboard <strong>必须</strong>按 <code>Int8MacUnit.sv:L93</code> 建模（或在 PE 级验证中将 <code>cmd=1</code> 时的 <code>io_out_accType</code> 设为无关项）。",
+    dv2_title: "DV 警示 #2 · MAC 为 32 位回绕 (Wrap-Around)，而 EXP_ADD 为 32 位饱和",
+    dv2_body: "在 <code>cmd == MAC (0)</code> 下，<code>io_out_accType</code> 直接取 <code>dsp_p[31:0]</code>，超出 32 位有符号范围时会<strong>补码回绕</strong>（见向量 <code>V03</code>）。而在 <code>cmd == EXP_ADD (2)</code> 下，<code>addResult</code> 执行 <strong>32 位有符号饱和</strong>（钳位于 <code>0x7FFFFFFF</code> / <code>0x80000000</code>），防止因果掩码极小负值翻转成正数（见 <code>V06</code>、<code>V07</code>）。",
+    dv3_title: "DV 警示 #3 · EXP_S1 模式下的 io_out_elemType 为直接截断而非饱和",
+    dv3_body: "依据 <code>Int8MacUnit.sv:L94</code>，在 <code>cmd == EXP_S1 (3)</code> 时 <code>io_out_elemType = s1Clamped[7:0]</code>。例如 <code>s1Clamped = -2048 (0xFFFFF800)</code> 时，<code>io_out_elemType = 8'h00 (0)</code>，而非饱和值 <code>8'h80 (-128)</code>（见 <code>V08</code>、<code>V09</code>）。",
+    dv4_title: "DV 警示 #4 · 保留指令码 io_in_cmd = 4, 5, 6, 7 的行为",
+    dv4_body: "在系统级集成中，<code>PE.sv:L149</code> 仅驱动 <code>0..3</code>（<code>ACC_NORM=4</code> 仅用于 <code>Int32AccUnit</code>）。但在模块级随机验证中，输入 <code>4..7</code> 会使三个标志均置 0，行为与 <code>cmd=0 (MAC)</code> 完全相同（见 <code>V15</code>）。",
+    dv5_title: "DV 警示 #5 · 网表/后综合 DSP48E2 原语等价性验证",
+    dv5_body: "建议在行为级仿真（<code>`else</code> 分支）与带 Xilinx Unisim <code>DSP48E2</code> 库（<code>`ifdef SYNTHESIS</code> 分支）之间开展交叉回归，覆盖 <code>a, b, c, exp</code> 正负边界，确保动态 9 位 <code>OPMODE</code> 切换 100% 比特等价。",
+    vec_title: "15 组已校验标准定向测试向量 (Bit-Exact)",
+    v_th_case: "测试场景说明",
+    v01: "常规 MAC (正累加值，elem 饱和至 +127)",
+    v02: "MAC 最小负数乘积边界 (-128 * -128 = +16384)",
+    v03: "MAC 32位正向溢出回绕至 0x80000000",
+    v04: "MAC 负累加值使 elem 饱和至 -128",
+    v05: "常规 EXP_ADD (S - max = 300 - 500)",
+    v06: "EXP_ADD 正向溢出 -> 饱和至 0x7FFFFFFF",
+    v07: "EXP_ADD 负向溢出 (因果掩码) -> 饱和至 0x80000000",
+    v08: "EXP_S1 精确 -2048 边界 (注意 elem 截断为 0x00)",
+    v09: "EXP_S1 负向越界 (-9000) -> 钳位至 -2048",
+    v10: "EXP_S1 正值 (+900) -> 钳位至 0",
+    v11: "EXP2 x=0 -> elem=127；acc 并行执行 MAC (5*6+10=40)",
+    v12: "EXP2 第15段中点 (x=-0.5 -> 线性插值 = 96)",
+    v13: "EXP2 最小非零边界 (x=-8.0, k=8 -> 1)",
+    v14: "EXP2 紧邻下溢截止点 (x=-8.008, k=7 -> 0)",
+    v15: "保留指令码 cmd=4 回退执行 MAC"
+  }
+};
+
+/* Mode Status Text for Interactive SVG #2 */
+const ARCH_MODE_TEXT = {
+  vi: {
+    all:    "<strong>Tất cả đường dẫn:</strong> DSP48E2 chạy MAC / EXP_ADD / EXP_S1 (trên), khối B5 9-bit EXP2 chạy song song (dưới).",
+    mac:    "<strong>Chế độ 0 (MAC):</strong> OPMODE=<code>9'h035</code> -> <code>P = C + A*B</code>. Đầu ra: <code>accType = P[31:0]</code> (cuộn 32b), <code>elemType = sat_i8(P[31:0])</code>, <code>out_exp2 = 0</code>.",
+    exp2:   "<strong>Chế độ 1 (EXP2):</strong> B5 chạy song song từ <code>io_in_exp</code> -> <code>elemType = exp2_elem [0..127]</code>, <code>out_exp2 = 1</code>. Lưu ý DSP48E2 vẫn chạy MAC ra <code>accType</code>!",
+    expadd: "<strong>Chế độ 2 (EXP_ADD):</strong> OPMODE=<code>9'h033</code> -> <code>P = C + {A,B}</code> (48b). B4 bão hòa 32b qua <code>P[32:31]</code> -> <code>accType = addResult</code>, <code>elemType = sat_i8(addResult)</code>.",
+    exps1:  "<strong>Chế độ 3 (EXP_S1):</strong> B2 kẹp <code>exp</code> về <code>[-2049, 2049]</code>, OPMODE=<code>9'h005</code> -> <code>P = A*B</code>, B4 kẹp <code>[-2048, 0]</code> -> <code>accType = s1Clamped</code>, <code>elemType = s1Clamped[7:0]</code>."
+  },
+  en: {
+    all:    "<strong>All Paths:</strong> Unified DSP48E2 serves MAC / EXP_ADD / EXP_S1 (top); compact 9-bit EXP2 runs in parallel (bottom).",
+    mac:    "<strong>Mode 0 (MAC):</strong> OPMODE=<code>9'h035</code> -> <code>P = C + A*B</code>. Outputs: <code>accType = P[31:0]</code> (32b wrap), <code>elemType = sat_i8(P[31:0])</code>, <code>out_exp2 = 0</code>.",
+    exp2:   "<strong>Mode 1 (EXP2):</strong> Block B5 runs in parallel on <code>io_in_exp</code> -> <code>elemType = exp2_elem [0..127]</code>, <code>out_exp2 = 1</code>. Note: DSP48E2 still outputs MAC on <code>accType</code>!",
+    expadd: "<strong>Mode 2 (EXP_ADD):</strong> OPMODE=<code>9'h033</code> -> <code>P = C + {A,B}</code> (48b). B4 saturates via <code>P[32:31]</code> -> <code>accType = addResult</code>, <code>elemType = sat_i8(addResult)</code>.",
+    exps1:  "<strong>Mode 3 (EXP_S1):</strong> B2 pre-clamps <code>exp</code> to <code>[-2049, 2049]</code>, OPMODE=<code>9'h005</code> -> <code>P = A*B</code>, B4 clamps to <code>[-2048, 0]</code> -> <code>accType = s1Clamped</code>, <code>elemType = s1Clamped[7:0]</code>."
+  },
+  zh: {
+    all:    "<strong>全部通路：</strong>上方统一 DSP48E2 处理 MAC / EXP_ADD / EXP_S1；下方紧凑 9 位 EXP2 并行运行。",
+    mac:    "<strong>模式 0 (MAC)：</strong>OPMODE=<code>9'h035</code> -> <code>P = C + A*B</code>。输出：<code>accType = P[31:0]</code> (32位回绕)，<code>elemType = sat_i8(P[31:0])</code>，<code>out_exp2 = 0</code>。",
+    exp2:   "<strong>模式 1 (EXP2)：</strong>B5 并行处理 <code>io_in_exp</code> -> <code>elemType = exp2_elem [0..127]</code>，<code>out_exp2 = 1</code>。注意：DSP48E2 仍在 <code>accType</code> 上输出 MAC 结果！",
+    expadd: "<strong>模式 2 (EXP_ADD)：</strong>OPMODE=<code>9'h033</code> -> <code>P = C + {A,B}</code> (48位)。B4 经 <code>P[32:31]</code> 32位饱和 -> <code>accType = addResult</code>，<code>elemType = sat_i8(addResult)</code>。",
+    exps1:  "<strong>模式 3 (EXP_S1)：</strong>B2 将 <code>exp</code> 预钳位至 <code>[-2049, 2049]</code>，OPMODE=<code>9'h005</code> -> <code>P = A*B</code>，B4 钳位至 <code>[-2048, 0]</code> -> <code>accType = s1Clamped</code>，<code>elemType = s1Clamped[7:0]</code>。"
+  }
+};
+
+/* Interactive Simulator Presets */
+const SIM_PRESETS = [
+  { cmd: 0, a: -12, b: 10, c: 500, exp: 0,
+    lbl: { vi: "V01: MAC thường", en: "V01: Normal MAC", zh: "V01: 常规 MAC" } },
+  { cmd: 0, a: 1, b: 1, c: 2147483647, exp: 0,
+    lbl: { vi: "V03: MAC tràn 32b (wrap)", en: "V03: MAC 32b Wrap", zh: "V03: MAC 32位回绕" } },
+  { cmd: 2, a: 0, b: 0, c: 2147483647, exp: 10,
+    lbl: { vi: "V06: EXP_ADD bão hòa +", en: "V06: EXP_ADD +Sat", zh: "V06: EXP_ADD 正饱和" } },
+  { cmd: 3, a: 0, b: 16, c: 0, exp: -128,
+    lbl: { vi: "V08: EXP_S1 biên -2048", en: "V08: EXP_S1 -2048", zh: "V08: EXP_S1 -2048 边界" } },
+  { cmd: 1, a: 5, b: 6, c: 10, exp: 0,
+    lbl: { vi: "V11: EXP2 x=0 (chú ý acc!)", en: "V11: EXP2 x=0 (note acc!)", zh: "V11: EXP2 x=0 (留意 acc)" } },
+  { cmd: 1, a: 0, b: 0, c: 0, exp: -64,
+    lbl: { vi: "V12: EXP2 x=-0.5 (-64)", en: "V12: EXP2 x=-0.5 (-64)", zh: "V12: EXP2 x=-0.5 (-64)" } },
+  { cmd: 1, a: 0, b: 0, c: 0, exp: -1025,
+    lbl: { vi: "V14: EXP2 ngưỡng cắt -8.008", en: "V14: EXP2 Cutoff -8.008", zh: "V14: EXP2 下溢截止" } }
+];
+
+(function () {
+  let activeArchMode = "all";
+
+  function curLang() {
+    return window.DV_SHELL ? window.DV_SHELL.getLang() : (localStorage.getItem("lpu_fsa_dv_lang") || "vi");
+  }
+
+  function updateArchStatus() {
+    const svg = document.getElementById("int8-arch-svg");
+    const bar = document.getElementById("arch-mode-status");
+    if (svg) svg.setAttribute("data-active-mode", activeArchMode);
+    if (bar) {
+      const lang = curLang();
+      bar.innerHTML = (ARCH_MODE_TEXT[lang] || ARCH_MODE_TEXT.en)[activeArchMode];
+    }
+  }
+
+  function toS(val, bits) {
+    const mask = (1n << BigInt(bits)) - 1n;
+    const sign = 1n << BigInt(bits - 1);
+    const u = BigInt(val) & mask;
+    return (u & sign) ? (u - (1n << BigInt(bits))) : u;
+  }
+
+  function toHex(val, nibbles) {
+    const mask = (1n << BigInt(nibbles * 4)) - 1n;
+    return "0x" + (BigInt(val) & mask).toString(16).toUpperCase().padStart(nibbles, "0");
+  }
+
+  function runGoldenSim() {
+    const cmd = parseInt(document.getElementById("sim-cmd").value, 10) & 7;
+    const a   = toS(Math.trunc(Number(document.getElementById("sim-a").value) || 0), 8);
+    const b   = toS(Math.trunc(Number(document.getElementById("sim-b").value) || 0), 8);
+    const c   = toS(Math.trunc(Number(document.getElementById("sim-c").value) || 0), 32);
+    const exp = toS(Math.trunc(Number(document.getElementById("sim-exp").value) || 0), 32);
+
+    const isExp2   = cmd === 1;
+    const isExpAdd = cmd === 2;
+    const isExpS1  = cmd === 3;
+
+    const expU = exp & 0xFFFFFFFFn;
+    const expSign = (expU >> 31n) & 1n;
+    const hi20 = (expU >> 11n) & 0xFFFFFn;
+    const allOnesHi  = hi20 === 0xFFFFFn;
+    const allZerosHi = hi20 === 0n;
+
+    let expClamped13;
+    if (expSign === 1n) {
+      expClamped13 = allOnesHi ? toS(0x1000n | (expU & 0xFFFn), 13) : -2049n;
+    } else {
+      expClamped13 = allZerosHi ? (expU & 0xFFFn) : 2049n;
+    }
+
+    const opmode = isExpAdd ? "9'h033" : (isExpS1 ? "9'h005" : "9'h035");
+    const dspA = isExpAdd ? toS(exp >> 18n, 30) : (isExpS1 ? expClamped13 : a);
+    const dspB = isExpAdd ? (expU & 0x3FFFFn) : b;
+    const dspP = isExpAdd ? (exp + c) : (isExpS1 ? (expClamped13 * b) : (a * b + c));
+
+    // s1Clamped
+    const p20 = (dspP >> 20n) & 1n;
+    const s1GeNeg2048 = ((dspP >> 11n) & 0x1FFn) === 0x1FFn;
+    let s1Clamped;
+    if (p20 === 0n) s1Clamped = 0n;
+    else if (s1GeNeg2048) s1Clamped = toS(dspP, 21);
+    else s1Clamped = -2048n;
+
+    // addResult
+    const p32_31 = (dspP >> 31n) & 3n;
+    let addResult;
+    if (p32_31 === 2n) addResult = -0x80000000n;
+    else if (p32_31 === 1n) addResult = 0x7FFFFFFFn;
+    else addResult = toS(dspP, 32);
+
+    // EXP2
+    const uClamped = (expSign === 0n) ? 0n : (allOnesHi ? (expU & 0xFFFn) : 0x800n);
+    const uT = ((~uClamped) & 0x800n) | (uClamped & 0x7FFn);
+    const fracT = ((uT >> 7n) & 0x1Fn) === 0x10n;
+    const k = fracT ? 15n : ((uT >> 7n) & 0xFn);
+    const frac8 = fracT ? 128n : (uT & 0x7Fn);
+    const kLo = k & 7n;
+    const pwlHi = (kLo <= 1n) ? ((frac8 >> 6n) & 3n) : (frac8 >> (7n - kLo));
+    const pwlSum9 = (1n << kLo) + pwlHi;
+    const p8Sum = ((pwlSum9 >> 1n) & 0xFFn) + (pwlSum9 & 1n);
+    const exp2Elem = (((k >> 3n) & 1n) === 0n) ? 0n : (((p8Sum >> 7n) & 1n) ? 127n : p8Sum);
+
+    // sat_i8
+    const satIn = isExpAdd ? addResult : toS(dspP, 32);
+    let satI8 = satIn;
+    if (satI8 > 127n) satI8 = 127n;
+    if (satI8 < -128n) satI8 = -128n;
+
+    const outAcc  = isExpAdd ? addResult : (isExpS1 ? s1Clamped : toS(dspP, 32));
+    const outElem = isExp2 ? exp2Elem : (isExpS1 ? toS(s1Clamped, 8) : satI8);
+    const outExp2 = isExp2 ? 1 : 0;
+
+    document.getElementById("out-acc-dec").textContent = outAcc.toString();
+    document.getElementById("out-acc-hex").textContent = toHex(outAcc, 8);
+    document.getElementById("out-elem-dec").textContent = outElem.toString();
+    document.getElementById("out-elem-hex").textContent = toHex(outElem, 2);
+    document.getElementById("out-exp2-val").textContent = String(outExp2);
+    document.getElementById("out-mode-note").textContent = "OPMODE = " + opmode;
+
+    const probes = [
+      ["exp_all_ones / zeros", (allOnesHi ? "1" : "0") + " / " + (allZerosHi ? "1" : "0")],
+      ["exp_clamped13", expClamped13.toString() + " (" + toHex(expClamped13, 4) + ")"],
+      ["dsp_a / dsp_b", toHex(dspA, 8) + " / " + toHex(dspB, 5)],
+      ["dsp_p [47:0]", dspP.toString() + " (" + toHex(dspP, 12) + ")"],
+      ["s1Clamped [31:0]", s1Clamped.toString() + " (" + toHex(s1Clamped, 8) + ")"],
+      ["addResult (P[32:31]=" + p32_31.toString(2).padStart(2, "0") + ")", addResult.toString()],
+      ["u_clamped -> _u_T", toHex(uClamped, 3) + " -> " + uT.toString()],
+      ["k / frac8 / sum9", "k=" + k.toString() + ", f=" + frac8.toString() + ", s9=" + pwlSum9.toString()]
+    ];
+
+    const traceEl = document.getElementById("sim-trace");
+    traceEl.innerHTML = probes.map(([kLbl, vVal]) =>
+      '<div class="trace-cell"><div class="trace-k">' + kLbl + '</div><div class="trace-v">' + vVal + '</div></div>'
+    ).join("");
+  }
+
+  function renderPresets() {
+    const lang = curLang();
+    const mount = document.getElementById("sim-presets");
+    if (!mount) return;
+    mount.innerHTML = "";
+    SIM_PRESETS.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "preset-btn";
+      btn.textContent = p.lbl[lang] || p.lbl.en;
+      btn.addEventListener("click", () => {
+        document.getElementById("sim-cmd").value = String(p.cmd);
+        document.getElementById("sim-a").value   = String(p.a);
+        document.getElementById("sim-b").value   = String(p.b);
+        document.getElementById("sim-c").value   = String(p.c);
+        document.getElementById("sim-exp").value = String(p.exp);
+        const modeMap = { 0: "mac", 1: "exp2", 2: "expadd", 3: "exps1", 4: "mac" };
+        activeArchMode = modeMap[p.cmd] || "all";
+        document.querySelectorAll("[data-arch-mode]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-arch-mode") === activeArchMode);
+        });
+        updateArchStatus();
+        runGoldenSim();
+      });
+      mount.appendChild(btn);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-arch-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeArchMode = btn.getAttribute("data-arch-mode");
+        document.querySelectorAll("[data-arch-mode]").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        updateArchStatus();
+      });
+    });
+
+    ["sim-cmd", "sim-a", "sim-b", "sim-c", "sim-exp"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", runGoldenSim);
+      if (el) el.addEventListener("change", runGoldenSim);
+    });
+
+    renderPresets();
+    updateArchStatus();
+    runGoldenSim();
+  });
+
+  window.addEventListener("dv:langchange", () => {
+    renderPresets();
+    updateArchStatus();
+  });
+})();
+</script>
+</body>
+</html>

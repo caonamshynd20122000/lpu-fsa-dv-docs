@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LPU x FSA -- DV Hardware Architecture Specification</title>
+  <link rel="stylesheet" href="assets/dv-style.css">
+  <script src="assets/dv-registry.js"></script>
+  <script src="assets/dv-shell.js"></script>
+</head>
+<body data-root="./" data-version="alpha" data-module="overview">
+<div class="dv-shell">
+  <div id="dv-shell-mount"></div>
+
+  <div class="dv-main">
+    <header class="dv-topbar" id="dv-topbar-mount"></header>
+
+    <main class="dv-content">
+      <section class="doc-hero">
+        <div class="doc-kicker" data-i18n="hero_kicker"></div>
+        <h1 class="doc-title" data-i18n="hero_title"></h1>
+        <p class="doc-lead" data-i18n-html="hero_lead"></p>
+        <div class="tag-row">
+          <span class="tag tag-accent" data-i18n="tag_ver"></span>
+          <span class="tag tag-teal" data-i18n="tag_scope"></span>
+          <span class="tag tag-violet" data-i18n="tag_hierarchy"></span>
+          <span class="tag" data-i18n="tag_lang"></span>
+        </div>
+      </section>
+
+      <section class="spec-grid">
+        <div class="spec-card">
+          <div class="spec-card-label" data-i18n="kpi1_lbl"></div>
+          <div class="spec-card-val">Version Alpha</div>
+          <div class="spec-card-sub" data-i18n="kpi1_sub"></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-label" data-i18n="kpi2_lbl"></div>
+          <div class="spec-card-val">6 Tiers / 22 Blocks</div>
+          <div class="spec-card-sub" data-i18n="kpi2_sub"></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-label" data-i18n="kpi3_lbl"></div>
+          <div class="spec-card-val">1 / 22 Ready</div>
+          <div class="spec-card-sub" data-i18n="kpi3_sub"></div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-label" data-i18n="kpi4_lbl"></div>
+          <div class="spec-card-val">VI / EN / 中文</div>
+          <div class="spec-card-sub" data-i18n="kpi4_sub"></div>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="sec-header">
+          <span class="sec-num">01</span>
+          <h2 class="sec-title" data-i18n="sec1_title"></h2>
+        </div>
+        <p class="prose" data-i18n-html="sec1_desc"></p>
+        <div class="tier-cards" id="dv-overview-tiers"></div>
+      </section>
+
+      <section class="doc-section">
+        <div class="sec-header">
+          <span class="sec-num">02</span>
+          <h2 class="sec-title" data-i18n="sec2_title"></h2>
+        </div>
+        <div class="callout callout-accent">
+          <div class="callout-title" data-i18n="ext_title"></div>
+          <p data-i18n-html="ext_body"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+window.PAGE_I18N = {
+  vi: {
+    _doc_title: "LPU x FSA -- Tài liệu Kiến trúc Phần cứng cho DV (Version Alpha)",
+    hero_kicker: "TÀI LIỆU KIẾN TRÚC PHẦN CỨNG & ĐẶC TẢ VERIFICATION (DV)",
+    hero_title: "LPU x FSA -- Bản đồ Kiến trúc Version Alpha",
+    hero_lead: "Cổng tài liệu kỹ thuật phục vụ đội <strong>Design Verification (DV)</strong>, mô tả chi tiết từng khối RTL từ đơn vị tính toán nhỏ nhất (<code>Int8MacUnit</code>) lên đến toàn bộ SoC trên FPGA VCU118 (<code>chip_vcu118</code>). Thanh bên trái hỗ trợ mở rộng nhiều phiên bản kiến trúc về sau (hiện tại: <strong>Alpha</strong>).",
+    tag_ver: "PHIÊN BẢN HIỆN TẠI: ALPHA (v106)",
+    tag_scope: "THUẦN INT8 · GEMM + FLASHATTENTION",
+    tag_hierarchy: "PHÂN CẤP 6 TẦNG · 22 KHỐI RTL",
+    tag_lang: "ĐA NGÔN NGỮ: VI / EN / 中文",
+    kpi1_lbl: "Phiên bản hoạt động",
+    kpi1_sub: "Nền tảng Silicon v106 (126/126 PASS); thanh trái sẵn sàng thêm Beta/Gamma.",
+    kpi2_lbl: "Quy mô kiến trúc",
+    kpi2_sub: "Đi từ đáy lên đỉnh: Tầng 1 (Leaf) -> Tầng 6 (VCU118 Top).",
+    kpi3_lbl: "Tiến độ đặc tả DV",
+    kpi3_sub: "Đã hoàn thiện chi tiết khối 1.1 Int8MacUnit (sơ đồ + mô phỏng bit-exact).",
+    kpi4_lbl: "Chuyển đổi ngôn ngữ",
+    kpi4_sub: "Đổi tức thời tiếng Việt, tiếng Anh và tiếng Trung ở góc trên phải.",
+    sec1_title: "Danh mục 6 Tầng Kiến trúc (Version Alpha)",
+    sec1_desc: "Nhấp vào các khối ở trạng thái <strong>SẴN SÀNG</strong> để mở trang đặc tả chi tiết (gồm sơ đồ khối, bảng chân tín hiệu, giải thích từng khối con, bộ mô phỏng bit-exact và tập test vector cho DV).",
+    sec2_title: "Thiết kế mở rộng cho nhiều phiên bản & nhiều kiến trúc",
+    ext_title: "Cấu trúc đăng ký tập trung (assets/dv-registry.js)",
+    ext_body: "Toàn bộ danh sách phiên bản ở khung trái (<code>Alpha</code>, sau này là <code>Beta</code>, <code>Gamma</code>...) và danh mục mô-đun của từng phiên bản được quản lý trong một tệp duy nhất <code>assets/dv-registry.js</code>. Khi bổ sung đặc tả khối mới hoặc phiên bản mới, thanh điều hướng và bản đồ này tự động cập nhật đồng bộ."
+  },
+  en: {
+    _doc_title: "LPU x FSA -- Hardware Architecture & DV Specification (Version Alpha)",
+    hero_kicker: "HARDWARE ARCHITECTURE & DESIGN VERIFICATION (DV) SPECIFICATION",
+    hero_title: "LPU x FSA -- Version Alpha Architecture Map",
+    hero_lead: "Technical documentation portal built for <strong>Design Verification (DV)</strong> engineers, specifying every RTL module bottom-up from the atomic arithmetic leaf (<code>Int8MacUnit</code>) to the full VCU118 FPGA top-level (<code>chip_vcu118</code>). The far-left version rail scales cleanly to future hardware generations (currently active: <strong>Alpha</strong>).",
+    tag_ver: "ACTIVE VERSION: ALPHA (v106)",
+    tag_scope: "PURE INT8 · GEMM + FLASHATTENTION",
+    tag_hierarchy: "6-TIER HIERARCHY · 22 RTL BLOCKS",
+    tag_lang: "TRILINGUAL: VI / EN / 中文",
+    kpi1_lbl: "Active Version",
+    kpi1_sub: "v106 Silicon Baseline (126/126 PASS); left rail ready for Beta/Gamma.",
+    kpi2_lbl: "Hierarchy Scope",
+    kpi2_sub: "Bottom-up coverage: Tier 1 (Leaf Units) through Tier 6 (VCU118 Top).",
+    kpi3_lbl: "DV Spec Coverage",
+    kpi3_sub: "Block 1.1 Int8MacUnit completed with diagrams, proofs & bit-exact sim.",
+    kpi4_lbl: "Instant i18n",
+    kpi4_sub: "Switch Vietnamese, English, and Simplified Chinese in top-right bar.",
+    sec1_title: "6-Tier Hardware Block Directory (Version Alpha)",
+    sec1_desc: "Click any block marked <strong>READY</strong> to open its full DV specification (micro-architecture diagrams, pinout tables, sub-block internals, interactive bit-exact golden model, and directed test vectors).",
+    sec2_title: "Multi-Version & Multi-Architecture Extensibility",
+    ext_title: "Centralized Registry Architecture (assets/dv-registry.js)",
+    ext_body: "Both the far-left Version Rail (<code>Alpha</code> today; <code>Beta</code>, <code>Gamma</code> next) and each version's 6-tier module tree are driven from a single registry file <code>assets/dv-registry.js</code>. Adding new module specs or new hardware versions automatically propagates across all pages."
+  },
+  zh: {
+    _doc_title: "LPU x FSA -- 硬件架构与设计验证 (DV) 规格书 (Alpha 版)",
+    hero_kicker: "硬件微架构与设计验证 (DV) 技术规格书",
+    hero_title: "LPU x FSA -- Alpha 版架构总览图",
+    hero_lead: "面向 <strong>设计验证 (DV)</strong> 团队的硬件架构规格平台，采用自底向上方式详细描述从最小算术叶子单元 (<code>Int8MacUnit</code>) 到 VCU118 FPGA 顶层 (<code>chip_vcu118</code>) 的每一个 RTL 模块。最左侧版本栏专为后续多版本架构扩展而设计（当前版本：<strong>Alpha</strong>）。",
+    tag_ver: "当前版本: ALPHA (v106)",
+    tag_scope: "纯 INT8 · GEMM + FLASHATTENTION",
+    tag_hierarchy: "6 层结构 · 22 个 RTL 模块",
+    tag_lang: "三语切换: VI / EN / 中文",
+    kpi1_lbl: "当前激活版本",
+    kpi1_sub: "v106 硅片基线 (126/126 通过)；左侧版本栏可扩展 Beta/Gamma。",
+    kpi2_lbl: "架构层级规模",
+    kpi2_sub: "自底向上覆盖：第1层 (基础单元) 至第6层 (VCU118 顶层)。",
+    kpi3_lbl: "DV 规格完成度",
+    kpi3_sub: "已完成模块 1.1 Int8MacUnit 完整微架构图解、数学证明与比特级仿真器。",
+    kpi4_lbl: "三语实时切换",
+    kpi4_sub: "点击右上角按钮即可在越南语、英语与简体中文之间无缝切换。",
+    sec1_title: "6 层硬件模块目录 (Alpha 版本)",
+    sec1_desc: "点击标记为 <strong>已就绪</strong> 的模块即可进入完整 DV 规格页（包含微架构框图、端口定义表、子模块详解、比特级参考模型及定向测试向量）。",
+    sec2_title: "面向多版本与多架构的可扩展设计",
+    ext_title: "集中式架构注册表 (assets/dv-registry.js)",
+    ext_body: "左侧版本栏（当前 <code>Alpha</code>，后续可扩展 <code>Beta</code>、<code>Gamma</code> 等）及各版本的 6 层模块树均由 <code>assets/dv-registry.js</code> 统一驱动。新增模块规格或新硬件版本时，全站导航与总览页将自动同步更新。"
+  }
+};
+
+function renderOverviewCards(lang) {
+  const mount = document.getElementById("dv-overview-tiers");
+  if (!mount || !window.DV_REGISTRY) return;
+  const ver = window.DV_REGISTRY.versions[0];
+  const readyLabel = lang === "en" ? "READY" : (lang === "zh" ? "已就绪" : "SẴN SÀNG");
+  const soonLabel  = lang === "en" ? "PLANNED" : (lang === "zh" ? "规划中" : "KẾ TIẾP");
+
+  mount.innerHTML = "";
+  ver.tiers.forEach((tier) => {
+    const card = document.createElement("div");
+    card.className = "tier-card";
+    const readyCount = tier.modules.filter((m) => m.status === "ready").length;
+    card.innerHTML =
+      '<div class="tier-card-head">' +
+        '<div class="tier-card-title">' + (tier.label[lang] || tier.label.en) + '</div>' +
+        '<span class="mono" style="font-size:11.5px;color:var(--text-muted);">' + readyCount + '/' + tier.modules.length + '</span>' +
+      '</div>';
+
+    const ul = document.createElement("ul");
+    ul.className = "tier-card-list";
+
+    tier.modules.forEach((m) => {
+      const li = document.createElement("li");
+      li.className = "tier-card-item";
+      const isReady = m.status === "ready" && m.href;
+      const titleHtml = isReady
+        ? '<a href="' + m.href + '" style="font-weight:700;">' + m.id + ' ' + m.name + '</a>'
+        : '<span style="color:var(--text-muted);font-weight:600;">' + m.id + ' ' + m.name + '</span>';
+      const badge = isReady
+        ? '<span class="mod-badge mb-ready">' + readyLabel + '</span>'
+        : '<span class="mod-badge mb-soon">' + soonLabel + '</span>';
+
+      li.innerHTML =
+        '<div style="min-width:0;">' +
+          '<div>' + titleHtml + '</div>' +
+          '<div style="font-size:12px;color:var(--text-muted);">' + (m.summary[lang] || m.summary.en) + '</div>' +
+        '</div>' + badge;
+      ul.appendChild(li);
+    });
+
+    card.appendChild(ul);
+    mount.appendChild(card);
+  });
+}
+
+window.addEventListener("dv:langchange", (e) => renderOverviewCards(e.detail.lang));
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    renderOverviewCards(window.DV_SHELL ? window.DV_SHELL.getLang() : "vi");
+  }, 0);
+});
+</script>
+</body>
+</html>
