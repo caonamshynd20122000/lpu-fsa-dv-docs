@@ -6,37 +6,39 @@
   <title>ASIC vs FPGA: Int8MacUnit (Standard Cell vs DSP48E2)</title>
   <link rel="stylesheet" href="assets/dv-style.css">
   <style>
-    /* Standalone Appendix Topbar & Mode Filter Extensions (Strict Monochrome) */
+    /* Standalone Appendix Topbar & Mode Filter Extensions */
     .apx-topbar {
       position: sticky;
       top: 0;
       z-index: 45;
-      height: 54px;
-      background: var(--bg-surface);
-      border-bottom: 1.5px solid var(--border-strong);
+      height: 58px;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
       padding: 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
     }
+    [data-theme="dark"] .apx-topbar { background: rgba(15, 23, 42, 0.90); }
     .apx-brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
       color: var(--text);
       min-width: 0;
     }
     .apx-badge {
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
-      background: var(--inv-bg);
-      color: var(--inv-fg);
-      border-radius: 2px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #ffffff;
       flex-shrink: 0;
     }
     .apx-nav-links {
@@ -44,23 +46,20 @@
       align-items: center;
       gap: 12px;
       font-size: 12.5px;
+      font-weight: 600;
     }
     .apx-nav-links a {
-      color: var(--text-muted);
+      color: var(--accent);
       text-decoration: none;
-      border-bottom: 1px dotted var(--border-mid);
     }
-    .apx-nav-links a:hover {
-      color: var(--ink);
-      border-bottom: 1px solid var(--ink);
-    }
-    .asic-svg .dim { transition: opacity 0.18s ease; }
-    .asic-svg[data-mode="mac"] .dim:not(.m-mac)       { opacity: 0.14; }
-    .asic-svg[data-mode="exp2"] .dim:not(.m-exp2)     { opacity: 0.14; }
-    .asic-svg[data-mode="expadd"] .dim:not(.m-expadd) { opacity: 0.14; }
-    .asic-svg[data-mode="exps1"] .dim:not(.m-exps1)   { opacity: 0.14; }
+    .apx-nav-links a:hover { text-decoration: underline; }
+    .asic-svg .dim { transition: opacity 0.2s ease; }
+    .asic-svg[data-mode="mac"] .dim:not(.m-mac)       { opacity: 0.16; }
+    .asic-svg[data-mode="exp2"] .dim:not(.m-exp2)     { opacity: 0.16; }
+    .asic-svg[data-mode="expadd"] .dim:not(.m-expadd) { opacity: 0.16; }
+    .asic-svg[data-mode="exps1"] .dim:not(.m-exps1)   { opacity: 0.16; }
     @media (max-width: 760px) {
-      .apx-topbar { padding: 0 12px; }
+      .apx-topbar { padding: 0 14px; }
       .apx-nav-links { display: none; }
     }
   </style>
@@ -98,11 +97,11 @@
       <p class="doc-lead" data-i18n-html="hero_lead"></p>
 
       <div class="dual-grid">
-        <div class="dual-box">
+        <div class="dual-box dual-amber">
           <div class="dual-box-title" data-i18n="tldr_fpga_t"></div>
           <p data-i18n-html="tldr_fpga_p"></p>
         </div>
-        <div class="dual-box">
+        <div class="dual-box dual-teal">
           <div class="dual-box-title" data-i18n="tldr_asic_t"></div>
           <p data-i18n-html="tldr_asic_p"></p>
         </div>
@@ -670,7 +669,7 @@
   wire signed [32:0] sum_33  = add_x + add_y;
 `endif</div>
 
-      <div class="callout">
+      <div class="callout callout-accent">
         <div class="callout-title" data-i18n="s4_note_t"></div>
         <p data-i18n-html="s4_note_p"></p>
       </div>

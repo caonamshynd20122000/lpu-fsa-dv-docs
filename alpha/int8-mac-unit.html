@@ -26,10 +26,10 @@
           <h1 class="doc-title">1.1 · Int8MacUnit</h1>
           <p class="doc-lead" data-i18n-html="hero_lead"></p>
           <div class="tag-row">
-            <span class="tag">RTL: LPU/hdl/verilog/fsa/Int8MacUnit.sv (96 LOC)</span>
-            <span class="tag" data-i18n="tag_comb"></span>
-            <span class="tag">INSTANCES: 1,024 / SystolicArray (32x32 PE)</span>
-            <span class="tag">FPGA: 1x DSP48E2 + 9b PWL | ASIC: 13x8 Mult + 33b CPA</span>
+            <span class="tag tag-accent">RTL: LPU/hdl/verilog/fsa/Int8MacUnit.sv (96 LOC)</span>
+            <span class="tag tag-teal" data-i18n="tag_comb"></span>
+            <span class="tag tag-violet">INSTANCES: 1,024 / SystolicArray (32x32 PE)</span>
+            <span class="tag tag-amber">FPGA: 1x DSP48E2 + 9b PWL | ASIC: 13x8 Mult + 33b CPA</span>
           </div>
         </section>
 
@@ -752,7 +752,7 @@
             <article class="subblock-card">
               <div class="subblock-head">
                 <div class="subblock-id-wrap">
-                  <span class="subblock-badge">B1</span>
+                  <span class="subblock-badge sb-amber">B1</span>
                   <h3 class="subblock-title" data-i18n="b1_title"></h3>
                 </div>
                 <span class="rtl-ref">Int8MacUnit.sv:L13-L15, L34</span>
@@ -814,7 +814,7 @@
             <article class="subblock-card">
               <div class="subblock-head">
                 <div class="subblock-id-wrap">
-                  <span class="subblock-badge">B2</span>
+                  <span class="subblock-badge sb-violet">B2</span>
                   <h3 class="subblock-title" data-i18n="b2_title"></h3>
                 </div>
                 <span class="rtl-ref">Int8MacUnit.sv:L18-L21</span>
@@ -826,7 +826,7 @@ exp_all_zeros_hi = ~(|io_in_exp[30:11]); // 1 iff io_in_exp in [0, +2047]  (when
 exp_clamped13[12:0] = io_in_exp[31]
   ? (exp_all_ones_hi  ? {1'b1, io_in_exp[11:0]} : -13'sh801)   // -2049
   : (exp_all_zeros_hi ? {1'b0, io_in_exp[11:0]} :  13'sh801);  // +2049</div>
-              <div class="callout">
+              <div class="callout callout-teal">
                 <div class="callout-title" data-i18n="b2_proof_title"></div>
                 <p data-i18n-html="b2_proof_body"></p>
               </div>
@@ -864,7 +864,7 @@ dsp_p[47:0]  = isExpAdd ? ($signed({dsp_a, dsp_b}) + $signed(dsp_c))
             <article class="subblock-card">
               <div class="subblock-head">
                 <div class="subblock-id-wrap">
-                  <span class="subblock-badge">B4</span>
+                  <span class="subblock-badge sb-teal">B4</span>
                   <h3 class="subblock-title" data-i18n="b4_title"></h3>
                 </div>
                 <span class="rtl-ref">Int8MacUnit.sv:L69-L75, L90-L92</span>
@@ -891,7 +891,7 @@ sat_i8 = sat_in[31] ? ((&amp;sat_in[30:7]) ? sat_in[7:0] : 8'h80)   // -128
             <article class="subblock-card">
               <div class="subblock-head">
                 <div class="subblock-id-wrap">
-                  <span class="subblock-badge">B5</span>
+                  <span class="subblock-badge sb-teal">B5</span>
                   <h3 class="subblock-title" data-i18n="b5_title"></h3>
                 </div>
                 <span class="rtl-ref">Int8MacUnit.sv:L78-L88</span>
@@ -1030,7 +1030,7 @@ sat_i8 = sat_in[31] ? ((&amp;sat_in[30:7]) ? sat_in[7:0] : 8'h80)   // -128
             <article class="subblock-card">
               <div class="subblock-head">
                 <div class="subblock-id-wrap">
-                  <span class="subblock-badge">B6</span>
+                  <span class="subblock-badge sb-rose">B6</span>
                   <h3 class="subblock-title" data-i18n="b6_title"></h3>
                 </div>
                 <span class="rtl-ref">Int8MacUnit.sv:L93-L95</span>
@@ -1089,12 +1089,12 @@ assign io_out_exp2     = isExp2;</div>
                 <div class="sim-out-val" id="out-acc-dec">380</div>
                 <div class="sim-out-hex" id="out-acc-hex">0x0000017C</div>
               </div>
-              <div class="sim-out-box">
+              <div class="sim-out-box out-teal">
                 <div class="sim-out-lbl">io_out_elemType [7:0]</div>
                 <div class="sim-out-val" id="out-elem-dec">127</div>
                 <div class="sim-out-hex" id="out-elem-hex">0x7F</div>
               </div>
-              <div class="sim-out-box">
+              <div class="sim-out-box out-violet">
                 <div class="sim-out-lbl">io_out_exp2 (1-bit)</div>
                 <div class="sim-out-val" id="out-exp2-val">0</div>
                 <div class="sim-out-hex" id="out-mode-note">OPMODE = 9'h035</div>
@@ -1112,23 +1112,23 @@ assign io_out_exp2     = isExp2;</div>
             <h2 class="sec-title" data-i18n="s6_title"></h2>
           </div>
 
-          <div class="callout">
+          <div class="callout callout-rose">
             <div class="callout-title" data-i18n="dv1_title"></div>
             <p data-i18n-html="dv1_body"></p>
           </div>
-          <div class="callout">
+          <div class="callout callout-amber">
             <div class="callout-title" data-i18n="dv2_title"></div>
             <p data-i18n-html="dv2_body"></p>
           </div>
-          <div class="callout">
+          <div class="callout callout-amber">
             <div class="callout-title" data-i18n="dv3_title"></div>
             <p data-i18n-html="dv3_body"></p>
           </div>
-          <div class="callout">
+          <div class="callout callout-accent">
             <div class="callout-title" data-i18n="dv4_title"></div>
             <p data-i18n-html="dv4_body"></p>
           </div>
-          <div class="callout">
+          <div class="callout callout-teal">
             <div class="callout-title" data-i18n="dv5_title"></div>
             <p data-i18n-html="dv5_body"></p>
           </div>
@@ -1169,7 +1169,7 @@ assign io_out_exp2     = isExp2;</div>
             </table>
           </div>
 
-          <div class="callout" style="margin-top:20px;">
+          <div class="callout callout-accent" style="margin-top:20px;">
             <div class="callout-title" data-i18n="appx_title"></div>
             <p data-i18n-html="appx_body"></p>
           </div>
