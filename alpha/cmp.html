@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Int32CmpUnit &amp; CMP -- ASIC Hardware Architecture &amp; DV Specification (Alpha)</title>
+  <link rel="stylesheet" href="../assets/dv-style.css">
+  <script src="../assets/dv-registry.js"></script>
+  <script src="../assets/dv-shell.js"></script>
+</head>
+<body data-root="../" data-version="alpha" data-module="cmp" data-crumb-tier="crumb_tier" data-crumb-mod="Int32CmpUnit & CMP">
+<div class="dv-shell">
+  <div id="dv-shell-mount"></div>
+
+  <div class="dv-main">
+    <header class="dv-topbar" id="dv-topbar-mount"></header>
+
+    <main class="dv-content">
+      <div class="doc-sheet">
+        <!-- HERO HEADER -->
+        <section class="doc-hero">
+          <div class="doc-meta-top">
+            <div class="doc-kicker" data-i18n="hero_kicker"></div>
+            <span class="doc-id-pill">DOC-ID: FSA-ALPHA-L1-1.3 · ASIC DV SPEC REV 1.0</span>
+          </div>
+          <h1 class="doc-title">1.3 · Int32CmpUnit &amp; CMP</h1>
+          <p class="doc-lead" data-i18n-html="hero_lead"></p>
+          <div class="tag-row">
+            <span class="tag tag-accent">RTL: Int32CmpUnit.sv (12 LOC) + CMP.sv..CMP_31.sv (133 LOC)</span>
+            <span class="tag tag-teal" data-i18n="tag_state"></span>
+            <span class="tag tag-violet">32x Top-Edge Columns / SystolicArray (colIdx = 0..31)</span>
+            <span class="tag tag-amber">ASIC Standard Cell: ~950 GE / col (~30.4 kGE Array)</span>
+          </div>
+        </section>
+
+        <!-- SPECIFICATION CONTROL GRID -->
+        <section class="spec-grid">
+          <div class="spec-card">
+            <div class="spec-card-label" data-i18n="kpi1_lbl"></div>
+            <div class="spec-card-val" data-i18n="kpi1_val"></div>
+            <div class="spec-card-sub" data-i18n="kpi1_sub"></div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-card-label" data-i18n="kpi2_lbl"></div>
+            <div class="spec-card-val">6 Cmds (3-bit)</div>
+            <div class="spec-card-sub" data-i18n="kpi2_sub"></div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-card-label" data-i18n="kpi3_lbl"></div>
+            <div class="spec-card-val">68 FFs · ~950 GE</div>
+            <div class="spec-card-sub" data-i18n="kpi3_sub"></div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-card-label" data-i18n="kpi4_lbl"></div>
+            <div class="spec-card-val">k &gt; colIdx (0..31)</div>
+            <div class="spec-card-sub" data-i18n="kpi4_sub"></div>
+          </div>
+        </section>
+
+        <!-- IN-PAGE TABLE OF CONTENTS -->
+        <nav class="doc-toc" aria-label="Document Sections">
+          <div class="doc-toc-label" data-i18n="toc_lbl"></div>
+          <div class="doc-toc-links">
+            <a href="#sec-01"><span class="toc-num">01</span><span data-i18n="toc_01"></span></a>
+            <a href="#sec-02"><span class="toc-num">02</span><span data-i18n="toc_02"></span></a>
+            <a href="#sec-03"><span class="toc-num">03</span><span data-i18n="toc_03"></span></a>
+            <a href="#sec-04"><span class="toc-num">04</span><span data-i18n="toc_04"></span></a>
+            <a href="#sec-05"><span class="toc-num">05</span><span data-i18n="toc_05"></span></a>
+            <a href="#sec-06"><span class="toc-num">06</span><span data-i18n="toc_06"></span></a>
+            <a href="#sec-07"><span class="toc-num">07</span><span data-i18n="toc_07"></span></a>
+          </div>
+        </nav>
+
+        <!-- SECTION 01: SYSTEM CONTEXT ALONG NORTH EDGE OF SYSTOLIC ARRAY -->
+        <section class="doc-section" id="sec-01">
+          <div class="sec-header">
+            <span class="sec-num">01</span>
+            <h2 class="sec-title" data-i18n="s1_title"></h2>
+          </div>
+          <p class="prose" data-i18n-html="s1_p1"></p>
+          <p class="prose" data-i18n-html="s1_p2"></p>
+
+          <!-- FIGURE 1: 32x CMP TOP-EDGE STRIP ABOVE SYSTOLIC ARRAY -->
+          <div class="diagram-card">
+            <div class="diagram-bar">
+              <div class="diagram-title" data-i18n="fig1_title"></div>
+              <span class="rtl-ref">SystolicArray.scala:L23-L48, L79-L96 · CMP.sv &amp; Int32CmpUnit.sv</span>
+            </div>
+            <div class="diagram-canvas">
+              <svg viewBox="0 0 1040 388" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CMP[0..31] Top-Edge Placement Above 32x32 SystolicArray">
+                <defs>
+                  <marker id="cc-bl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-blue)"/>
+                  </marker>
+                  <marker id="cc-tl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-teal)"/>
+                  </marker>
+                  <marker id="cc-vi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-violet)"/>
+                  </marker>
+                  <marker id="cc-am" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-amber)"/>
+                  </marker>
+                </defs>
+
+                <!-- Enclosing SystolicArray North Strip -->
+                <rect x="12" y="10" width="1016" height="332" rx="8" fill="var(--svg-panel)" stroke="var(--c-slate-bd)" stroke-width="1.5" stroke-dasharray="6 4"/>
+                <rect x="12" y="10" width="494" height="22" rx="4" fill="var(--svg-inv-bg)"/>
+                <text x="22" y="25" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-inv-fg)">SystolicArray North Edge · 32 Stateful CMP Columns (colIdx = 0..31)</text>
+                <text x="1014" y="25" text-anchor="end" font-family="var(--font-mono)" font-size="9.4" fill="var(--svg-sub)">Ctrl Pipe HAS reset · Data Pipe has NO reset</text>
+
+                <!-- WEST: Controller / Previous CMP -->
+                <rect x="26" y="64" width="166" height="122" rx="6" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.4"/>
+                <text x="109" y="88" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--c-amber)">MatrixEngineCtrl</text>
+                <text x="109" y="106" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--svg-text)">or CMP[c-1]</text>
+                <line x1="38" y1="116" x2="180" y2="116" stroke="var(--c-amber-bd)" stroke-width="1"/>
+                <text x="109" y="134" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-sub)">io_cmp_ctrl (13b):</text>
+                <text x="109" y="150" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-text)">valid, cmd[2:0]</text>
+                <text x="109" y="166" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-text)">causal, cCnt[7:0]</text>
+
+                <!-- Resettable Pipe FF West -> CMP[c] -->
+                <line x1="192" y1="125" x2="220" y2="125" stroke="var(--c-amber)" stroke-width="1.7" stroke-dasharray="4 2"/>
+                <rect x="220" y="106" width="96" height="38" rx="4" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.3"/>
+                <text x="268" y="122" text-anchor="middle" font-family="var(--font-mono)" font-size="8.4" font-weight="700" fill="var(--c-amber)">Pipe (RST)</text>
+                <text x="268" y="136" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--svg-sub)">13b ctrl FF</text>
+                <line x1="316" y1="125" x2="340" y2="125" stroke="var(--c-amber)" stroke-width="1.7" stroke-dasharray="4 2" marker-end="url(#cc-am)"/>
+
+                <!-- CENTER: MODULE CMP[c] (colIdx = c) -->
+                <rect x="346" y="46" width="368" height="162" rx="8" fill="var(--c-teal-bg)" stroke="var(--c-teal)" stroke-width="2.2"/>
+                <rect x="346" y="46" width="368" height="28" rx="6" fill="var(--c-teal)"/>
+                <text x="530" y="64" text-anchor="middle" font-family="var(--font-mono)" font-size="11.2" font-weight="700" fill="#ffffff">CMP[c] (colIdx = c) · 68 FFs (WITH Reset) · ~950 GE</text>
+
+                <!-- 3 State Regs + Causal Comparator inside CMP[c] -->
+                <rect x="358" y="84" width="84" height="44" rx="4" fill="var(--svg-panel)" stroke="var(--c-blue)" stroke-width="1.3"/>
+                <polygon points="358,121 365,128 358,128" fill="none" stroke="var(--c-blue)" stroke-width="1"/>
+                <text x="400" y="101" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-blue)">oldMax</text>
+                <text x="400" y="116" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--svg-sub)">32b (INT_MIN)</text>
+
+                <rect x="448" y="84" width="84" height="44" rx="4" fill="var(--svg-panel)" stroke="var(--c-blue)" stroke-width="1.3"/>
+                <polygon points="448,121 455,128 448,128" fill="none" stroke="var(--c-blue)" stroke-width="1"/>
+                <text x="490" y="101" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-blue)">newMax</text>
+                <text x="490" y="116" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--svg-sub)">32b (INT_MIN)</text>
+
+                <rect x="538" y="84" width="76" height="44" rx="4" fill="var(--c-violet-bg)" stroke="var(--c-violet)" stroke-width="1.3"/>
+                <polygon points="538,121 545,128 538,128" fill="none" stroke="var(--c-violet)" stroke-width="1"/>
+                <text x="576" y="101" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" font-weight="700" fill="var(--c-violet)">exp2Cnt</text>
+                <text x="576" y="116" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--svg-sub)">4b (0..15)</text>
+
+                <rect x="620" y="84" width="82" height="44" rx="4" fill="var(--c-rose-bg)" stroke="var(--c-rose)" stroke-width="1.3"/>
+                <text x="661" y="101" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" font-weight="700" fill="var(--c-rose)">Causal</text>
+                <text x="661" y="116" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--svg-sub)">k &gt; colIdx</text>
+
+                <!-- Embedded Int32CmpUnit + 16x32b LUT -->
+                <rect x="358" y="138" width="222" height="58" rx="5" fill="var(--svg-panel)" stroke="var(--c-teal)" stroke-width="1.6"/>
+                <text x="469" y="156" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--c-teal)">Int32CmpUnit (Leaf · ~320 GE)</text>
+                <text x="469" y="172" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" fill="var(--svg-text)">out_max = max(a,b) · out_diff = a-b</text>
+                <text x="469" y="187" text-anchor="middle" font-family="var(--font-sans)" font-size="8.5" fill="var(--svg-sub)" data-i18n="svg1_leaf_sub"></text>
+
+                <rect x="588" y="138" width="114" height="58" rx="5" fill="var(--c-violet-bg)" stroke="var(--c-violet)" stroke-width="1.3"/>
+                <text x="645" y="157" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-violet)">EXP2 LUT</text>
+                <text x="645" y="172" text-anchor="middle" font-family="var(--font-mono)" font-size="8.4" fill="var(--svg-text)">16 x 32b ROM</text>
+                <text x="645" y="187" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--svg-sub)">(2^(k+8)) | k</text>
+
+                <!-- Resettable Pipe FF CMP[c] -> East CMP[c+1] -->
+                <line x1="714" y1="125" x2="740" y2="125" stroke="var(--c-amber)" stroke-width="1.7" stroke-dasharray="4 2"/>
+                <rect x="740" y="106" width="96" height="38" rx="4" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.3"/>
+                <text x="788" y="122" text-anchor="middle" font-family="var(--font-mono)" font-size="8.4" font-weight="700" fill="var(--c-amber)">Pipe (RST)</text>
+                <text x="788" y="136" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--svg-sub)">13b ctrl FF</text>
+                <line x1="836" y1="125" x2="860" y2="125" stroke="var(--c-amber)" stroke-width="1.7" stroke-dasharray="4 2" marker-end="url(#cc-am)"/>
+
+                <!-- EAST: Next CMP[c+1] .. CMP[31] -->
+                <rect x="866" y="64" width="146" height="122" rx="6" fill="var(--c-slate-bg)" stroke="var(--c-slate-bd)" stroke-width="1.3"/>
+                <text x="939" y="92" text-anchor="middle" font-family="var(--font-mono)" font-size="9.8" font-weight="700" fill="var(--svg-text)">CMP[c+1..31]</text>
+                <text x="939" y="112" text-anchor="middle" font-family="var(--font-sans)" font-size="8.8" fill="var(--svg-sub)" data-i18n="svg1_east1"></text>
+                <text x="939" y="128" text-anchor="middle" font-family="var(--font-sans)" font-size="8.8" fill="var(--svg-sub)" data-i18n="svg1_east2"></text>
+                <text x="939" y="156" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--c-amber)">CMP_31: out_ctrl</text>
+                <text x="939" y="170" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">pruned by CIRCT</text>
+
+                <!-- Vertical Bidirectional Loop: CMP[c] <-> PE[0, c] -->
+                <!-- d_output (Down: CMP -> PE[0,c]) via pipe_no_reset -->
+                <line x1="444" y1="208" x2="444" y2="224" stroke="var(--c-blue)" stroke-width="1.9"/>
+                <rect x="390" y="224" width="108" height="24" rx="3" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.2"/>
+                <text x="444" y="239" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--c-blue)">Pipe(noRst) 33b</text>
+                <line x1="444" y1="248" x2="444" y2="266" stroke="var(--c-blue)" stroke-width="1.9" marker-end="url(#cc-bl)"/>
+                <text x="382" y="234" text-anchor="end" font-family="var(--font-mono)" font-size="8.8" font-weight="600" fill="var(--c-blue)">d_output (v, 32b)</text>
+                <text x="382" y="248" text-anchor="end" font-family="var(--font-sans)" font-size="8.4" fill="var(--svg-sub)" data-i18n="svg1_down_lbl"></text>
+
+                <!-- d_input (Up: PE[0,c] -> CMP) via pipe_no_reset -->
+                <line x1="616" y1="272" x2="616" y2="248" stroke="var(--c-violet)" stroke-width="1.9"/>
+                <rect x="562" y="224" width="108" height="24" rx="3" fill="var(--c-violet-bg)" stroke="var(--c-violet)" stroke-width="1.2"/>
+                <text x="616" y="239" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--c-violet)">Pipe(noRst) 32b</text>
+                <line x1="616" y1="224" x2="616" y2="213" stroke="var(--c-violet)" stroke-width="1.9" marker-end="url(#cc-vi)"/>
+                <text x="678" y="234" font-family="var(--font-mono)" font-size="8.8" font-weight="600" fill="var(--c-violet)">d_input_bits[31:0]</text>
+                <text x="678" y="248" font-family="var(--font-sans)" font-size="8.4" fill="var(--svg-sub)" data-i18n="svg1_up_lbl"></text>
+
+                <!-- SOUTH: PE Column c (Row 0..31 -> Accumulator[c]) -->
+                <rect x="346" y="272" width="368" height="54" rx="6" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.5"/>
+                <text x="530" y="294" text-anchor="middle" font-family="var(--font-mono)" font-size="10.2" font-weight="700" fill="var(--c-blue)">PE[0, c] .. PE[31, c]  -&gt;  Accumulator[c]</text>
+                <text x="530" y="313" text-anchor="middle" font-family="var(--font-sans)" font-size="9.1" fill="var(--svg-sub)" data-i18n="svg1_south"></text>
+
+                <!-- Bottom Legend Bar -->
+                <rect x="12" y="352" width="1016" height="26" rx="4" fill="var(--svg-box)" stroke="var(--svg-stroke-light)" stroke-width="1"/>
+                <rect x="24" y="360" width="10" height="10" rx="2" fill="var(--c-teal)"/>
+                <text x="40" y="369" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">Int32CmpUnit / CMP Core</text>
+                <rect x="210" y="360" width="10" height="10" rx="2" fill="var(--c-blue)"/>
+                <text x="226" y="369" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">oldMax / newMax / Down Bus</text>
+                <rect x="414" y="360" width="10" height="10" rx="2" fill="var(--c-violet)"/>
+                <text x="430" y="369" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">Up Score S / EXP2 LUT</text>
+                <rect x="588" y="360" width="10" height="10" rx="2" fill="var(--c-amber)"/>
+                <text x="604" y="369" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">Resettable Ctrl Chain</text>
+                <text x="760" y="369" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-sub)">Corner Triangle = Sync Reset FF</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 02: COMPREHENSIVE FUNCTIONAL SPECIFICATION (>= 1,000 WORDS) -->
+        <section class="doc-section" id="sec-02">
+          <div class="sec-header">
+            <span class="sec-num">02</span>
+            <h2 class="sec-title" data-i18n="s2_func_title"></h2>
+          </div>
+
+          <div class="func-block">
+            <div class="subsec-head">
+              <span class="subsec-num">2.1</span>
+              <h3 class="subsec-title" data-i18n="f21_title"></h3>
+            </div>
+            <p class="prose" data-i18n-html="f21_p1"></p>
+            <p class="prose" data-i18n-html="f21_p2"></p>
+            <p class="prose" data-i18n-html="f21_p3"></p>
+          </div>
+
+          <div class="func-block">
+            <div class="subsec-head">
+              <span class="subsec-num">2.2</span>
+              <h3 class="subsec-title" data-i18n="f22_title"></h3>
+            </div>
+            <p class="prose" data-i18n-html="f22_p1"></p>
+            <p class="prose" data-i18n-html="f22_p2"></p>
+            <p class="prose" data-i18n-html="f22_p3"></p>
+          </div>
+
+          <div class="func-block">
+            <div class="subsec-head">
+              <span class="subsec-num">2.3</span>
+              <h3 class="subsec-title" data-i18n="f23_title"></h3>
+            </div>
+            <p class="prose" data-i18n-html="f23_p1"></p>
+            <p class="prose" data-i18n-html="f23_p2"></p>
+            <p class="prose" data-i18n-html="f23_p3"></p>
+          </div>
+
+          <div class="func-block">
+            <div class="subsec-head">
+              <span class="subsec-num">2.4</span>
+              <h3 class="subsec-title" data-i18n="f24_title"></h3>
+            </div>
+            <p class="prose" data-i18n-html="f24_p1"></p>
+            <ul class="spec-list">
+              <li data-i18n-html="f24_li1"></li>
+              <li data-i18n-html="f24_li2"></li>
+              <li data-i18n-html="f24_li3"></li>
+              <li data-i18n-html="f24_li4"></li>
+              <li data-i18n-html="f24_li5"></li>
+              <li data-i18n-html="f24_li6"></li>
+              <li data-i18n-html="f24_li7"></li>
+            </ul>
+            <p class="prose" data-i18n-html="f24_p2"></p>
+          </div>
+
+          <div class="func-block">
+            <div class="subsec-head">
+              <span class="subsec-num">2.5</span>
+              <h3 class="subsec-title" data-i18n="f25_title"></h3>
+            </div>
+            <p class="prose" data-i18n-html="f25_p1"></p>
+            <p class="prose" data-i18n-html="f25_p2"></p>
+            <p class="prose" data-i18n-html="f25_p3"></p>
+          </div>
+
+          <div class="func-block">
+            <div class="subsec-head">
+              <span class="subsec-num">2.6</span>
+              <h3 class="subsec-title" data-i18n="f26_title"></h3>
+            </div>
+            <p class="prose" data-i18n-html="f26_p1"></p>
+            <p class="prose" data-i18n-html="f26_p2"></p>
+          </div>
+
+          <div class="func-block">
+            <div class="subsec-head">
+              <span class="subsec-num">2.7</span>
+              <h3 class="subsec-title" data-i18n="f27_title"></h3>
+            </div>
+            <p class="prose" data-i18n-html="f27_p1"></p>
+            <p class="prose" data-i18n-html="f27_p2"></p>
+          </div>
+
+          <!-- 8-Opcode Complete Behavior Matrix -->
+          <div class="table-wrap" style="margin-top:16px;">
+            <table class="dv-table">
+              <thead>
+                <tr>
+                  <th>cmd[2:0]</th>
+                  <th data-i18n="ft_name"></th>
+                  <th>cmpUnit.in_a</th>
+                  <th>d_output (v, bits)</th>
+                  <th>oldMax' (T+1)</th>
+                  <th>newMax' (T+1)</th>
+                  <th>exp2Cnt' (T+1)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">3'h0</td><td class="mono"><strong>UPDATE</strong></td><td class="mono">d_input (masked)</td><td class="mono">(valid, d_input)</td><td class="mono">Hold</td><td class="mono">max(d_in, newMax)</td><td class="mono">Hold</td></tr>
+                <tr><td class="mono">3'h1</td><td class="mono"><strong>PROP_MAX</strong></td><td class="mono">32'h0</td><td class="mono">(valid, 0 - newMax)</td><td class="mono">Hold</td><td class="mono"><strong>max(0, newMax)</strong></td><td class="mono">Hold</td></tr>
+                <tr><td class="mono">3'h2</td><td class="mono"><strong>PROP_MAX_DIFF</strong></td><td class="mono">oldMax</td><td class="mono">(valid, old - new)</td><td class="mono">max(old, new)</td><td class="mono">max(old, new)</td><td class="mono">Hold</td></tr>
+                <tr><td class="mono">3'h3</td><td class="mono"><strong>PROP_ZERO</strong></td><td class="mono">oldMax (unused)</td><td class="mono">(valid, 32'h0)</td><td class="mono">Hold</td><td class="mono">Hold</td><td class="mono">Hold</td></tr>
+                <tr><td class="mono">3'h4</td><td class="mono"><strong>RESET</strong></td><td class="mono">oldMax</td><td class="mono">(<strong>0</strong>, old - new)</td><td class="mono">32'h80000000</td><td class="mono">32'h80000000</td><td class="mono"><strong>Hold!</strong></td></tr>
+                <tr><td class="mono">3'h5</td><td class="mono"><strong>PROP_EXP2_INT</strong></td><td class="mono">oldMax (unused)</td><td class="mono">(valid, LUT[cnt])</td><td class="mono">Hold</td><td class="mono">Hold</td><td class="mono">(cnt + 1) &amp; 15</td></tr>
+                <tr><td class="mono">3'h6..7</td><td class="mono"><em>Reserved</em></td><td class="mono">oldMax</td><td class="mono">(valid, old - new)</td><td class="mono">Hold</td><td class="mono"><strong>max(old, new)</strong></td><td class="mono">Hold</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 03: PORT INTERFACES & 16-ENTRY EXP2 INTERCEPT LUT -->
+        <section class="doc-section" id="sec-03">
+          <div class="sec-header">
+            <span class="sec-num">03</span>
+            <h2 class="sec-title" data-i18n="s3_title"></h2>
+          </div>
+          <p class="prose" data-i18n-html="s3_desc"></p>
+
+          <h3 class="section-subhead" style="margin:14px 0 10px;" data-i18n="s3_sub_cmp"></h3>
+          <div class="table-wrap">
+            <table class="dv-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_port"></th>
+                  <th data-i18n="th_dir"></th>
+                  <th data-i18n="th_width"></th>
+                  <th data-i18n="th_timing"></th>
+                  <th data-i18n="th_func"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono"><strong>clock / reset</strong></td><td class="mono">IN</td><td class="mono">1 + 1</td><td class="mono">Sync Reset</td><td data-i18n-html="p_clkrst"></td></tr>
+                <tr><td class="mono"><strong>io_d_input_bits</strong></td><td class="mono">IN</td><td class="mono">32 (SInt32)</td><td class="mono">Comb/Sync</td><td data-i18n-html="p_din"></td></tr>
+                <tr><td class="mono"><strong>io_d_output_valid</strong></td><td class="mono">OUT</td><td class="mono">1</td><td class="mono">0-cyc Comb</td><td data-i18n-html="p_dout_v"></td></tr>
+                <tr><td class="mono"><strong>io_d_output_bits</strong></td><td class="mono">OUT</td><td class="mono">32 (SInt32)</td><td class="mono">0-cyc Comb</td><td data-i18n-html="p_dout_b"></td></tr>
+                <tr><td class="mono"><strong>io_in_ctrl_valid</strong></td><td class="mono">IN</td><td class="mono">1</td><td class="mono">Sync/Comb</td><td data-i18n-html="p_ctrl_v"></td></tr>
+                <tr><td class="mono"><strong>io_in_ctrl_bits_cmd</strong></td><td class="mono">IN</td><td class="mono">3 (UInt3)</td><td class="mono">Sync/Comb</td><td data-i18n-html="p_ctrl_cmd"></td></tr>
+                <tr><td class="mono"><strong>io_in_ctrl_bits_causal</strong></td><td class="mono">IN</td><td class="mono">1 (Bool)</td><td class="mono">Comb/Sync</td><td data-i18n-html="p_ctrl_caus"></td></tr>
+                <tr><td class="mono"><strong>io_in_ctrl_bits_causalCounter</strong></td><td class="mono">IN</td><td class="mono">8 (UInt8)</td><td class="mono">Comb/Sync</td><td data-i18n-html="p_ctrl_ccnt"></td></tr>
+                <tr><td class="mono"><strong>io_out_ctrl_*</strong></td><td class="mono">OUT</td><td class="mono">13 (1+3+1+8)</td><td class="mono">0-cyc Comb</td><td data-i18n-html="p_out_ctrl"></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="section-subhead" style="margin:22px 0 10px;" data-i18n="s3_sub_leaf"></h3>
+          <div class="table-wrap">
+            <table class="dv-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_port"></th>
+                  <th data-i18n="th_dir"></th>
+                  <th data-i18n="th_width"></th>
+                  <th data-i18n="th_timing"></th>
+                  <th data-i18n="th_func"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono"><strong>io_in_a</strong></td><td class="mono">IN</td><td class="mono">32 (SInt32)</td><td class="mono">0-cyc Comb</td><td data-i18n-html="pl_a"></td></tr>
+                <tr><td class="mono"><strong>io_in_b</strong></td><td class="mono">IN</td><td class="mono">32 (SInt32)</td><td class="mono">0-cyc Comb</td><td data-i18n-html="pl_b"></td></tr>
+                <tr><td class="mono"><strong>io_out_max</strong></td><td class="mono">OUT</td><td class="mono">32 (SInt32)</td><td class="mono">0-cyc Comb</td><td data-i18n-html="pl_max"></td></tr>
+                <tr><td class="mono"><strong>io_out_diff</strong></td><td class="mono">OUT</td><td class="mono">32 (SInt32)</td><td class="mono">0-cyc Comb</td><td data-i18n-html="pl_diff"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 04: INTERACTIVE PURE-ASIC MICRO-ARCHITECTURE SCHEMATIC -->
+        <section class="doc-section" id="sec-04">
+          <div class="sec-header">
+            <span class="sec-num">04</span>
+            <h2 class="sec-title" data-i18n="s4_title"></h2>
+          </div>
+          <p class="prose" data-i18n-html="s4_desc"></p>
+
+          <div class="diagram-card">
+            <div class="diagram-bar">
+              <div class="diagram-title" data-i18n="fig2_title"></div>
+              <div class="mode-pills" id="cmp-mode-pills">
+                <button type="button" class="mode-pill active" data-arch-mode="all" data-i18n="mode_all"></button>
+                <button type="button" class="mode-pill" data-arch-mode="upd">0: UPDATE</button>
+                <button type="button" class="mode-pill" data-arch-mode="pmax">1: PROP_MAX</button>
+                <button type="button" class="mode-pill" data-arch-mode="pdiff">2: MAX_DIFF</button>
+                <button type="button" class="mode-pill" data-arch-mode="pzero">3: ZERO</button>
+                <button type="button" class="mode-pill" data-arch-mode="rst">4: RESET</button>
+                <button type="button" class="mode-pill" data-arch-mode="plut">5: EXP2_LUT</button>
+              </div>
+            </div>
+
+            <div class="diagram-canvas">
+              <svg id="cmp-arch-svg" class="arch-svg" data-active-mode="all" viewBox="0 0 1120 598" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Pure-ASIC Micro-Architecture of CMP and Int32CmpUnit">
+                <defs>
+                  <marker id="ca-bl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-blue)"/>
+                  </marker>
+                  <marker id="ca-tl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-teal)"/>
+                  </marker>
+                  <marker id="ca-vi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-violet)"/>
+                  </marker>
+                  <marker id="ca-am" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-amber)"/>
+                  </marker>
+                  <marker id="ca-rs" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="var(--c-rose)"/>
+                  </marker>
+                </defs>
+
+                <!-- Enclosing ASIC CMP Boundary -->
+                <rect x="164" y="10" width="808" height="538" rx="8" fill="var(--svg-panel)" stroke="var(--c-slate-bd)" stroke-width="1.5" stroke-dasharray="6 4"/>
+                <text x="176" y="26" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--svg-sub)">CMP[colIdx] (Pure ASIC Standard Cell · 68 Resettable FFs · ~950 GE)</text>
+
+                <!-- LEFT INPUT PINS -->
+                <g class="dimmable m-upd m-pmax m-pdiff m-pzero m-rst m-plut">
+                  <rect x="12" y="42" width="134" height="50" rx="5" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.5"/>
+                  <text x="79" y="61" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--c-amber)">io_in_ctrl</text>
+                  <text x="79" y="76" text-anchor="middle" font-family="var(--font-mono)" font-size="8.4" fill="var(--svg-sub)">v, cmd[2:0], caus,</text>
+                  <text x="79" y="87" text-anchor="middle" font-family="var(--font-mono)" font-size="8.4" fill="var(--svg-sub)">causalCounter[7:0]</text>
+                  <line x1="146" y1="67" x2="178" y2="67" stroke="var(--c-amber)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ca-am)"/>
+                </g>
+
+                <g class="dimmable m-upd">
+                  <rect x="12" y="156" width="134" height="46" rx="5" fill="var(--c-rose-bg)" stroke="var(--c-rose)" stroke-width="1.5"/>
+                  <text x="79" y="175" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--c-rose)">io_d_input_bits</text>
+                  <text x="79" y="191" text-anchor="middle" font-family="var(--font-mono)" font-size="8.6" fill="var(--svg-sub)">[31:0] Score S_ij</text>
+                  <line x1="146" y1="179" x2="178" y2="179" stroke="var(--c-rose)" stroke-width="1.9" marker-end="url(#ca-rs)"/>
+                </g>
+
+                <g class="dimmable m-rst m-plut">
+                  <rect x="12" y="346" width="134" height="44" rx="5" fill="var(--c-slate-bg)" stroke="var(--c-slate)" stroke-width="1.4"/>
+                  <text x="79" y="365" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--svg-text)">clock &amp; reset</text>
+                  <text x="79" y="381" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-sub)">Sync Reset (68 FFs)</text>
+                  <line x1="146" y1="368" x2="178" y2="368" stroke="var(--c-slate)" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#ca-bl)"/>
+                </g>
+
+                <!-- ===== BLOCK C1: CMD DECODER & 0-CYCLE PASS-THROUGH ===== -->
+                <g class="dimmable m-upd m-pmax m-pdiff m-pzero m-rst m-plut">
+                  <rect x="184" y="38" width="564" height="66" rx="6" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.6"/>
+                  <rect x="184" y="38" width="564" height="20" rx="5" fill="var(--c-amber)"/>
+                  <text x="196" y="52" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="#ffffff">C1 · COMMAND DECODER &amp; 0-CYCLE CTRL PASS-THROUGH (~25 GE)</text>
+                  <text x="196" y="75" font-family="var(--font-mono)" font-size="9.1" fill="var(--svg-text)">0:UPDATE · 1:PROP_MAX · 2:MAX_DIFF · 3:ZERO · 4:RESET · 5:EXP2_LUT</text>
+                  <text x="196" y="92" font-family="var(--font-mono)" font-size="8.9" fill="var(--c-amber)">_GEN_0 = (cmd==3)|(cmd==5) · io_out_ctrl = io_in_ctrl (pruned on col 31)</text>
+                  <line x1="748" y1="67" x2="982" y2="67" stroke="var(--c-amber)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ca-am)"/>
+                  <!-- causal / cCnt down to C2 -->
+                  <line x1="276" y1="104" x2="276" y2="126" stroke="var(--c-amber)" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#ca-am)"/>
+                  <!-- cmd select down to C3 MUX-A -->
+                  <line x1="468" y1="104" x2="468" y2="210" stroke="var(--c-amber)" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#ca-am)"/>
+                </g>
+
+                <!-- ===== BLOCK C2: CAUSAL MASK GATE ===== -->
+                <g class="dimmable m-upd">
+                  <rect x="184" y="132" width="212" height="94" rx="6" fill="var(--c-rose-bg)" stroke="var(--c-rose)" stroke-width="1.6"/>
+                  <rect x="184" y="132" width="212" height="20" rx="5" fill="var(--c-rose)"/>
+                  <text x="194" y="146" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="#ffffff">C2 · CAUSAL MASK (~30 GE)</text>
+                  <text x="290" y="170" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-rose)">isMasked = causal &amp;</text>
+                  <text x="290" y="186" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-rose)">(causalCounter &gt; colIdx)</text>
+                  <text x="290" y="204" text-anchor="middle" font-family="var(--font-mono)" font-size="8.7" fill="var(--svg-text)">d_input = isMasked ?</text>
+                  <text x="290" y="218" text-anchor="middle" font-family="var(--font-mono)" font-size="8.7" fill="var(--svg-sub)">32'h80000000 : io_d_in</text>
+                </g>
+                <!-- d_input -> C3 MUX-A & C6 restream -->
+                <g class="dimmable m-upd">
+                  <line x1="396" y1="179" x2="430" y2="179" stroke="var(--c-rose)" stroke-width="1.8"/>
+                  <line x1="430" y1="179" x2="430" y2="232" stroke="var(--c-rose)" stroke-width="1.8"/>
+                  <line x1="430" y1="232" x2="444" y2="232" stroke="var(--c-rose)" stroke-width="1.8" marker-end="url(#ca-rs)"/>
+                  <!-- Direct restream path to C6 -->
+                  <path d="M 430 179 L 766 179 L 766 290 L 780 290" fill="none" stroke="var(--c-rose)" stroke-width="1.7" stroke-dasharray="4 2" marker-end="url(#ca-rs)"/>
+                  <text x="604" y="172" text-anchor="middle" font-family="var(--font-mono)" font-size="8.6" font-weight="600" fill="var(--c-rose)">UPDATE restream: d_input -&gt; io_d_output</text>
+                </g>
+
+                <!-- ===== BLOCK C4: DUAL MAX REGISTERS (oldMax + newMax, 64 FFs) ===== -->
+                <g class="dimmable m-upd m-pmax m-pdiff m-rst">
+                  <rect x="184" y="244" width="212" height="148" rx="6" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.6"/>
+                  <rect x="184" y="244" width="212" height="20" rx="5" fill="var(--c-blue)"/>
+                  <text x="194" y="258" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="#ffffff">C4 · MAX REGS (64 FFs, RST)</text>
+                  <polygon points="184,384 192,392 184,392" fill="none" stroke="var(--c-blue)" stroke-width="1.1"/>
+
+                  <rect x="196" y="272" width="188" height="50" rx="4" fill="var(--svg-panel)" stroke="var(--c-blue-bd)" stroke-width="1.2"/>
+                  <text x="290" y="290" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--c-blue)">oldMax [31:0] (32 FF)</text>
+                  <text x="290" y="305" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-text)">rst/cmd4: 0x80000000</text>
+                  <text x="290" y="317" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">cmd==2: &lt;= out_max</text>
+
+                  <rect x="196" y="330" width="188" height="52" rx="4" fill="var(--svg-panel)" stroke="var(--c-blue)" stroke-width="1.3"/>
+                  <text x="290" y="348" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" font-weight="700" fill="var(--c-blue)">newMax [31:0] (32 FF)</text>
+                  <text x="290" y="363" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-text)">rst/cmd4: 0x80000000</text>
+                  <text x="290" y="376" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--c-rose)">~_GEN_0: &lt;= out_max!</text>
+                </g>
+                <!-- oldMax -> MUX-A & newMax -> Int32CmpUnit.in_b -->
+                <g class="dimmable m-pdiff m-rst">
+                  <path d="M 396 297 L 424 297 L 424 274 L 444 274" fill="none" stroke="var(--c-blue)" stroke-width="1.6" marker-end="url(#ca-bl)"/>
+                </g>
+                <g class="dimmable m-upd m-pmax m-pdiff m-rst">
+                  <line x1="396" y1="356" x2="508" y2="356" stroke="var(--c-blue)" stroke-width="1.9" marker-end="url(#ca-bl)"/>
+                  <text x="476" y="349" text-anchor="middle" font-family="var(--font-mono)" font-size="8.1" font-weight="600" fill="var(--c-blue)">in_b: newMax</text>
+                </g>
+
+                <!-- ===== BLOCK C3: EMBEDDED LEAF Int32CmpUnit (~320 GE) ===== -->
+                <g class="dimmable m-upd m-pmax m-pdiff m-rst">
+                  <rect x="438" y="206" width="310" height="196" rx="8" fill="var(--svg-box)" stroke="var(--c-teal)" stroke-width="1.8"/>
+                  <rect x="438" y="206" width="310" height="22" rx="6" fill="var(--c-teal)"/>
+                  <text x="450" y="221" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="#ffffff">C3 · MUX-A &amp; Int32CmpUnit (~320 GE)</text>
+
+                  <!-- MUX-A (3:1 32b) -->
+                  <polygon points="448,224 492,235 492,282 448,294" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.4"/>
+                  <text x="468" y="254" text-anchor="middle" font-family="var(--font-mono)" font-size="8.4" font-weight="700" fill="var(--c-amber)">MUX-A</text>
+                  <text x="468" y="267" text-anchor="middle" font-family="var(--font-mono)" font-size="7.6" fill="var(--svg-sub)">d / 0</text>
+                  <text x="468" y="278" text-anchor="middle" font-family="var(--font-mono)" font-size="7.6" fill="var(--svg-sub)">/ old</text>
+                  <line x1="492" y1="259" x2="510" y2="259" stroke="var(--c-teal)" stroke-width="1.7" marker-end="url(#ca-tl)"/>
+
+                  <!-- Embedded Int32CmpUnit Core -->
+                  <rect x="514" y="240" width="222" height="148" rx="6" fill="var(--c-teal-bg)" stroke="var(--c-teal)" stroke-width="1.8"/>
+                  <text x="625" y="261" text-anchor="middle" font-family="var(--font-mono)" font-size="10.4" font-weight="700" fill="var(--c-teal)">Int32CmpUnit (0-Cyc)</text>
+                  <text x="625" y="278" text-anchor="middle" font-family="var(--font-mono)" font-size="8.6" fill="var(--svg-text)">Shared 32b Subtractor</text>
+                  <line x1="526" y1="288" x2="724" y2="288" stroke="var(--c-teal-bd)" stroke-width="1"/>
+                  <text x="625" y="307" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" font-weight="700" fill="var(--c-blue)">out_max = (a&gt;b) ? a : b</text>
+                  <text x="625" y="323" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">Signed 32-bit compare</text>
+                  <line x1="526" y1="333" x2="724" y2="333" stroke="var(--c-teal-bd)" stroke-width="1"/>
+                  <text x="625" y="352" text-anchor="middle" font-family="var(--font-mono)" font-size="8.8" font-weight="700" fill="var(--c-teal)">out_diff = (a - b)[31:0]</text>
+                  <text x="625" y="368" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--c-rose)">32b Wrap (NO Sat!)</text>
+                </g>
+
+                <!-- Feedback wire: out_max -> C4 oldMax & newMax -->
+                <g class="dimmable m-upd m-pmax m-pdiff">
+                  <path d="M 625 388 L 625 416 L 290 416 L 290 396" fill="none" stroke="var(--c-blue)" stroke-width="1.8" marker-end="url(#ca-bl)"/>
+                  <text x="470" y="411" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="600" fill="var(--c-blue)">out_max -&gt; newMax (always if ~_GEN_0) &amp; oldMax (cmd==2)</text>
+                </g>
+
+                <!-- out_diff -> C6 Output MUX -->
+                <g class="dimmable m-pmax m-pdiff m-rst">
+                  <line x1="736" y1="354" x2="780" y2="354" stroke="var(--c-teal)" stroke-width="1.9" marker-end="url(#ca-tl)"/>
+                </g>
+
+                <!-- ===== BLOCK C5: EXP2 4-BIT COUNTER & 16x32b INTERCEPT LUT ===== -->
+                <g class="dimmable m-plut">
+                  <rect x="184" y="434" width="564" height="98" rx="6" fill="var(--c-violet-bg)" stroke="var(--c-violet)" stroke-width="1.6"/>
+                  <rect x="184" y="434" width="564" height="20" rx="5" fill="var(--c-violet)"/>
+                  <text x="196" y="448" font-family="var(--font-mono)" font-size="9.4" font-weight="700" fill="#ffffff">C5 · EXP2 INTERCEPT COUNTER (4 FFs, HW RST ONLY) &amp; 16x32b LUT (~85 GE)</text>
+
+                  <rect x="198" y="464" width="212" height="58" rx="4" fill="var(--svg-panel)" stroke="var(--c-violet)" stroke-width="1.3"/>
+                  <polygon points="198,514 206,522 198,522" fill="none" stroke="var(--c-violet)" stroke-width="1.1"/>
+                  <text x="304" y="482" text-anchor="middle" font-family="var(--font-mono)" font-size="9.4" font-weight="700" fill="var(--c-violet)">exp2_counter_value[3:0]</text>
+                  <text x="304" y="498" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-text)">if (v &amp; cmd==5): cnt &lt;= cnt+1</text>
+                  <text x="304" y="512" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--c-rose)">NOT cleared by cmd==4!</text>
+
+                  <line x1="410" y1="493" x2="438" y2="493" stroke="var(--c-violet)" stroke-width="1.7" marker-end="url(#ca-vi)"/>
+
+                  <rect x="444" y="464" width="290" height="58" rx="4" fill="var(--svg-panel)" stroke="var(--c-violet-bd)" stroke-width="1.3"/>
+                  <text x="589" y="482" text-anchor="middle" font-family="var(--font-mono)" font-size="9.4" font-weight="700" fill="var(--c-violet)">Constant ROM _GEN[0..15] (32b)</text>
+                  <text x="589" y="498" text-anchor="middle" font-family="var(--font-mono)" font-size="8.4" fill="var(--svg-text)">32'h00000100 .. 32'h0080000F</text>
+                  <text x="589" y="512" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--svg-sub)">Q8.24 intercept (2^(k+8)) | k[3:0]</text>
+
+                  <!-- LUT -> C6 -->
+                  <path d="M 734 493 L 764 493 L 764 416 L 780 416" fill="none" stroke="var(--c-violet)" stroke-width="1.8" marker-end="url(#ca-vi)"/>
+                </g>
+
+                <!-- ===== BLOCK C6: 4-WAY OUTPUT MUX & VALID GATE ===== -->
+                <g class="dimmable m-upd m-pmax m-pdiff m-pzero m-rst m-plut">
+                  <rect x="784" y="198" width="174" height="278" rx="8" fill="var(--svg-box)" stroke="var(--c-blue)" stroke-width="1.6"/>
+                  <rect x="784" y="198" width="174" height="22" rx="6" fill="var(--c-blue)"/>
+                  <text x="871" y="213" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="#ffffff">C6 · OUTPUT MUX (~55 GE)</text>
+
+                  <rect x="796" y="232" width="150" height="148" rx="5" fill="var(--svg-panel)" stroke="var(--c-blue-bd)" stroke-width="1.3"/>
+                  <text x="871" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-blue)">Priority Bits MUX</text>
+                  <text x="804" y="274" font-family="var(--font-mono)" font-size="8.4" fill="var(--svg-text)">1. cmd==3: 32'h0</text>
+                  <text x="804" y="294" font-family="var(--font-mono)" font-size="8.4" fill="var(--c-violet)">2. cmd==5: _GEN[cnt]</text>
+                  <text x="804" y="314" font-family="var(--font-mono)" font-size="8.4" fill="var(--c-rose)">3. cmd==0: d_input</text>
+                  <text x="804" y="334" font-family="var(--font-mono)" font-size="8.4" fill="var(--c-teal)">4. else:   out_diff</text>
+                  <text x="804" y="362" font-family="var(--font-mono)" font-size="8" fill="var(--svg-sub)">(ungated by valid!)</text>
+
+                  <rect x="796" y="394" width="150" height="68" rx="5" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.3"/>
+                  <text x="871" y="414" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-amber)">Valid Gate</text>
+                  <text x="871" y="432" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--svg-text)">valid &amp; (cmd != 4)</text>
+                  <text x="871" y="450" text-anchor="middle" font-family="var(--font-mono)" font-size="8.1" fill="var(--c-rose)">Only RESET -&gt; v=0</text>
+
+                  <line x1="958" y1="330" x2="982" y2="330" stroke="var(--c-blue)" stroke-width="2" marker-end="url(#ca-bl)"/>
+                </g>
+
+                <!-- RIGHT OUTPUT PINS -->
+                <g class="dimmable m-upd m-pmax m-pdiff m-pzero m-rst m-plut">
+                  <rect x="988" y="44" width="120" height="46" rx="5" fill="var(--c-amber-bg)" stroke="var(--c-amber)" stroke-width="1.5"/>
+                  <text x="1048" y="62" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--c-amber)">io_out_ctrl</text>
+                  <text x="1048" y="78" text-anchor="middle" font-family="var(--font-mono)" font-size="8.4" fill="var(--svg-sub)">13b (col 0..30)</text>
+
+                  <rect x="988" y="306" width="120" height="48" rx="5" fill="var(--c-blue)" stroke="var(--c-blue)" stroke-width="1.6"/>
+                  <text x="1048" y="326" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="#ffffff">io_d_output</text>
+                  <text x="1048" y="342" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="#dbeafe">valid + [31:0]</text>
+                </g>
+
+                <!-- Bottom Color Legend -->
+                <rect x="12" y="560" width="1096" height="26" rx="4" fill="var(--svg-box)" stroke="var(--svg-stroke-light)" stroke-width="1"/>
+                <rect x="24" y="568" width="10" height="10" rx="2" fill="var(--c-teal)"/>
+                <text x="40" y="577" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">C3 Int32CmpUnit (32b Sub/Max)</text>
+                <rect x="240" y="568" width="10" height="10" rx="2" fill="var(--c-blue)"/>
+                <text x="256" y="577" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">C4 Max Regs / C6 Out</text>
+                <rect x="412" y="568" width="10" height="10" rx="2" fill="var(--c-rose)"/>
+                <text x="428" y="577" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">C2 Causal Mask (k&gt;col)</text>
+                <rect x="592" y="568" width="10" height="10" rx="2" fill="var(--c-violet)"/>
+                <text x="608" y="577" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">C5 EXP2 Cnt &amp; LUT</text>
+                <rect x="748" y="568" width="10" height="10" rx="2" fill="var(--c-amber)"/>
+                <text x="764" y="577" font-family="var(--font-mono)" font-size="9.2" fill="var(--svg-text)">C1 Ctrl · Click Mode Pill</text>
+              </svg>
+            </div>
+            <div class="diagram-status" id="cmp-mode-status"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 05: CAUSAL MASK TIMELINE & SUB-BLOCK RTL INTERNALS -->
+        <section class="doc-section" id="sec-05">
+          <div class="sec-header">
+            <span class="sec-num">05</span>
+            <h2 class="sec-title" data-i18n="s5_title"></h2>
+          </div>
+
+          <!-- FIGURE 3: CAUSAL MASK MATRIX & FLASHATTENTION-2 CMP SEQUENCE -->
+          <div class="diagram-card" style="margin-bottom:20px;">
+            <div class="diagram-bar">
+              <div class="diagram-title" data-i18n="fig3_title"></div>
+              <span class="rtl-ref">CMP.scala:L49-L50 · ExecutionPlan.scala:L222-L295</span>
+            </div>
+            <div class="diagram-canvas">
+              <svg viewBox="0 0 1060 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Causal Masking Matrix and AttentionScore CMP Command Timeline">
+                <!-- LANE A: COMPILE-TIME CAUSAL MASKING ACROSS 32 COLUMNS -->
+                <rect x="12" y="12" width="1036" height="138" rx="7" fill="var(--svg-panel)" stroke="var(--c-rose)" stroke-width="1.5"/>
+                <rect x="12" y="12" width="1036" height="22" rx="5" fill="var(--c-rose)"/>
+                <text x="24" y="27" font-family="var(--font-mono)" font-size="9.7" font-weight="700" fill="#ffffff">TIMELINE A · COMPILE-TIME CONSTANT-FOLDED CAUSAL MASK ACROSS 32 CMP COLUMNS (isMasked = causal &amp; (k &gt; colIdx))</text>
+
+                <!-- 4 Sample Columns illustrating constant folding -->
+                <rect x="24" y="44" width="240" height="94" rx="5" fill="var(--svg-box)" stroke="var(--c-rose-bd)" stroke-width="1.2"/>
+                <text x="144" y="61" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--c-rose)">CMP.sv (colIdx = 0)</text>
+                <text x="144" y="78" text-anchor="middle" font-family="var(--font-mono)" font-size="8.6" fill="var(--svg-text)">k &gt; 0 =&gt; |causalCounter[7:0]</text>
+                <text x="144" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-teal)">k=0: PASS (unmasked)</text>
+                <text x="144" y="112" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-rose)">k=1..31: MASK -&gt; 0x80000000</text>
+                <text x="144" y="128" text-anchor="middle" font-family="var(--font-mono)" font-size="8.1" fill="var(--svg-sub)">1st query sees only key 0</text>
+
+                <rect x="278" y="44" width="244" height="94" rx="5" fill="var(--svg-box)" stroke="var(--c-rose-bd)" stroke-width="1.2"/>
+                <text x="400" y="61" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--c-rose)">CMP_1.sv (colIdx = 1)</text>
+                <text x="400" y="78" text-anchor="middle" font-family="var(--font-mono)" font-size="8.6" fill="var(--svg-text)">k &gt; 1 =&gt; |causalCounter[7:1]</text>
+                <text x="400" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-teal)">k=0,1: PASS (unmasked)</text>
+                <text x="400" y="112" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-rose)">k=2..31: MASK -&gt; 0x80000000</text>
+                <text x="400" y="128" text-anchor="middle" font-family="var(--font-mono)" font-size="8.1" fill="var(--svg-sub)">Diagonal k == colIdx is PASS</text>
+
+                <rect x="536" y="44" width="244" height="94" rx="5" fill="var(--svg-box)" stroke="var(--c-rose-bd)" stroke-width="1.2"/>
+                <text x="658" y="61" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--c-rose)">CMP_15.sv (colIdx = 15)</text>
+                <text x="658" y="78" text-anchor="middle" font-family="var(--font-mono)" font-size="8.6" fill="var(--svg-text)">k &gt; 15 =&gt; |causalCounter[7:4]</text>
+                <text x="658" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-teal)">k=0..15: PASS (unmasked)</text>
+                <text x="658" y="112" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-rose)">k=16..31: MASK -&gt; 0x80000000</text>
+                <text x="658" y="128" text-anchor="middle" font-family="var(--font-mono)" font-size="8.1" fill="var(--svg-sub)">Zero 8b comparator needed!</text>
+
+                <rect x="794" y="44" width="242" height="94" rx="5" fill="var(--svg-box)" stroke="var(--c-teal)" stroke-width="1.3"/>
+                <text x="915" y="61" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" font-weight="700" fill="var(--c-teal)">CMP_31.sv (colIdx = 31)</text>
+                <text x="915" y="78" text-anchor="middle" font-family="var(--font-mono)" font-size="8.6" fill="var(--svg-text)">k &gt; 31 =&gt; |causalCounter[7:5]</text>
+                <text x="915" y="96" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-teal)">k=0..31: ALL PASS in tile</text>
+                <text x="915" y="112" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" fill="var(--c-rose)">k &gt;= 32: MASK -&gt; 0x80000000</text>
+                <text x="915" y="128" text-anchor="middle" font-family="var(--font-mono)" font-size="8.1" fill="var(--c-amber)">io_out_ctrl_* pruned</text>
+
+                <!-- LANE B: ATTENTION SCORE CMP COMMAND SEQUENCE -->
+                <rect x="12" y="164" width="1036" height="150" rx="7" fill="var(--svg-panel)" stroke="var(--c-teal)" stroke-width="1.5"/>
+                <rect x="12" y="164" width="1036" height="22" rx="5" fill="var(--c-teal)"/>
+                <text x="24" y="179" font-family="var(--font-mono)" font-size="9.7" font-weight="700" fill="#ffffff">TIMELINE B · CMP COMMAND SEQUENCE IN AttentionScoreExecPlan (32-Row Tile, INT8 Mode)</text>
+
+                <rect x="24" y="198" width="150" height="102" rx="5" fill="var(--c-slate-bg)" stroke="var(--c-slate)" stroke-width="1.3"/>
+                <text x="99" y="216" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--svg-text)">1. RESET (cmd=4)</text>
+                <text x="99" y="234" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">cyc 0 (1 cycle)</text>
+                <text x="99" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--c-blue)">old/new &lt;= INT_MIN</text>
+                <text x="99" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--c-rose)">d_out_valid = 0</text>
+                <text x="99" y="288" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--c-amber)">exp2Cnt unchanged</text>
+
+                <rect x="186" y="198" width="174" height="102" rx="5" fill="var(--c-rose-bg)" stroke="var(--c-rose)" stroke-width="1.4"/>
+                <text x="273" y="216" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-rose)">2. UPDATE (cmd=0)</text>
+                <text x="273" y="234" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">cyc 33..64 (32 cyc)</text>
+                <text x="273" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--c-rose)">cCnt = 0..31 mask</text>
+                <text x="273" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--c-blue)">newMax &lt;= max(d,n)</text>
+                <text x="273" y="288" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--c-teal)">Restream S -&gt; PE</text>
+
+                <rect x="372" y="198" width="160" height="102" rx="5" fill="var(--c-teal-bg)" stroke="var(--c-teal)" stroke-width="1.5"/>
+                <text x="452" y="216" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-teal)">3. PROP_MAX #1</text>
+                <text x="452" y="234" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">cyc 65 (cmd=1)</text>
+                <text x="452" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" font-weight="700" fill="var(--c-teal)">out = 0 - newMax</text>
+                <text x="452" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">to PE EXP_ADD</text>
+                <text x="452" y="288" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--c-rose)">new &lt;= max(0,new)!</text>
+
+                <rect x="544" y="198" width="144" height="102" rx="5" fill="var(--c-teal-bg)" stroke="var(--c-teal-bd)" stroke-width="1.3"/>
+                <text x="616" y="216" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-teal)">4. PROP_MAX #2</text>
+                <text x="616" y="234" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">cyc 66 (cmd=1)</text>
+                <text x="616" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-text)">INT8 re-broadcast</text>
+                <text x="616" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">(FP16 uses cmd=2)</text>
+                <text x="616" y="288" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--svg-sub)">out = -newMax'</text>
+
+                <rect x="700" y="198" width="174" height="102" rx="5" fill="var(--c-violet-bg)" stroke="var(--c-violet)" stroke-width="1.4"/>
+                <text x="787" y="216" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-violet)">5. EXP2_LUT (cmd=5)</text>
+                <text x="787" y="234" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">cyc 67..82 (16 cyc)</text>
+                <text x="787" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--c-violet)">out = _GEN[0..15]</text>
+                <text x="787" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-text)">cnt: 0..15 -&gt; 0</text>
+                <text x="787" y="288" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--svg-sub)">old/newMax held</text>
+
+                <rect x="886" y="198" width="150" height="102" rx="5" fill="var(--c-blue-bg)" stroke="var(--c-blue)" stroke-width="1.4"/>
+                <text x="961" y="216" text-anchor="middle" font-family="var(--font-mono)" font-size="9.2" font-weight="700" fill="var(--c-blue)">6. ZERO (cmd=3)</text>
+                <text x="961" y="234" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">cyc 83 (1 cycle)</text>
+                <text x="961" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" font-weight="700" fill="var(--c-blue)">out = 32'h0</text>
+                <text x="961" y="268" text-anchor="middle" font-family="var(--font-mono)" font-size="8.3" fill="var(--svg-sub)">RowSum initial C=0</text>
+                <text x="961" y="288" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" fill="var(--svg-sub)">All 3 regs held</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="subblock-grid">
+            <!-- C1 -->
+            <article class="subblock-card">
+              <div class="subblock-head">
+                <div class="subblock-id-wrap">
+                  <span class="subblock-badge sb-amber">C1</span>
+                  <h3 class="subblock-title" data-i18n="c1_title"></h3>
+                </div>
+                <span class="rtl-ref">CMP.sv:L67-L72, L128-L131 · ~25 GE</span>
+              </div>
+              <p class="prose" data-i18n-html="c1_desc"></p>
+              <div class="eq-box">wire update_new_max       = (io_in_ctrl_bits_cmd == 3'h0);
+wire prop_zero            = (io_in_ctrl_bits_cmd == 3'h3);
+wire prop_exp2_intercepts = (io_in_ctrl_bits_cmd == 3'h5);
+wire _GEN_0               = prop_zero | prop_exp2_intercepts; // hold both max regs
+
+// 0-cycle control pass-through to East resettable Pipe (omitted in CMP_31.sv)
+assign io_out_ctrl_* = io_in_ctrl_*;</div>
+            </article>
+
+            <!-- C2 -->
+            <article class="subblock-card">
+              <div class="subblock-head">
+                <div class="subblock-id-wrap">
+                  <span class="subblock-badge sb-rose">C2</span>
+                  <h3 class="subblock-title" data-i18n="c2_title"></h3>
+                </div>
+                <span class="rtl-ref">CMP.sv:L70 · CMP.scala:L49-L50 · ~30 GE</span>
+              </div>
+              <p class="prose" data-i18n-html="c2_desc"></p>
+              <div class="eq-box">// Parameterized per column colIdx in 0..31 (strict '>' keeps diagonal k == colIdx unmasked!)
+wire isMasked = io_in_ctrl_bits_causal &amp; (io_in_ctrl_bits_causalCounter &gt; colIdx);
+wire [31:0] d_input = isMasked ? 32'h80000000 : io_d_input_bits;
+
+// CIRCT constant-folded examples:
+// CMP.sv    (colIdx = 0):  io_in_ctrl_bits_causal &amp; (|io_in_ctrl_bits_causalCounter[7:0])
+// CMP_1.sv  (colIdx = 1):  io_in_ctrl_bits_causal &amp; (|io_in_ctrl_bits_causalCounter[7:1])
+// CMP_31.sv (colIdx = 31): io_in_ctrl_bits_causal &amp; (|io_in_ctrl_bits_causalCounter[7:5])</div>
+            </article>
+
+            <!-- C3 -->
+            <article class="subblock-card">
+              <div class="subblock-head">
+                <div class="subblock-id-wrap">
+                  <span class="subblock-badge sb-teal">C3</span>
+                  <h3 class="subblock-title" data-i18n="c3_title"></h3>
+                </div>
+                <span class="rtl-ref">Int32CmpUnit.sv:L2-L11 · CMP.sv:L120-L125 · ~320 GE</span>
+              </div>
+              <p class="prose" data-i18n-html="c3_desc"></p>
+              <div class="eq-box">// Leaf module Int32CmpUnit (Pure ASIC Combinational Standard Cell, 0 FFs)
+module Int32CmpUnit(
+  input  [31:0] io_in_a, io_in_b,
+  output [31:0] io_out_max, io_out_diff
+);
+  assign io_out_max  = ($signed(io_in_a) &gt; $signed(io_in_b)) ? io_in_a : io_in_b;
+  assign io_out_diff = io_in_a - io_in_b; // 32-bit two's-complement wrap (NO saturation!)
+endmodule
+
+// Input steering inside CMP:
+wire [31:0] cmp_a = (cmd == 3'h0) ? d_input : (cmd == 3'h1) ? 32'h0 : oldMax;
+wire [31:0] cmp_b = newMax;</div>
+            </article>
+
+            <!-- C4 -->
+            <article class="subblock-card">
+              <div class="subblock-head">
+                <div class="subblock-id-wrap">
+                  <span class="subblock-badge">C4</span>
+                  <h3 class="subblock-title" data-i18n="c4_title"></h3>
+                </div>
+                <span class="rtl-ref">CMP.sv:L65-L66, L73-L93 · 64 Resettable FFs</span>
+              </div>
+              <p class="prose" data-i18n-html="c4_desc"></p>
+              <div class="eq-box">always @(posedge clock) begin
+  if (reset) begin
+    oldMax &lt;= 32'h80000000;  // INT32_MIN (-2,147,483,648)
+    newMax &lt;= 32'h80000000;
+  end else if (io_in_ctrl_valid) begin
+    if (io_in_ctrl_bits_cmd == 3'h4) begin        // Soft RESET
+      oldMax &lt;= 32'h80000000;
+      newMax &lt;= 32'h80000000;
+    end else begin
+      if (~_GEN_0 &amp;&amp; io_in_ctrl_bits_cmd == 3'h2) // PROP_MAX_DIFF only
+        oldMax &lt;= _cmpUnit_io_out_max;
+      if (~_GEN_0)                                // UPDATE, PROP_MAX(!), MAX_DIFF, Res 6..7(!)
+        newMax &lt;= _cmpUnit_io_out_max;
+    end
+  end
+end</div>
+            </article>
+
+            <!-- C5 -->
+            <article class="subblock-card">
+              <div class="subblock-head">
+                <div class="subblock-id-wrap">
+                  <span class="subblock-badge sb-violet">C5</span>
+                  <h3 class="subblock-title" data-i18n="c5_title"></h3>
+                </div>
+                <span class="rtl-ref">CMP.sv:L64, L71, L77, L94-L95 · 4 FFs + ~55 GE</span>
+              </div>
+              <p class="prose" data-i18n-html="c5_desc"></p>
+              <div class="eq-box">// 16-entry Q8.24 intercept table: _GEN[k] = (2^(k+8)) | k  (k = 0..15)
+// k=0: 0x00000100 (256|0)  ... k=7:  0x00008007 (32768|7)
+// k=8: 0x00010008 (65536|8) ... k=15: 0x0080000F (8388608|15)
+always @(posedge clock) begin
+  if (reset)
+    exp2_counter_value &lt;= 4'h0;   // ONLY hardware reset clears this counter!
+  else if (io_in_ctrl_valid &amp; (io_in_ctrl_bits_cmd == 3'h5))
+    exp2_counter_value &lt;= exp2_counter_value + 4'h1; // wraps 15 -&gt; 0
+end</div>
+            </article>
+
+            <!-- C6 -->
+            <article class="subblock-card">
+              <div class="subblock-head">
+                <div class="subblock-id-wrap">
+                  <span class="subblock-badge">C6</span>
+                  <h3 class="subblock-title" data-i18n="c6_title"></h3>
+                </div>
+                <span class="rtl-ref">CMP.sv:L126-L127 · ~55 GE</span>
+              </div>
+              <p class="prose" data-i18n-html="c6_desc"></p>
+              <div class="eq-box">// Only cmd == 4 (RESET) suppresses io_d_output_valid when valid == 1
+assign io_d_output_valid = io_in_ctrl_valid &amp; (io_in_ctrl_bits_cmd != 3'h4);
+
+// 4-level priority combinational data MUX (ungated by io_in_ctrl_valid!)
+assign io_d_output_bits = prop_zero            ? 32'h0 :
+                          prop_exp2_intercepts ? _GEN[exp2_counter_value] :
+                          update_new_max       ? d_input :
+                                                 _cmpUnit_io_out_diff;</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SECTION 06: INTERACTIVE STATEFUL BIT-EXACT CMP SIMULATOR -->
+        <section class="doc-section" id="sec-06">
+          <div class="sec-header">
+            <span class="sec-num">06</span>
+            <h2 class="sec-title" data-i18n="s6_title"></h2>
+          </div>
+          <p class="prose" data-i18n-html="s6_desc"></p>
+
+          <div class="sim-card">
+            <div class="preset-row" id="cmp-sim-presets"></div>
+
+            <!-- Current State & Column Instance -->
+            <div class="sim-subhead">
+              <span data-i18n="sim_h_state"></span>
+              <div class="sim-actions" style="margin:0;">
+                <button type="button" class="sim-step-btn" id="btn-cmp-step" data-i18n="btn_step"></button>
+                <button type="button" class="sim-step-btn btn-sec" id="btn-cmp-hwrst" data-i18n="btn_hwrst"></button>
+              </div>
+            </div>
+            <div class="sim-inputs-4">
+              <div class="sim-field">
+                <label for="cmp-col">Instance colIdx (0..31)</label>
+                <input id="cmp-col" type="number" min="0" max="31" value="5">
+              </div>
+              <div class="sim-field">
+                <label for="st-oldmax">oldMax (SInt32)</label>
+                <input id="st-oldmax" type="number" min="-2147483648" max="2147483647" value="-2147483648">
+              </div>
+              <div class="sim-field">
+                <label for="st-newmax">newMax (SInt32)</label>
+                <input id="st-newmax" type="number" min="-2147483648" max="2147483647" value="100">
+              </div>
+              <div class="sim-field">
+                <label for="st-cnt">exp2_counter (0..15)</label>
+                <input id="st-cnt" type="number" min="0" max="15" value="0">
+              </div>
+            </div>
+
+            <!-- Control & Data Inputs -->
+            <div class="sim-subhead"><span data-i18n="sim_h_in"></span></div>
+            <div class="sim-inputs">
+              <div class="sim-field">
+                <label for="in-cmd">cmd [2:0]</label>
+                <select id="in-cmd">
+                  <option value="0">0: UPDATE</option>
+                  <option value="1">1: PROP_MAX</option>
+                  <option value="2">2: PROP_MAX_DIFF</option>
+                  <option value="3">3: PROP_ZERO</option>
+                  <option value="4">4: RESET</option>
+                  <option value="5">5: PROP_EXP2_INT</option>
+                  <option value="6">6: Reserved (6)</option>
+                  <option value="7">7: Reserved (7)</option>
+                </select>
+              </div>
+              <div class="sim-field">
+                <label for="in-din">io_d_input_bits (SInt32)</label>
+                <input id="in-din" type="number" min="-2147483648" max="2147483647" value="420">
+              </div>
+              <div class="sim-field">
+                <label for="in-ccnt">causalCounter (0..255)</label>
+                <input id="in-ccnt" type="number" min="0" max="255" value="5">
+              </div>
+              <div class="sim-field">
+                <label for="in-causal">causal (1b)</label>
+                <select id="in-causal">
+                  <option value="0">0 (Off)</option>
+                  <option value="1" selected>1 (On)</option>
+                </select>
+              </div>
+              <div class="sim-field">
+                <label for="in-valid">valid / hw reset</label>
+                <select id="in-valid">
+                  <option value="v1r0" selected>valid=1, rst=0</option>
+                  <option value="v0r0">valid=0, rst=0</option>
+                  <option value="v1r1">valid=1, rst=1</option>
+                  <option value="v0r1">valid=0, rst=1</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Combinational Outputs (Cycle T) -->
+            <div class="sim-subhead"><span data-i18n="sim_h_out"></span></div>
+            <div class="sim-outputs-4">
+              <div class="sim-out-box">
+                <div class="sim-out-lbl">io_d_output (Down)</div>
+                <div class="sim-out-val" id="out-dout-val">420</div>
+                <div class="sim-out-hex" id="out-dout-meta">valid=1 · 0x000001A4</div>
+              </div>
+              <div class="sim-out-box out-rose">
+                <div class="sim-out-lbl">C2 Causal d_input</div>
+                <div class="sim-out-val" id="out-din-val">420</div>
+                <div class="sim-out-hex" id="out-din-meta">isMasked=0 (5 &lt;= 5)</div>
+              </div>
+              <div class="sim-out-box out-teal">
+                <div class="sim-out-lbl">Int32CmpUnit.out_max</div>
+                <div class="sim-out-val" id="out-max-val">420</div>
+                <div class="sim-out-hex" id="out-max-meta">0x000001A4</div>
+              </div>
+              <div class="sim-out-box out-violet">
+                <div class="sim-out-lbl">Int32CmpUnit.out_diff</div>
+                <div class="sim-out-val" id="out-diff-val">320</div>
+                <div class="sim-out-hex" id="out-diff-meta">0x00000140 (a - b)</div>
+              </div>
+            </div>
+
+            <!-- Next-State Registers (Cycle T+1) -->
+            <div class="sim-subhead"><span data-i18n="sim_h_next"></span></div>
+            <div class="sim-outputs">
+              <div class="sim-out-box" id="box-n-old">
+                <div class="sim-out-lbl">Next oldMax [31:0]</div>
+                <div class="sim-out-val" id="n-old-val">-2147483648</div>
+                <div class="sim-out-hex" id="n-old-meta">0x80000000 (Hold)</div>
+              </div>
+              <div class="sim-out-box out-teal" id="box-n-new">
+                <div class="sim-out-lbl">Next newMax [31:0]</div>
+                <div class="sim-out-val" id="n-new-val">420</div>
+                <div class="sim-out-hex" id="n-new-meta">0x000001A4 (UPDATED)</div>
+              </div>
+              <div class="sim-out-box out-violet" id="box-n-cnt">
+                <div class="sim-out-lbl">Next exp2_counter [3:0]</div>
+                <div class="sim-out-val" id="n-cnt-val">0</div>
+                <div class="sim-out-hex" id="n-cnt-meta">LUT[0] = 0x00000100 (Hold)</div>
+              </div>
+            </div>
+
+            <div class="sim-trace" id="cmp-sim-trace"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 07: 6 CRITICAL ASIC DV ALERTS & 15 GOLDEN TEST VECTORS -->
+        <section class="doc-section" id="sec-07">
+          <div class="sec-header">
+            <span class="sec-num">07</span>
+            <h2 class="sec-title" data-i18n="s7_title"></h2>
+          </div>
+
+          <div class="callout callout-rose">
+            <div class="callout-title" data-i18n="dv1_title"></div>
+            <p data-i18n-html="dv1_body"></p>
+          </div>
+          <div class="callout callout-amber">
+            <div class="callout-title" data-i18n="dv2_title"></div>
+            <p data-i18n-html="dv2_body"></p>
+          </div>
+          <div class="callout callout-amber">
+            <div class="callout-title" data-i18n="dv3_title"></div>
+            <p data-i18n-html="dv3_body"></p>
+          </div>
+          <div class="callout callout-accent">
+            <div class="callout-title" data-i18n="dv4_title"></div>
+            <p data-i18n-html="dv4_body"></p>
+          </div>
+          <div class="callout callout-teal">
+            <div class="callout-title" data-i18n="dv5_title"></div>
+            <p data-i18n-html="dv5_body"></p>
+          </div>
+          <div class="callout callout-teal">
+            <div class="callout-title" data-i18n="dv6_title"></div>
+            <p data-i18n-html="dv6_body"></p>
+          </div>
+
+          <h3 class="section-subhead" style="margin:26px 0 12px;" data-i18n="vec_title"></h3>
+          <div class="table-wrap">
+            <table class="dv-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th data-i18n="v_th_case"></th>
+                  <th>col</th>
+                  <th>State (old, new, cnt)</th>
+                  <th>In (cmd, caus, cCnt, din)</th>
+                  <th>Comb d_out (v, bits)</th>
+                  <th>Next (old', new', cnt')</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">C01</td><td data-i18n="v01"></td><td class="mono">0</td><td class="mono">-2147483648, -2147483648, 0</td><td class="mono">0, 0, 0, 500</td><td class="mono">(1, 500)</td><td class="mono">-2147483648, <strong>500</strong>, 0</td></tr>
+                <tr><td class="mono">C02</td><td data-i18n="v02"></td><td class="mono">0</td><td class="mono">-2147483648, 500, 0</td><td class="mono">0, 0, 0, 120</td><td class="mono">(1, 120)</td><td class="mono">-2147483648, 500, 0</td></tr>
+                <tr><td class="mono">C03</td><td data-i18n="v03"></td><td class="mono">5</td><td class="mono">-2147483648, 100, 0</td><td class="mono">0, 1, 5, 420</td><td class="mono">(1, <strong>420</strong>)</td><td class="mono">-2147483648, <strong>420</strong>, 0</td></tr>
+                <tr><td class="mono">C04</td><td data-i18n="v04"></td><td class="mono">5</td><td class="mono">-2147483648, 100, 0</td><td class="mono">0, 1, 6, 9999</td><td class="mono">(1, <strong>-2147483648</strong>)</td><td class="mono">-2147483648, 100, 0</td></tr>
+                <tr><td class="mono">C05</td><td data-i18n="v05"></td><td class="mono">31</td><td class="mono">-2147483648, -50, 0</td><td class="mono">0, 1, 31, -20</td><td class="mono">(1, -20)</td><td class="mono">-2147483648, <strong>-20</strong>, 0</td></tr>
+                <tr><td class="mono">C06</td><td data-i18n="v06"></td><td class="mono">31</td><td class="mono">-2147483648, -50, 0</td><td class="mono">0, 1, 32, 888</td><td class="mono">(1, <strong>-2147483648</strong>)</td><td class="mono">-2147483648, -50, 0</td></tr>
+                <tr><td class="mono">C07</td><td data-i18n="v07"></td><td class="mono">0</td><td class="mono">-2147483648, 500, 0</td><td class="mono">1, 0, 0, 0</td><td class="mono">(1, <strong>-500</strong>)</td><td class="mono">-2147483648, 500, 0</td></tr>
+                <tr><td class="mono">C08</td><td data-i18n="v08"></td><td class="mono">0</td><td class="mono">-2147483648, -50, 0</td><td class="mono">1, 0, 0, 0</td><td class="mono">(1, <strong>50</strong>)</td><td class="mono">-2147483648, <strong>0</strong>, 0</td></tr>
+                <tr><td class="mono">C09</td><td data-i18n="v09"></td><td class="mono">0</td><td class="mono">-2147483648, -2147483648, 0</td><td class="mono">1, 0, 0, 0</td><td class="mono">(1, <strong>-2147483648</strong>)</td><td class="mono">-2147483648, <strong>0</strong>, 0</td></tr>
+                <tr><td class="mono">C10</td><td data-i18n="v10"></td><td class="mono">0</td><td class="mono">300, 500, 0</td><td class="mono">2, 0, 0, 0</td><td class="mono">(1, <strong>-200</strong>)</td><td class="mono"><strong>500</strong>, 500, 0</td></tr>
+                <tr><td class="mono">C11</td><td data-i18n="v11"></td><td class="mono">0</td><td class="mono">-2147483648, 100, 0</td><td class="mono">2, 0, 0, 0</td><td class="mono">(1, <strong>2147483548</strong>)</td><td class="mono"><strong>100</strong>, 100, 0</td></tr>
+                <tr><td class="mono">C12</td><td data-i18n="v12"></td><td class="mono">0</td><td class="mono">300, 500, 7</td><td class="mono">3, 0, 0, 999</td><td class="mono">(1, <strong>0</strong>)</td><td class="mono">300, 500, 7</td></tr>
+                <tr><td class="mono">C13</td><td data-i18n="v13"></td><td class="mono">0</td><td class="mono">300, 500, 7</td><td class="mono">4, 0, 0, 0</td><td class="mono">(<strong>0</strong>, -200)</td><td class="mono"><strong>-2147483648</strong>, <strong>-2147483648</strong>, <strong>7</strong></td></tr>
+                <tr><td class="mono">C14</td><td data-i18n="v14"></td><td class="mono">0</td><td class="mono">300, 500, 15</td><td class="mono">5, 0, 0, 0</td><td class="mono">(1, <strong>8388623</strong>)</td><td class="mono">300, 500, <strong>0</strong></td></tr>
+                <tr><td class="mono">C15</td><td data-i18n="v15"></td><td class="mono">0</td><td class="mono">600, 200, 3</td><td class="mono">6, 0, 0, 999</td><td class="mono">(1, <strong>400</strong>)</td><td class="mono">600, <strong>600</strong>, 3</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-accent" style="margin-top:20px;">
+            <div class="callout-title" data-i18n="link_pe_t"></div>
+            <p data-i18n-html="link_pe_p"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+window.PAGE_I18N = {
+  vi: {
+    _doc_title: "Int32CmpUnit & CMP -- Đặc tả Chức năng & Vi kiến trúc ASIC cho DV (Alpha)",
+    crumb_tier: "Tầng 1 · Phần tử cơ bản",
+    hero_kicker: "TẦNG 1 · KHỐI 1.3 · ĐẶC TẢ CHỨC NĂNG & VI KIẾN TRÚC ASIC CHO VERIFICATION (DV)",
+    hero_lead: "Khối <code>Int32CmpUnit &amp; CMP</code> tạo thành dãy <strong>32 bộ so sánh cực đại hàng và áp mặt nạ nhân quả</strong> dọc biên Bắc (đỉnh trên) của mảng <code>SystolicArray</code> 32x32 (một bản thể <code>CMP[0..31]</code> cho mỗi cột truy vấn <code>colIdx = 0..31</code>). Khác với <code>PE</code> không có reset, mỗi <code>CMP</code> chứa <strong>68 Flip-Flops có chân <code>reset</code> đồng bộ</strong> (<code>oldMax[31:0]</code>, <code>newMax[31:0]</code>, <code>exp2_counter_value[3:0]</code>), hạt nhân tổ hợp thuần ASIC <code>Int32CmpUnit</code> (~320 GE), mạch mặt nạ nhân quả hằng hóa theo cột (<code>k &gt; colIdx</code>) và bảng hằng 16 mục Q8.24 (~950 GE/cột, tổng ~30,4 kGE).",
+    tag_state: "68 FF (CÓ RESET ĐỒNG BỘ) · NGÕ RA TỔ HỢP 0 CHU KỲ",
+    kpi1_lbl: "Định thời & Xung nhịp",
+    kpi1_val: "0-cyc Out / Sync RST",
+    kpi1_sub: "Ngõ ra tổ hợp 0 chu kỳ; cập nhật 68 FF theo posedge clock (có reset đồng bộ).",
+    kpi2_lbl: "Tập lệnh (cmd[2:0])",
+    kpi2_sub: "0:UPDATE · 1:PROP_MAX · 2:MAX_DIFF · 3:ZERO · 4:RESET · 5:EXP2_LUT (6..7 dự phòng).",
+    kpi3_lbl: "Trạng thái & Diện tích ASIC",
+    kpi3_sub: "Int32CmpUnit (~320 GE) + 68 DFF có reset (~475 GE) + Causal/LUT/MUX (~155 GE).",
+    kpi4_lbl: "Mặt nạ nhân quả (32 biến thể)",
+    kpi4_sub: "Chặn token tương lai k > colIdx bằng 32'h80000000; đường chéo k == colIdx giữ nguyên.",
+
+    toc_lbl: "Mục lục tài liệu đặc tả",
+    toc_01: "Vị trí biên Bắc SystolicArray",
+    toc_02: "Đặc tả chức năng chi tiết",
+    toc_03: "Giao diện chân CMP & Leaf",
+    toc_04: "Sơ đồ vi kiến trúc ASIC",
+    toc_05: "Mặt nạ nhân quả & Khối C1-C6",
+    toc_06: "Mô phỏng Bit-Exact (col 0..31)",
+    toc_07: "6 Cảnh báo DV & 15 Vector",
+
+    s1_title: "Vị trí biên Bắc SystolicArray 32x32 & Sự khác biệt Pipe có/không Reset",
+    s1_p1: "Trong <code>SystolicArray.scala:L23-L48, L79-L96</code>, dãy 32 khối <code>CMP[0..31]</code> được đặt thẳng hàng dọc <strong>biên Bắc (phía trên hàng 0)</strong> của lưới 32x32 <a href=\"pe.html\"><code>PE</code></a>, mỗi cột <code>c</code> gắn với đúng một bản thể <code>CMP[c]</code> có tham số biên dịch cố định <code>colIdx = c</code>. Trong pha nhân ma trận tính điểm chú ý hướng lên <code>S = Q * K^T</code> (<code>acc_ui = 0</code>), mỗi cột <code>c</code> tính trọn một hàng điểm chú ý cho token truy vấn thứ <code>c</code> và đẩy lần lượt 32 điểm số <code>S[c, k]</code> (<code>k = 0..31</code>) từ <code>PE[0, c].io_u_output</code> chảy lên <code>CMP[c].io_d_input_bits</code>.",
+    s1_p2: "Về mặt ranh giới đường ống đồng bộ trong <code>SystolicArray.scala</code>, kỹ sư <strong>ASIC DV</strong> cần phân biệt hai loại thanh ghi ống <code>Pipe</code> bao quanh <code>CMP[c]</code>: (1) chuỗi điều khiển ngang Tây -> Đông <code>CMP[0] -&gt; CMP[1] -&gt; ... -&gt; CMP[31]</code> dùng <strong><code>Pipe(cmp.io.out_ctrl)</code> CÓ chân <code>reset</code></strong> (<code>SystolicArray.scala:L47</code> ghi rõ: vì <code>CMP</code> có trạng thái nên cần reset tường minh); (2) hai đường dữ liệu dọc giữa <code>CMP[c]</code> và <code>PE[0, c]</code> (<code>cmp_in</code> đi lên và <code>cmp_out</code> đi xuống) dùng <code>pipe_no_reset</code>. Tương tự <code>PE</code>, bản thân <code>CMP</code> có độ trễ ngõ ra <strong>0 chu kỳ tổ hợp</strong> trên cả <code>io_d_output_*</code> lẫn <code>io_out_ctrl_*</code>, còn riêng bản thể biên phải <code>CMP_31.sv</code> bị CIRCT lược bỏ toàn bộ cổng <code>io_out_ctrl_*</code> không dùng tới.",
+    fig1_title: "Hình 1 · Vị trí 32 cột CMP[0..31] ở biên Bắc SystolicArray cùng ranh giới Pipe có reset và không reset",
+    svg1_leaf_sub: "Tổ hợp thuần ASIC · 0 FF",
+    svg1_east1: "Truyền sóng trễ 1 chu kỳ",
+    svg1_east2: "qua Pipe CÓ reset",
+    svg1_down_lbl: "S đã che / -max / 0 / LUT",
+    svg1_up_lbl: "Điểm S = Q*K^T từ PE[0,c]",
+    svg1_south: "Mỗi cột c xử lý trọn 1 truy vấn q=c trong pha FlashAttention-2",
+
+    /* ===== SECTION 02: DEEP FUNCTIONAL SPECIFICATION (>= 1,000 VIETNAMESE WORDS) ===== */
+    s2_func_title: "Đặc tả Chức năng Chi tiết cho ASIC DV (Functional Specification)",
+
+    f21_title: "Vai trò của cặp Int32CmpUnit & CMP trong chuỗi Online Softmax (FlashAttention-2)",
+    f21_p1: "Trong thuật toán FlashAttention-2 thuần INT8 trên kiến trúc <strong>LPU x FSA</strong>, điểm cốt lõi giúp tính hàm Softmax ổn định số học mà không bao giờ bị tràn số mũ là phải tìm chính xác giá trị cực đại từng hàng <code>row_max = max_k(S[q, k])</code> trước khi trừ <code>delta = S[q, k] - row_max &lt;= 0</code> và chuyển qua hàm mũ <code>2^x</code>. Nếu giao công việc tìm cực đại hàng và áp mặt nạ nhân quả cho CPU scalar RV32IMF hay bộ xử lý vector ngoài mảng, toàn bộ ma trận điểm chú ý 32x32 sẽ phải đổ ra SRAM rồi nạp ngược trở lại mảng systolic, làm tiêu tốn băng thông và phá vỡ tính cục bộ tại chỗ của <a href=\"pe.html\"><code>PE</code></a>.",
+    f21_p2: "Khối <code>1.3 Int32CmpUnit &amp; CMP</code> giải quyết triệt để bài toán này bằng cách đặt đúng <strong>32 đơn vị so sánh có trạng thái dọc biên trên của mảng systolic</strong>. Ngay khi 32 hàng điểm chú ý <code>S = Q * K^T</code> được <code>SystolicArray</code> cộng dồn hướng lên và chạm tới đỉnh mảng, từng cột <code>CMP[c]</code> đồng thời thực hiện bốn chức năng cốt lõi trên đúng luồng dữ liệu đang chảy qua: (1) áp <strong>mặt nạ nhân quả tự hồi quy (autoregressive causal mask)</strong> bằng cách thay thế tức thời mọi điểm chú ý của token tương lai <code>k &gt; colIdx</code> bằng giá trị nhỏ nhất 32-bit có dấu <code>32'h80000000 (-2.147.483.648)</code>; (2) cập nhật liên tục cực đại chạy của khối hiện tại vào thanh ghi <code>newMax[31:0]</code> bằng lõi tổ hợp <code>Int32CmpUnit</code>; (3) bơm phản hồi ngay lập tức dòng điểm chú ý đã được che mặt nạ trở ngược xuống cột <code>PE[0..31, c]</code> (restream) để đồng loạt chốt vào <code>expReg[31:0]</code> của 1.024 ô PE ở chu kỳ <code>2*rows + 1</code>; và (4) phát quảng bá ngược xuống mảng các hằng số cần thiết cho các pha tiếp theo gồm <code>-newMax</code> (cho phép trừ <code>EXP_ADD</code>), <code>oldMax - newMax</code> (cho hiệu chỉnh khối liên tiếp <code>PROP_MAX_DIFF</code>), hằng số <code>0</code> (mồi tổng hàng <code>RowSum</code> và GEMM), cùng chuỗi 16 điểm cắt Q8.24 của bảng <code>EXP2</code>.",
+    f21_p3: "Xét theo cấu trúc phân cấp RTL chuẩn ASIC, khối 1.3 được tách rõ thành hai mô-đun: mô-đun lá tổ hợp thuần <strong><code>Int32CmpUnit</code></strong> (12 dòng SystemVerilog trong <code>Int32CmpUnit.sv</code>, 0 flip-flop, ~320 GE) đảm nhận đúng hai phép toán số nguyên có dấu 32-bit là <code>max(a, b)</code> và <code>a - b</code>; và lớp vỏ tuần tự <strong><code>CMP</code></strong> (133 dòng SystemVerilog trong <code>CMP.sv</code>, 68 flip-flop có chân <code>reset</code> đồng bộ, ~950 GE/cột) quản lý bộ giải mã lệnh 3-bit, mặt nạ nhân quả theo cột <code>colIdx</code>, hai thanh ghi cực đại <code>oldMax / newMax</code>, bộ đếm 4-bit kèm bảng hằng <code>EXP2</code> 16 mục và bộ chọn ngõ ra ưu tiên 4 mức.",
+
+    f22_title: "Hạt nhân tổ hợp thuần ASIC Int32CmpUnit: Chia sẻ bộ trừ 32-bit và quy ước tràn cuộn",
+    f22_p1: "Mô-đun lá <code>Int32CmpUnit</code> (<code>Int32CmpUnit.sv:L2-L11</code>) chỉ có hai cổng vào 32-bit có dấu <code>io_in_a[31:0]</code>, <code>io_in_b[31:0]</code> và hai cổng ra 32-bit tổ hợp <code>io_out_max[31:0]</code>, <code>io_out_diff[31:0]</code>. Không có xung nhịp, không có reset, không chứa phần tử nhớ. Về ngữ nghĩa toán học trong SystemVerilog: <code>io_out_max = ($signed(io_in_a) &gt; $signed(io_in_b)) ? io_in_a : io_in_b</code> thực hiện so sánh lớn hơn nghiêm ngặt trên miền số nguyên bù hai 32-bit <code>[-2.147.483.648, +2.147.483.647]</code> (khi hai toán hạng bằng nhau <code>a == b</code>, bộ chọn lấy <code>io_in_b</code> nhưng giá trị kết quả hoàn toàn đồng nhất); trong khi <code>io_out_diff = io_in_a - io_in_b</code> tính hiệu 32-bit bù hai chuẩn.",
+    f22_p2: "Trên góc độ tổng hợp mạch <strong>ASIC Standard-Cell (Synopsys DC / Cadence Genus)</strong>, điểm tối ưu tuyệt vời của <code>Int32CmpUnit</code> là phép so sánh có dấu <code>$signed(a) &gt; $signed(b)</code> và phép trừ <code>a - b</code> có thể dùng chung duy nhất <strong>1 bộ trừ 32-bit Parallel Prefix (Kogge-Stone / Brent-Kung)</strong>. Cụ thể, sau khi tính <code>diff = a - b</code>, cờ tràn có dấu là <code>V = (a[31] ^ b[31]) &amp; (a[31] ^ diff[31])</code>, nên quan hệ <code>$signed(a) &gt; $signed(b)</code> rút gọn thành đúng biểu thức cổng đơn giản <code>~(diff[31] ^ V) &amp; (|diff)</code> — loại bỏ hoàn toàn một bộ so sánh 32-bit riêng rẽ và đưa tổng diện tích toàn khối <code>Int32CmpUnit</code> xuống chỉ còn ~320 cổng NAND2 tương đương (GE).",
+    f22_p3: "Điểm cảnh giác bắt buộc đối với đội <strong>DV</strong> là: phép trừ <code>io_out_diff = io_in_a - io_in_b</code> là phép trừ <strong>cuộn modulo 2^32 (two's-complement wrap-around), HOÀN TOÀN KHÔNG BÃO HÒA</strong>. Hệ quả trực tiếp ở hai tình huống biên quan trọng: (1) Khi toàn bộ hàng bị che bởi mặt nạ nhân quả hoặc chưa có dữ liệu cập nhật khiến <code>newMax = 32'h80000000 (-2^31)</code>, lệnh <code>PROP_MAX</code> đưa <code>a = 0, b = -2^31</code> vào <code>Int32CmpUnit</code> sẽ sinh ra <code>0 - (-2^31) = 32'h80000000</code> (vẫn là <code>INT32_MIN</code> do không có biểu diễn <code>+2^31</code> trong SInt32!); (2) Khi lệnh <code>PROP_MAX_DIFF</code> chạy lúc <code>oldMax = 32'h80000000</code> và <code>newMax = 100</code>, hiệu <code>-2^31 - 100</code> sẽ cuộn sang số dương lớn <code>32'h7FFFFF9C (+2.147.483.548)</code>. Mọi mô hình vàng UVM (Golden Reference Model) tuyệt đối phải cắt kết quả hiệu về 32-bit có dấu <code>signed'(a - b)</code> thay vì dùng kiểu số nguyên 64-bit hay bão hòa.",
+
+    f23_title: "Cơ chế mặt nạ nhân quả hằng hóa theo cột (32 biến thể CMP.sv .. CMP_31.sv)",
+    f23_p1: "Trong mô hình ngôn ngữ tự hồi quy như GPT-2, token truy vấn tại vị trí <code>q</code> chỉ được phép chú ý tới các token khóa <code>k &lt;= q</code> và phải che kín mọi token tương lai <code>k &gt; q</code> trước khi tính Softmax. Bên trong <code>CMP.scala:L49-L50</code>, cơ chế này được cài đặt cực kỳ gọn nhẹ thông qua tham số biên dịch Scala <code>colIdx: Int</code> (chạy từ <code>0</code> đến <code>31</code> tương ứng với 32 cột của mảng systolic): <code>isMasked = io_in_ctrl_bits_causal &amp;&amp; (io_in_ctrl_bits_causalCounter &gt; colIdx.U)</code>, và <code>d_input = Mux(isMasked, 32'h80000000, io_d_input_bits)</code>. Giá trị <code>causalCounter[7:0]</code> được <code>ExecutionPlan.scala:L88</code> tạo tự động bằng <code>timer - cycle</code> (đếm tuần tự <code>0, 1, 2, ..., 31</code> khớp chính xác chỉ số khóa <code>k</code> đang chảy lên tới đỉnh mảng) và truyền sóng ngang từ <code>CMP[0]</code> sang <code>CMP[31]</code> đồng bộ với độ trễ tam giác của sóng dữ liệu <code>S</code>.",
+    f23_p2: "Bởi vì <code>colIdx</code> là hằng số biết trước tại thời điểm sinh RTL, trình biên dịch CIRCT không sinh một mô-đun tham số hóa đơn lẻ mà sinh ra đúng <strong>32 tệp SystemVerilog chuyên biệt</strong> (<code>CMP.sv</code> cho <code>colIdx=0</code>, và <code>CMP_1.sv</code> đến <code>CMP_31.sv</code> cho <code>colIdx=1..31</code>), đồng thời hằng hóa phép so sánh <code>causalCounter &gt; colIdx</code> thành mạch rút gọn OR tối thiểu! Chẳng hạn: ở <code>CMP.sv (colIdx=0)</code>, điều kiện <code>k &gt; 0</code> rút gọn thành <code>|causalCounter[7:0]</code>; ở <code>CMP_1.sv (colIdx=1)</code>, <code>k &gt; 1</code> rút gọn thành <code>|causalCounter[7:1]</code>; ở <code>CMP_15.sv (colIdx=15)</code>, <code>k &gt; 15</code> rút gọn thành <code>|causalCounter[7:4]</code>; và ở <code>CMP_31.sv (colIdx=31)</code>, <code>k &gt; 31</code> chỉ còn đúng một cổng OR 3-ngõ <code>|causalCounter[7:5]</code> (tốn ~2 GE thay vì một bộ so sánh 8-bit!). Riêng ở <code>CMP_31.sv</code>, vì không còn cột nào phía Đông, toàn bộ 4 chân <code>io_out_ctrl_*</code> cũng được CIRCT cắt bỏ hoàn toàn.",
+    f23_p3: "Một nguyên tắc quan trọng cho đội DV khi kiểm thử mặt nạ nhân quả là phép so sánh mang tính <strong>lớn hơn nghiêm ngặt (<code>&gt;</code>)</strong>, KHÔNG phải lớn hơn hoặc bằng (<code>&gt;=</code>). Ngay trên đường chéo chính <code>causalCounter == colIdx</code> (token tự chú ý chính nó, <code>k == q</code>), <code>isMasked</code> luôn bằng <code>0</code> và điểm chú ý <code>io_d_input_bits</code> đi qua nguyên vẹn. Khi <code>causalCounter &gt;= colIdx + 1</code> và <code>causal == 1</code>, <code>d_input</code> bị ép về <code>32'h80000000</code> và giá trị bị ép này đồng thời được đưa vào <strong>cả hai đích</strong>: (a) ngõ vào <code>cmpUnit.io_in_a</code> để không bao giờ làm sai lệch <code>newMax</code>; và (b) ngõ ra <code>io_d_output_bits</code> trong lệnh <code>UPDATE (cmd=0)</code> để dòng điểm chú ý chảy ngược xuống cột <code>PE</code> cũng mang đúng giá trị <code>32'h80000000</code> (nhờ vậy ở bước <code>EXP_ADD</code> sau đó, <code>Int8MacUnit</code> bão hòa 32-bit xuống <code>INT32_MIN</code> và <code>EXP2</code> đưa xác suất token tương lai về đúng <code>0</code>).",
+
+    f24_title: "Phân tích đầy đủ 6 lệnh điều khiển (CmpControlCmd 0..5) và 2 mã dự phòng (6, 7)",
+    f24_p1: "Khối <code>CMP</code> nhận lệnh 3-bit <code>io_in_ctrl_bits_cmd[2:0]</code> được giải mã thành 6 chế độ vận hành chuẩn cộng thêm hành vi tường minh cho 2 mã dự phòng <code>6, 7</code>. Kỹ sư DV phải kiểm tra từng chi tiết cập nhật thanh ghi và ngõ ra dưới đây (đối chiếu từng dòng <code>CMP.sv:L67-L96, L120-L127</code>):",
+    f24_li1: "<strong><code>cmd = 3'h0 (UPDATE)</code> — Cập nhật cực đại &amp; Bơm lại điểm <code>S</code>:</strong> Đặt <code>cmpUnit.in_a = d_input</code> (đã qua mặt nạ nhân quả), <code>cmpUnit.in_b = newMax</code>. Xuất ngay <code>io_d_output_bits = d_input</code> với <code>io_d_output_valid = valid</code> để dẫn dòng điểm <code>S</code> đã che ngược xuống cột PE. Tại <code>posedge clock</code> (nếu <code>valid=1</code>): cập nhật <code>newMax &lt;= max(d_input, newMax)</code>; giữ nguyên <code>oldMax</code> và <code>exp2_counter_value</code>.",
+    f24_li2: "<strong><code>cmd = 3'h1 (PROP_MAX)</code> — Phát quảng bá <code>-newMax</code> &amp; Hệ quả phụ kẹp 0:</strong> Đặt <code>cmpUnit.in_a = 32'h0</code>, <code>cmpUnit.in_b = newMax</code>. Xuất tổ hợp <code>io_d_output_bits = 0 - newMax = -newMax</code> (cuộn 32b) với <code>io_d_output_valid = valid</code> để cột PE thực hiện phép trừ <code>S + (-max)</code> ở pha <code>EXP_ADD</code>. <strong>ĐẶC BIỆT LƯU Ý CHO DV:</strong> do <code>~_GEN_0</code> bằng <code>1</code> trong <code>CMP.sv:L90-L91</code>, tại cạnh lên xung nhịp <code>newMax</code> bị ghi thành <strong><code>max(0, newMax)</code></strong>! Nếu <code>newMax</code> ban đầu là số âm (ví dụ <code>-50</code>), chu kỳ 1 phát đúng <code>+50</code> rồi lập tức kẹp <code>newMax</code> lên <code>0</code>; mọi chu kỳ <code>PROP_MAX</code> kế tiếp sẽ chỉ còn phát <code>0</code>!",
+    f24_li3: "<strong><code>cmd = 3'h2 (PROP_MAX_DIFF)</code> — Tính hiệu cực đại liên khối &amp; Đồng bộ <code>oldMax / newMax</code>:</strong> Đặt <code>cmpUnit.in_a = oldMax</code>, <code>cmpUnit.in_b = newMax</code>. Xuất tổ hợp <code>io_d_output_bits = oldMax - newMax</code> (cuộn 32b) với <code>io_d_output_valid = valid</code> dùng để hiệu chỉnh hệ số Softmax giữa các khối K-tile liên tiếp. Tại <code>posedge clock</code> (nếu <code>valid=1</code>): <strong>cả hai</strong> thanh ghi <code>oldMax</code> và <code>newMax</code> cùng được cập nhật thành <code>max(oldMax, newMax)</code> để khóa cực đại toàn cục.",
+    f24_li4: "<strong><code>cmd = 3'h3 (PROP_ZERO)</code> — Phát hằng số <code>0</code> bảo toàn trạng thái:</strong> Cờ <code>_GEN_0 = 1</code> khóa không cho ghi <code>oldMax</code> và <code>newMax</code>; bộ đếm <code>exp2_counter_value</code> cũng giữ nguyên. Xuất <code>io_d_output_bits = 32'h0</code> với <code>io_d_output_valid = valid</code>. Dùng làm tổng riêng khởi đầu <code>C = 0</code> cho mọi phép GEMM hướng Nam và bước tính tổng hàng xác suất <code>RowSum</code>.",
+    f24_li5: "<strong><code>cmd = 3'h4 (RESET)</code> — Khởi tạo mềm hai thanh ghi cực đại:</strong> Là lệnh <strong>duy nhất</strong> kéo <code>io_d_output_valid = 0</code> ngay cả khi <code>io_in_ctrl_valid = 1</code> (lưu ý: <code>io_d_output_bits</code> vẫn mang giá trị tổ hợp <code>oldMax - newMax</code>!). Tại <code>posedge clock</code> (nếu <code>valid=1</code>): đặt <code>oldMax &lt;= 32'h80000000</code> và <code>newMax &lt;= 32'h80000000</code>, <strong>NHƯNG KHÔNG ĐẶT LẠI <code>exp2_counter_value</code></strong>!",
+    f24_li6: "<strong><code>cmd = 3'h5 (PROP_EXP2_INTERCEPTS)</code> — Phát chuỗi 16 điểm cắt Q8.24:</strong> Cờ <code>_GEN_0 = 1</code> giữ nguyên <code>oldMax</code> và <code>newMax</code>. Xuất <code>io_d_output_bits = _GEN[exp2_counter_value]</code> với <code>io_d_output_valid = valid</code>. Tại <code>posedge clock</code> (nếu <code>valid=1</code>): tăng bộ đếm <code>exp2_counter_value &lt;= exp2_counter_value + 4'h1</code> (tự cuộn từ <code>15 -&gt; 0</code>).",
+    f24_li7: "<strong><code>cmd = 3'h6, 3'h7</code> (Mã dự phòng chưa định nghĩa):</strong> Không phải là lệnh nghỉ (NOP)! Cả hai mã đẩy <code>cmpUnit.in_a = oldMax</code>, xuất <code>io_d_output_bits = oldMax - newMax</code> với <code>io_d_output_valid = valid</code>, giữ nguyên <code>oldMax</code> nhưng <strong>cập nhật <code>newMax &lt;= max(oldMax, newMax)</code></strong> (vì <code>~_GEN_0 == 1</code> và <code>cmd != 2</code>).",
+    f24_p2: "Khi <code>io_in_ctrl_valid = 0</code> (và <code>reset = 0</code>), toàn bộ ba thanh ghi <code>oldMax</code>, <code>newMax</code>, <code>exp2_counter_value</code> đều giữ nguyên trạng thái và <code>io_d_output_valid = 0</code>, nhưng bộ chọn ngõ ra <code>io_d_output_bits</code> vẫn tiếp tục tính toán tổ hợp theo <code>cmd</code> và các cổng vào hiện tại.",
+
+    f25_title: "Tổ chức 68 Flip-Flops có Reset đồng bộ & Bảng hằng EXP2 Q8.24 16 mục",
+    f25_p1: "Trái ngược hoàn toàn với <code>PE</code> (49 FF không có chân reset), <code>CMP</code> được trang bị chân <strong><code>reset</code> đồng bộ mức cao</strong> (<code>if (reset)</code> tại <code>CMP.sv:L74-L78</code>) tác động lên toàn bộ <strong>68 Flip-Flops</strong> nội bộ: 32 FF cho <code>oldMax</code> (reset về <code>32'h80000000</code>), 32 FF cho <code>newMax</code> (reset về <code>32'h80000000</code>) và 4 FF cho <code>exp2_counter_value</code> (reset về <code>4'h0</code>). Toàn mảng 32 cột <code>CMP</code> chỉ tiêu tốn tổng cộng <code>32 * 68 = 2.176</code> Flip-Flops có reset (chỉ bằng ~4% số FF của lưới PE), nên chi phí cây phân phối reset trên ASIC gần như không đáng kể nhưng lại mang lại trạng thái khởi động hoàn toàn xác định không dính X.",
+    f25_p2: "Bảng hằng 16 mục <code>_GEN[0..15]</code> trong <code>CMP.sv:L64</code> chứa 16 giá trị điểm cắt Q8.24 cho 16 mảnh hàm mũ <code>2^x</code> trên miền <code>[-16, 0]</code> sinh từ <code>Int8ArithmeticImpl.scala:L216-L239</code>. Công thức chính xác cho từng mục <code>k = 0..15</code> là <code>_GEN[k] = (2^(k + 8)) | k</code> (4 bit thấp đóng gói chỉ số mảnh <code>k</code> với sai số lượng tử nhỏ hơn <code>15 * 2^-24</code>): từ <code>k=0 -&gt; 32'h00000100 (256)</code>, <code>k=1 -&gt; 32'h00000201 (513)</code>, ..., đến <code>k=15 -&gt; 32'h0080000F (8.388.623)</code>. Trên ASIC Standard-Cell, vì 20 bit cao là tín hiệu một-nóng (one-hot) dịch từ <code>1 &lt;&lt; (k + 8)</code> và 4 bit thấp chính là <code>k</code> (còn các bit <code>[31:24]</code> và <code>[7:4]</code> luôn bằng <code>0</code>!), công cụ tổng hợp DC/Genus rút gọn toàn bộ bảng 16x32-bit thành đúng 1 bộ giải mã 4-sang-16 (~55 GE), hoàn toàn không tốn RAM hay ROM cứng!",
+    f25_p3: "Một lưu ý kiến trúc quan trọng giữa biến thể INT8 và FP16: trong <code>AttentionScoreExecPlan:L282</code>, bộ điều khiển vẫn phát đủ 16 chu kỳ lệnh <code>PROP_EXP2_INTERCEPTS (cmd=5)</code> để giữ thống nhất khung lịch trình (đồng thời đảm bảo bộ đếm <code>exp2_counter_value</code> xoay trọn 16 nhịp quay về đúng <code>0</code>), mặc dù ở cấu hình INT8 Alpha khối <code>Int8MacUnit</code> đã tự tính trọn vẹn 16 mảnh <code>EXP2</code> bằng mạch dịch-cộng 9-bit nội bộ mà không cần đọc điểm cắt từ <code>CMP</code>. Tuy nhiên, trong kiểm chứng đơn vị khối <code>CMP</code>, UVM Scoreboard vẫn phải đối chiếu bit-exact cả 16 từ <code>_GEN[0..15]</code> và cơ chế cuộn bộ đếm <code>15 -&gt; 0</code>.",
+
+    f26_title: "Tương tác với PE trong chu trình AttentionScoreExecPlan và hệ quả của hai nhịp PROP_MAX",
+    f26_p1: "Trong <code>AttentionScoreExecPlan</code> (<code>ExecutionPlan.scala:L222-L295</code>) cho một khối 32x32 INT8, mỗi <code>CMP[c]</code> trải qua chuỗi 6 pha kế tiếp nhau (xem Hình 3, Tuyến B): (1) Chu kỳ <code>0</code> phát <code>RESET (cmd=4)</code> đưa <code>oldMax/newMax</code> về <code>INT32_MIN</code>; (2) Chu kỳ <code>33..64</code> phát 32 nhịp <code>UPDATE (cmd=0)</code> kèm <code>causalCounter = 0..31</code> để che mặt nạ nhân quả, tìm cực đại hàng <code>newMax</code> và bơm lại 32 điểm <code>S</code> đã che xuống cột PE (đúng chu kỳ <code>65</code> toàn bộ 32 hàng chạm tới đích và PE chốt bằng <code>load_reg_ui</code>); (3) Chu kỳ <code>65</code> phát <code>PROP_MAX #1</code> đưa <code>-newMax</code> xuống hàng 0 của PE cho bước <code>EXP_ADD</code>; (4) Chu kỳ <code>66</code> phát <code>PROP_MAX #2</code> (ở INT8 thay thế cho <code>PROP_MAX_DIFF</code> của FP16); (5) Chu kỳ <code>67..82</code> phát 16 nhịp <code>PROP_EXP2_INTERCEPTS</code> đẩy bảng <code>_GEN[0..15]</code> và quay <code>exp2_counter</code> về <code>0</code>; (6) Chu kỳ <code>83</code> phát <code>PROP_ZERO</code> cấp mồi <code>C = 0</code> cho bước cộng tổng hàng <code>RowSum</code>.",
+    f26_p2: "Kỹ sư DV cần đặc biệt chú ý hiện tượng ở bước (3) -> (4) khi toàn bộ điểm <code>S[c, k]</code> của một hàng đều âm (<code>newMax &lt; 0</code>): nhịp <code>PROP_MAX #1</code> tại chu kỳ <code>65</code> xuất đúng giá trị dương <code>-newMax</code> chảy xuống cột PE phục vụ phép <code>EXP_ADD</code>, nhưng cạnh lên cuối chu kỳ <code>65</code> sẽ kẹp <code>newMax</code> về <code>0</code> (do <code>max(0, newMax) = 0</code>). Nhịp <code>PROP_MAX #2</code> ở chu kỳ <code>66</code> vì thế sẽ xuất <code>0</code> (bản thân nhịp thứ hai này đi qua cột PE lúc <code>EXP_S1</code> đang chạy nên PE không sử dụng giá trị trên <code>io_u_input</code>, nhưng mô hình tham chiếu DV cấp khối <code>CMP</code> bắt buộc phải dự đoán chính xác sự thay đổi <code>newMax &lt;= 0</code> này!).",
+
+    f27_title: "Định thời ASIC, diện tích Standard-Cell (~950 GE/cột) và tiêu chí ký duyệt DV",
+    f27_p1: "Trong phân tích thời gian tĩnh ASIC (<code>PrimeTime / Tempus</code>), đường tới hạn dài nhất trong <code>CMP</code> xuất hiện ở lệnh <code>UPDATE (cmd=0)</code>: từ thanh ghi <code>Pipe FF</code> biên dưới (<code>io_d_input_bits</code>) -> cổng mặt nạ nhân quả <code>C2</code> (1 cổng MUX 2:1) -> bộ chọn <code>MUX-A</code> (<code>C3</code>) -> bộ trừ/so sánh 32-bit <code>Int32CmpUnit</code> -> chốt vào <code>newMax</code> (hoặc đi tiếp qua <code>C6</code> ra <code>Pipe FF</code> ngoài ở lệnh <code>PROP_MAX_DIFF</code>). Độ sâu logic tổ hợp chỉ tương đương một bộ trừ 32-bit kèm 3 tầng MUX, dễ dàng đạt tần số hàng GHz trên các tiến trình 28nm/12nm/7nm. Tổng diện tích ước lượng cho 1 cột <code>CMP</code> là <strong>~950 GE</strong> (~320 GE <code>Int32CmpUnit</code> + ~475 GE cho 68 DFF có reset + ~155 GE cho <code>C1/C2/C5/C6</code>), tức toàn bộ dãy 32 cột chỉ chiếm <strong>~30,4 kGE</strong> (nhỏ hơn 1,8% so với 1,71 MGE của lưới 1.024 PE).",
+    f27_p2: "Để ký duyệt ASIC DV Signoff cho khối <code>1.3 Int32CmpUnit &amp; CMP</code>, bộ kiểm chứng UVM và Formal cần hoàn tất bốn mục tiêu: (1) kiểm tra độc lập 100% biên số học <code>Int32CmpUnit</code> gồm <code>INT32_MIN</code>, <code>INT32_MAX</code>, bằng nhau <code>a == b</code> và tràn cuộn hiệu 32-bit; (2) chạy hồi quy tham số hóa trên cả <strong>32 biến thể <code>colIdx = 0..31</code></strong> (đặc biệt đường chéo <code>causalCounter == colIdx</code> vs <code>colIdx + 1</code> và kiểm tra lược cổng <code>io_out_ctrl</code> ở <code>CMP_31</code>); (3) bao phủ đầy đủ tất cả 8 mã lệnh <code>0..7</code> kể cả bẫy kẹp <code>newMax</code> ở <code>PROP_MAX</code>, bẫy <code>cmd=4</code> không xóa <code>exp2_counter</code> và hành vi mã dự phòng <code>6, 7</code>; và (4) xác minh Formal LEC (<code>Formality / Conformal</code>) khớp 100% giữa RTL hành vi thuần và netlist Standard Cell.",
+
+    ft_name: "Tên lệnh (CmpControlCmd)",
+
+    s3_title: "Giao diện chân tín hiệu: CMP (13 cổng) & Int32CmpUnit (4 cổng)",
+    s3_desc: "Tất cả cổng Verilog trong <code>CMP.sv:L46-L60</code> và <code>Int32CmpUnit.sv:L2-L7</code> được liệt kê đầy đủ bên dưới. Lưu ý: chân <code>io_d_input_valid</code> bị CIRCT lược bỏ (dùng chung <code>io_in_ctrl_valid</code>), và riêng <code>CMP_31.sv</code> lược bỏ nhóm 4 chân <code>io_out_ctrl_*</code>.",
+    s3_sub_cmp: "3.1 · Giao diện cổng của mô-đun CMP (CMP.sv / CMP_1..30.sv; CMP_31.sv bỏ io_out_ctrl_*)",
+    s3_sub_leaf: "3.2 · Giao diện cổng của mô-đun lá Int32CmpUnit (Int32CmpUnit.sv, 0 chu kỳ)",
+    th_port: "Tên cổng RTL",
+    th_dir: "Chiều",
+    th_width: "Độ rộng",
+    th_timing: "Định thời",
+    th_func: "Mô tả chức năng & Kết nối hệ thống",
+    p_clkrst: "Xung nhịp hệ thống và tín hiệu <strong>reset đồng bộ mức cao</strong> đặt <code>oldMax/newMax &lt;= 32'h80000000</code>, <code>exp2_counter &lt;= 4'h0</code>.",
+    p_din: "Điểm chú ý 32-bit có dấu từ <code>PE[0, c].io_u_output</code> (qua <code>pipe_no_reset</code>). Qua mặt nạ <code>C2</code> trước khi vào <code>cmpUnit</code>.",
+    p_dout_v: "Cờ hợp lệ ngõ ra 0-chu kỳ: <code>io_in_ctrl_valid &amp; (cmd != 3'h4)</code>. Chỉ lệnh <code>RESET (4)</code> tắt cờ này khi <code>valid=1</code>.",
+    p_dout_b: "Dữ liệu 32-bit đẩy xuống <code>PE[0, c].io_u_input</code> (qua <code>pipe_no_reset</code>): <code>0</code>, <code>LUT[cnt]</code>, <code>d_input</code> hoặc <code>out_diff</code>.",
+    p_ctrl_v: "Cờ hiệu lực tổng (<code>fire</code>). Khóa/mở cập nhật <code>oldMax</code>, <code>newMax</code>, <code>exp2_counter</code> và <code>io_d_output_valid</code>.",
+    p_ctrl_cmd: "Mã lệnh 3-bit <code>CmpControlCmd</code>: <code>0=UPDATE</code>, <code>1=PROP_MAX</code>, <code>2=PROP_MAX_DIFF</code>, <code>3=PROP_ZERO</code>, <code>4=RESET</code>, <code>5=PROP_EXP2_INT</code> (<code>6,7</code> dự phòng).",
+    p_ctrl_caus: "Bật mặt nạ nhân quả tự hồi quy (<code>1</code> = kích hoạt so sánh <code>causalCounter &gt; colIdx</code>).",
+    p_ctrl_ccnt: "Bộ đếm vị trí token khóa <code>k</code> (8-bit không dấu <code>0..255</code>) so sánh nghiêm ngặt <code>&gt; colIdx</code>.",
+    p_out_ctrl: "Truyền thẳng 0-chu kỳ từ <code>io_in_ctrl_*</code> ra <code>Pipe (có reset)</code> tới <code>CMP[c+1]</code>. <strong>Không tồn tại trên <code>CMP_31.sv</code>.</strong>",
+    pl_a: "Toán hạng A 32-bit có dấu: chọn từ <code>d_input</code> (<code>cmd=0</code>), <code>32'h0</code> (<code>cmd=1</code>), hoặc <code>oldMax</code> (các lệnh còn lại).",
+    pl_b: "Toán hạng B 32-bit có dấu: luôn nối cố định với thanh ghi <code>newMax[31:0]</code>.",
+    pl_max: "Cực đại có dấu 32-bit: <code>($signed(a) &gt; $signed(b)) ? a : b</code> (0 chu kỳ tổ hợp).",
+    pl_diff: "Hiệu bù hai 32-bit <code>(a - b)[31:0]</code> cuộn 32-bit không bão hòa (dùng cho <code>-newMax</code> và <code>oldMax - newMax</code>).",
+
+    s4_title: "Sơ đồ Vi kiến trúc ASIC Standard-Cell của CMP & Int32CmpUnit (C1 -- C6)",
+    s4_desc: "Sơ đồ dưới đây mô tả chi tiết 6 khối con <code>C1..C6</code> cùng mô-đun lá <code>Int32CmpUnit</code> bên trong <code>CMP[colIdx]</code>. Nhấp vào các nút lệnh <code>0..5</code> để lọc tuyến dữ liệu và thanh ghi đang hoạt động.",
+    fig2_title: "Hình 2 · Vi kiến trúc ASIC Standard-Cell tương tác của CMP & Int32CmpUnit (C1 -- C6)",
+    mode_all: "Tất cả tuyến",
+
+    s5_title: "Mặt nạ nhân quả hằng hóa, Giản đồ thời gian & Chi tiết RTL (C1 -> C6)",
+    fig3_title: "Hình 3 · Mặt nạ nhân quả hằng hóa 32 cột (A) và Chuỗi lệnh CMP trong AttentionScoreExecPlan (B)",
+    c1_title: "Bộ giải mã lệnh 3-bit & Truyền thẳng điều khiển 0 chu kỳ",
+    c1_desc: "Tạo các cờ chế độ và tín hiệu khóa giữ cực đại <code>_GEN_0 = (cmd==3) | (cmd==5)</code>, đồng thời truyền thẳng 13 bit <code>io_in_ctrl</code> sang <code>io_out_ctrl</code> (trừ <code>CMP_31.sv</code>).",
+    c2_title: "Cổng mặt nạ nhân quả hằng hóa theo cột (colIdx = 0..31)",
+    c2_desc: "So sánh nghiêm ngặt <code>causalCounter &gt; colIdx</code> khi <code>causal=1</code> để thay thế điểm token tương lai bằng <code>32'h80000000</code>. CIRCT rút gọn thành phép OR ít bit cho mỗi cột <code>CMP_0..CMP_31</code>.",
+    c3_title: "Hạt nhân tổ hợp Int32CmpUnit & Bộ chọn đầu vào MUX-A",
+    c3_desc: "Gồm bộ chọn 3:1 cấp <code>io_in_a</code> (<code>d_input</code> / <code>0</code> / <code>oldMax</code>) và mô-đun lá <code>Int32CmpUnit</code> dùng chung một bộ trừ 32-bit để xuất cả <code>out_max</code> và <code>out_diff</code> (cuộn 32-bit, không bão hòa).",
+    c4_title: "Cặp thanh ghi cực đại có reset đồng bộ (oldMax & newMax)",
+    c4_desc: "64 Flip-Flops reset về <code>32'h80000000</code> khi <code>reset=1</code> hoặc <code>cmd=4</code>. Lưu ý <code>newMax</code> luôn cập nhật thành <code>out_max</code> với mọi lệnh có <code>~_GEN_0</code> (bao gồm cả <code>PROP_MAX</code> và mã dự phòng <code>6, 7</code>!), trong khi <code>oldMax</code> chỉ cập nhật khi <code>cmd == 2</code>.",
+    c5_title: "Bộ đếm 4-bit EXP2 (chỉ reset phần cứng) & Bảng hằng 16x32b Q8.24",
+    c5_desc: "Tăng <code>exp2_counter_value</code> từ <code>0..15</code> rồi tự cuộn về <code>0</code> khi <code>valid &amp; cmd==5</code> để đọc bảng hằng <code>_GEN[k] = (2^(k+8)) | k</code>. Chú ý lệnh mềm <code>cmd=4</code> KHÔNG đặt lại bộ đếm này.",
+    c6_title: "Bộ chọn ngõ ra ưu tiên 4 mức & Cổng hiệu lực d_output_valid",
+    c6_desc: "Chỉ lệnh <code>RESET (4)</code> tắt <code>io_d_output_valid</code> khi <code>valid=1</code>. Đường dữ liệu <code>io_d_output_bits</code> chọn theo thứ tự <code>PROP_ZERO &gt; PROP_EXP2 &gt; UPDATE &gt; out_diff</code> và không bị cổng hóa bởi <code>valid</code>.",
+
+    s6_title: "Bộ mô phỏng Trạng thái Bit-Exact cho CMP[0..31] & Int32CmpUnit (Có Step Clock)",
+    s6_desc: "Chọn chỉ số cột <code>colIdx (0..31)</code>, chỉnh 3 thanh ghi hiện tại, lệnh <code>cmd (0..7)</code>, mặt nạ nhân quả và dữ liệu vào <code>io_d_input_bits</code> để kiểm tra đồng thời <strong>ngõ ra tổ hợp ở chu kỳ T</strong> và <strong>trạng thái kế tiếp ở T+1</strong>. Nhấn <strong>Bước xung nhịp</strong> để chạy liên tiếp nhiều chu kỳ FlashAttention-2.",
+    sim_h_state: "1. Biến thể cột colIdx & Trạng thái 3 thanh ghi hiện tại (Chu kỳ T)",
+    sim_h_in: "2. Lệnh CmpControl, Mặt nạ nhân quả, Dữ liệu vào & Reset phần cứng",
+    sim_h_out: "3. Ngõ ra tổ hợp 0-chu kỳ (Lấy mẫu tại chu kỳ T, TRƯỚC posedge clock)",
+    sim_h_next: "4. Trạng thái 68 FF kế tiếp sau cạnh lên xung nhịp (Chu kỳ T+1)",
+    btn_step: "Bước xung nhịp (posedge clock)",
+    btn_hwrst: "Kích Hardware Reset",
+
+    s7_title: "6 Cảnh báo DV ASIC Quan trọng & 15 Bộ Test Vector Chuẩn (C01 -- C15)",
+    dv1_title: "[PROP_MAX SIDE EFFECT] CẢNH BÁO DV #1 · Lệnh PROP_MAX (cmd=1) tự kẹp newMax <= max(0, newMax)!",
+    dv1_body: "Tại <code>CMP.sv:L90-L91</code>, vì <code>_GEN_0 = (cmd==3)|(cmd==5) = 0</code> khi <code>cmd=1</code>, nên sau khi xuất <code>0 - newMax</code> ở chu kỳ T, thanh ghi <code>newMax</code> bị ghi thành <code>max(0, newMax)</code> ở cạnh lên! Nếu mọi điểm hàng đều âm (ví dụ <code>newMax = -50</code>, xem <code>C08</code>), nhịp <code>PROP_MAX</code> thứ nhất phát đúng <code>+50</code> rồi kẹp <code>newMax &lt;= 0</code>, khiến nhịp <code>PROP_MAX</code> thứ hai chỉ còn phát <code>0</code>!",
+    dv2_title: "[SOFT vs HARD RESET] CẢNH BÁO DV #2 · Lệnh mềm RESET (cmd=4) KHÔNG xóa exp2_counter_value!",
+    dv2_body: "Theo <code>CMP.sv:L74-L95</code>, chỉ tín hiệu phần cứng <code>reset = 1</code> mới đặt lại <code>exp2_counter_value &lt;= 4'h0</code>. Lệnh mềm <code>cmd = 4 (RESET)</code> chỉ xóa <code>oldMax</code> và <code>newMax</code> về <code>32'h80000000</code>, còn <code>exp2_counter_value</code> <strong>giữ nguyên</strong> (xem <code>C13</code>). Nếu bài test chạy <code>cmd=5</code> số chu kỳ không phải bội của 16 mà không kéo hardware <code>reset</code>, đợt <code>EXP2</code> tiếp theo sẽ đọc lệch chỉ số bảng hằng!",
+    dv3_title: "[32b WRAP-AROUND] CẢNH BÁO DV #3 · Int32CmpUnit.io_out_diff cuộn 32-bit, không bão hòa",
+    dv3_body: "<code>io_out_diff = io_in_a - io_in_b</code> là phép trừ bù hai 32-bit chuẩn. Hai điểm biên DV bắt buộc: (1) <code>PROP_MAX</code> khi <code>newMax = 32'h80000000</code> (hàng bị che hoàn toàn) cho ra <code>0 - (-2^31) = 32'h80000000</code> (vẫn âm, xem <code>C09</code>); (2) <code>PROP_MAX_DIFF</code> khi <code>oldMax = 32'h80000000, newMax = 100</code> cuộn thành số dương <code>+2.147.483.548 (0x7FFFFF9C)</code> (xem <code>C11</code>).",
+    dv4_title: "[32 VARIANTS & DIAGONAL] CẢNH BÁO DV #4 · 32 tệp CMP_0..31 khác nhau & Biên đường chéo '>'",
+    dv4_body: "Vì <code>colIdx</code> được hằng hóa khi sinh RTL, DV phải hồi quy đủ các biến thể <code>CMP.sv</code> .. <code>CMP_31.sv</code> (lưu ý <code>CMP_31.sv</code> không có cổng <code>io_out_ctrl_*</code>). Phép mặt nạ nhân quả dùng dấu <strong>lớn hơn nghiêm ngặt (<code>causalCounter &gt; colIdx</code>)</strong>: tại đường chéo <code>k == colIdx</code> dữ liệu <strong>KHÔNG bị che</strong> (xem <code>C03, C05</code>); từ <code>k == colIdx + 1</code> trở đi bị ép về <code>32'h80000000</code> trên cả <code>cmpUnit</code> lẫn <code>io_d_output_bits</code> (xem <code>C04, C06</code>).",
+    dv5_title: "[TIMING & VALID] CẢNH BÁO DV #5 · Ngõ ra 0-chu kỳ, Pipe Ctrl có Reset & Bits không cổng hóa",
+    dv5_body: "Mọi cổng ra của <code>CMP</code> là tổ hợp 0-chu kỳ; thanh ghi <code>Pipe</code> nằm ngoài trong <code>SystolicArray</code> (lưu ý <code>out_ctrl</code> dùng <code>Pipe</code> CÓ reset, còn <code>d_input/d_output</code> dùng <code>pipe_no_reset</code>). Khi <code>cmd=4 (RESET)</code> hoặc <code>io_in_ctrl_valid=0</code>, <code>io_d_output_valid = 0</code> nhưng <code>io_d_output_bits</code> vẫn mang giá trị tổ hợp <code>oldMax - newMax</code> (xem <code>C13</code>).",
+    dv6_title: "[RESERVED OPCODES] CẢNH BÁO DV #6 · Mã dự phòng cmd = 6, 7 KHÔNG phải NOP!",
+    dv6_body: "Khi kiểm thử ngẫu nhiên phát <code>cmd = 3'h6</code> hoặc <code>3'h7</code> (với <code>valid=1</code>), khối <code>CMP</code> vẫn bật <code>io_d_output_valid = 1</code>, xuất <code>oldMax - newMax</code>, giữ <code>oldMax</code> và <strong>cập nhật <code>newMax &lt;= max(oldMax, newMax)</code></strong> (xem <code>C15</code>). Scoreboard phải mô phỏng chính xác nhánh <code>else</code> này.",
+
+    vec_title: "15 Bộ Test Vector Chuẩn cho ASIC DV của Int32CmpUnit & CMP (Bit-Exact CMP.sv)",
+    v_th_case: "Kịch bản kiểm chứng",
+    v01: "UPDATE (cmd=0) bình thường: 500 > INT32_MIN, restream 500",
+    v02: "UPDATE (cmd=0) nhỏ hơn: 120 < 500 -> giữ newMax=500, restream 120",
+    v03: "Đường chéo nhân quả col=5, cCnt=5 (5 == 5 -> KHÔNG che!)",
+    v04: "Token tương lai col=5, cCnt=6 (6 > 5 -> CHE thành INT32_MIN)",
+    v05: "Đường chéo cột cuối CMP_31 (col=31, cCnt=31 -> KHÔNG che)",
+    v06: "Token tương lai cột cuối CMP_31 (col=31, cCnt=32 -> CHE)",
+    v07: "PROP_MAX (cmd=1) khi newMax dương (+500 -> xuất -500)",
+    v08: "PROP_MAX (cmd=1) khi newMax ÂM (-50 -> xuất +50, KẸP newMax <= 0!)",
+    v09: "PROP_MAX (cmd=1) tràn cuộn INT32_MIN -> xuất INT32_MIN, kẹp newMax <= 0",
+    v10: "PROP_MAX_DIFF (cmd=2) thường: 300 - 500 = -200, đồng bộ cả 2 về 500",
+    v11: "PROP_MAX_DIFF (cmd=2) tràn cuộn: INT32_MIN - 100 = +2147483548",
+    v12: "PROP_ZERO (cmd=3): xuất (1, 0), giữ nguyên cả 3 thanh ghi",
+    v13: "RESET mềm (cmd=4): valid=0, old/new <= INT32_MIN, exp2Cnt GIỮ 7!",
+    v14: "PROP_EXP2_INT (cmd=5) mục cuối cnt=15 -> 0x0080000F, cuộn cnt 15->0",
+    v15: "Mã dự phòng cmd=6: xuất old-new (+400), giữ old=600, cập nhật new<=600",
+
+    link_pe_t: "Liên kết khối lân cận · Khối 1.2 PE (Processing Element)",
+    link_pe_p: "Xem cách cột <code>PE[0..31, c]</code> đẩy điểm chú ý <code>S = Q*K^T</code> lên <code>CMP[c]</code> và nhận lại dòng điểm đã che mặt nạ cùng <code>-row_max</code> qua <code>io_u_input_bits</code> tại <a href=\"pe.html\"><strong>Đặc tả 1.2 PE</strong></a>."
+  },
+
+  en: {
+    _doc_title: "Int32CmpUnit & CMP -- ASIC Hardware Architecture & DV Specification (Alpha)",
+    crumb_tier: "Tier 1 · Leaf Units",
+    hero_kicker: "TIER 1 · BLOCK 1.3 · ASIC FUNCTIONAL & MICRO-ARCHITECTURE SPECIFICATION FOR DV",
+    hero_lead: "<code>Int32CmpUnit &amp; CMP</code> forms the <strong>32-column top-edge row-maximum comparator and causal-mask strip</strong> along the North edge of the 32x32 <code>SystolicArray</code> (one compiled instance <code>CMP[0..31]</code> per query column <code>colIdx = 0..31</code>). Unlike reset-free <code>PE</code>, each <code>CMP</code> has <strong>68 synchronously resettable Flip-Flops</strong> (<code>oldMax[31:0]</code>, <code>newMax[31:0]</code>, <code>exp2_counter_value[3:0]</code>), an embedded pure-ASIC leaf <code>Int32CmpUnit</code> (~320 GE), constant-folded causal masking (<code>k &gt; colIdx</code>), and a 16-entry Q8.24 intercept LUT (~950 GE/col, ~30.4 kGE total).",
+    tag_state: "68 FFs (SYNC RESET) · 0-CYCLE COMB OUTPUTS",
+    kpi1_lbl: "Timing & Reset",
+    kpi1_val: "0-cyc Out / Sync RST",
+    kpi1_sub: "0-cycle combinational outputs; 68 FFs with active-high synchronous reset.",
+    kpi2_lbl: "Command Set (cmd[2:0])",
+    kpi2_sub: "0:UPDATE · 1:PROP_MAX · 2:MAX_DIFF · 3:ZERO · 4:RESET · 5:EXP2_LUT (6..7 res).",
+    kpi3_lbl: "State & ASIC Area",
+    kpi3_sub: "Int32CmpUnit (~320 GE) + 68 reset FFs (~475 GE) + Causal/LUT/MUX (~155 GE).",
+    kpi4_lbl: "Causal Mask (32 Variants)",
+    kpi4_sub: "Masks future tokens k > colIdx to 32'h80000000; diagonal k == colIdx passes.",
+
+    toc_lbl: "Specification Contents",
+    toc_01: "North-Edge Array Context",
+    toc_02: "Functional Specification",
+    toc_03: "CMP & Leaf Port Pinout",
+    toc_04: "ASIC Micro-Architecture",
+    toc_05: "Causal Mask & C1-C6 RTL",
+    toc_06: "Bit-Exact Sim (col 0..31)",
+    toc_07: "6 DV Alerts & 15 Vectors",
+
+    s1_title: "North-Edge SystolicArray Context & Resettable vs. Non-Resettable Pipe Boundary",
+    s1_p1: "In <code>SystolicArray.scala:L23-L48, L79-L96</code>, 32 <code>CMP[0..31]</code> modules sit directly across the <strong>North (top) edge</strong> above Row 0 of the 32x32 <a href=\"pe.html\"><code>PE</code></a> mesh, with compile-time index <code>colIdx = 0..31</code>. During upward <code>S = Q * K^T</code> accumulation (<code>acc_ui = 0</code>), column <code>c</code> streams all 32 key scores <code>S[c, k]</code> vertically from <code>PE[0, c].io_u_output</code> into <code>CMP[c].io_d_input_bits</code>.",
+    s1_p2: "For <strong>ASIC DV</strong>, distinguish the two external <code>Pipe</code> types around <code>CMP[c]</code>: (1) the West-to-East control chain <code>CMP[0] -&gt; ... -&gt; CMP[31]</code> uses <strong>resettable <code>Pipe(cmp.io.out_ctrl)</code></strong> (<code>SystolicArray.scala:L47</code>); (2) vertical data links to/from <code>PE[0, c]</code> use <code>pipe_no_reset</code>. Inside <code>CMP</code> itself, both <code>io_d_output_*</code> and <code>io_out_ctrl_*</code> are <strong>0-cycle combinational</strong>, and <code>CMP_31.sv</code> prunes all unused <code>io_out_ctrl_*</code> ports.",
+    fig1_title: "Figure 1 · 32x CMP[0..31] Top-Edge Strip Above SystolicArray With Resettable & Non-Resettable Pipes",
+    svg1_leaf_sub: "Pure ASIC Comb · 0 FFs",
+    svg1_east1: "1-cycle control hop",
+    svg1_east2: "via resettable Pipe",
+    svg1_down_lbl: "Masked S / -max / 0 / LUT",
+    svg1_up_lbl: "S = Q*K^T from PE[0,c]",
+    svg1_south: "Each column c tracks one query row q=c across FlashAttention-2",
+
+    s2_func_title: "Detailed Functional Specification for ASIC DV",
+
+    f21_title: "Role of Int32CmpUnit & CMP in Online FlashAttention-2 Softmax",
+    f21_p1: "Numerically stable FlashAttention-2 Softmax requires finding each query row's maximum score <code>row_max = max_k(S[q, k])</code> and masking future tokens before subtracting <code>S - row_max</code> and evaluating <code>2^x</code>. Placing 32 stateful <code>CMP</code> columns directly along the top edge of the 32x32 array performs masking, row-max tracking, and score restreaming strictly in-flight with zero external SRAM traffic.",
+    f21_p2: "Each <code>CMP[c]</code> performs four in-flight tasks per Attention tile: (1) causal masking of future keys <code>k &gt; colIdx</code> to <code>32'h80000000</code>; (2) running 32-bit signed maximum reduction into <code>newMax[31:0]</code>; (3) immediate restreaming of masked scores back down column <code>c</code> for parallel <code>PE</code> capture (<code>load_reg_ui</code>); and (4) broadcasting <code>-newMax</code> (<code>EXP_ADD</code>), <code>oldMax - newMax</code> (<code>PROP_MAX_DIFF</code>), <code>0</code> (<code>PROP_ZERO</code>), and 16 Q8.24 intercepts (<code>PROP_EXP2_INTERCEPTS</code>).",
+    f21_p3: "Architecturally, Block 1.3 splits cleanly into the pure combinational leaf <strong><code>Int32CmpUnit</code></strong> (12 LOC, 0 FFs, ~320 GE) and the stateful wrapper <strong><code>CMP</code></strong> (133 LOC, 68 resettable FFs, ~950 GE/col).",
+
+    f22_title: "Pure-ASIC Leaf Int32CmpUnit: Shared 32-Bit Subtractor & Wrap-Around Semantics",
+    f22_p1: "<code>Int32CmpUnit</code> (<code>Int32CmpUnit.sv:L2-L11</code>) computes <code>io_out_max = ($signed(a) &gt; $signed(b)) ? a : b</code> and <code>io_out_diff = a - b</code> with 0-cycle latency and zero state.",
+    f22_p2: "In ASIC standard-cell synthesis (<code>DC / Genus</code>), both outputs share a single <strong>32-bit Parallel Prefix Subtractor</strong>: given <code>diff = a - b</code> and signed overflow <code>V = (a[31]^b[31]) &amp; (a[31]^diff[31])</code>, <code>$signed(a) &gt; $signed(b)</code> reduces to <code>~(diff[31] ^ V) &amp; (|diff)</code>, keeping total leaf area near ~320 GE.",
+    f22_p3: "Crucially for DV, <code>io_out_diff</code> is <strong>32-bit wrapped subtraction (NO saturation)</strong>: <code>0 - INT32_MIN</code> wraps to <code>32'h80000000</code>, and <code>INT32_MIN - 100</code> wraps to <code>+2,147,483,548 (0x7FFFFF9C)</code>.",
+
+    f23_title: "Compile-Time Constant-Folded Causal Masking (32 Variants: CMP.sv .. CMP_31.sv)",
+    f23_p1: "Autoregressive masking enforces <code>isMasked = causal &amp;&amp; (causalCounter &gt; colIdx)</code>, forcing <code>d_input = 32'h80000000</code> whenever future key <code>k &gt; q</code>. <code>ExecutionPlan.scala:L88</code> generates <code>causalCounter = timer - cycle</code> (<code>0..31</code>) synchronized with the score wave.",
+    f23_p2: "Because <code>colIdx</code> is fixed at compile time, CIRCT emits <strong>32 distinct RTL modules</strong> (<code>CMP.sv</code> and <code>CMP_1.sv..CMP_31.sv</code>), folding <code>causalCounter &gt; colIdx</code> into minimal OR-reductions (e.g., <code>|causalCounter[7:5]</code> on <code>CMP_31.sv</code>) and stripping unused <code>io_out_ctrl_*</code> on column 31.",
+    f23_p3: "The inequality is strictly greater (<code>&gt;</code>): diagonal entries (<code>causalCounter == colIdx</code>) remain <strong>UNMASKED</strong>, while future entries (<code>causalCounter &gt; colIdx</code>) inject <code>32'h80000000</code> into BOTH <code>cmpUnit.io_in_a</code> and restreamed <code>io_d_output_bits</code>.",
+
+    f24_title: "Complete Semantics of All 6 Commands (0..5) and 2 Reserved Opcodes (6, 7)",
+    f24_p1: "Exact cycle-by-cycle behavior of <code>io_in_ctrl_bits_cmd[2:0]</code> per <code>CMP.sv:L67-L96, L120-L127</code>:",
+    f24_li1: "<strong><code>3'h0 (UPDATE)</code>:</strong> Routes masked <code>d_input</code> to <code>cmpUnit.in_a</code> and restreams <code>d_input</code> on <code>d_output</code>; updates <code>newMax &lt;= max(d_input, newMax)</code>; holds <code>oldMax</code> and <code>exp2_counter</code>.",
+    f24_li2: "<strong><code>3'h1 (PROP_MAX)</code>:</strong> Sets <code>in_a = 0</code> so <code>d_output = 0 - newMax</code>. <strong>CRITICAL DV SIDE EFFECT:</strong> because <code>~_GEN_0</code> is true, <code>newMax &lt;= max(0, newMax)</code> at posedge — clamping any negative <code>newMax</code> up to <code>0</code> after Cycle 1!",
+    f24_li3: "<strong><code>3'h2 (PROP_MAX_DIFF)</code>:</strong> Sets <code>in_a = oldMax</code>, outputs <code>oldMax - newMax</code> (wrapped), and updates BOTH <code>oldMax</code> and <code>newMax</code> to <code>max(oldMax, newMax)</code>.",
+    f24_li4: "<strong><code>3'h3 (PROP_ZERO)</code>:</strong> Outputs <code>(valid, 32'h0)</code> and holds all three state registers (<code>_GEN_0 = 1</code>).",
+    f24_li5: "<strong><code>3'h4 (RESET)</code>:</strong> Only command forcing <code>io_d_output_valid = 0</code> (while <code>bits = oldMax - newMax</code>); resets <code>oldMax</code> and <code>newMax</code> to <code>32'h80000000</code>, but <strong>leaves <code>exp2_counter_value</code> unchanged</strong>!",
+    f24_li6: "<strong><code>3'h5 (PROP_EXP2_INTERCEPTS)</code>:</strong> Outputs <code>_GEN[exp2_counter_value]</code>, holds <code>oldMax/newMax</code>, and increments <code>exp2_counter_value</code> modulo 16.",
+    f24_li7: "<strong><code>3'h6, 3'h7 (Reserved)</code>:</strong> NOT no-ops! Asserts <code>d_output_valid = valid</code>, drives <code>oldMax - newMax</code>, holds <code>oldMax</code>, and updates <code>newMax &lt;= max(oldMax, newMax)</code>.",
+    f24_p2: "When <code>io_in_ctrl_valid = 0</code> (and <code>reset = 0</code>), all 68 FFs hold and <code>io_d_output_valid = 0</code>, while <code>io_d_output_bits</code> remains live combinational logic.",
+
+    f25_title: "68 Resettable Flip-Flops & 16-Entry Q8.24 EXP2 Intercept LUT",
+    f25_p1: "Unlike reset-free <code>PE</code>, <code>CMP</code> has active-high synchronous <code>reset</code> clearing all 68 FFs (<code>oldMax/newMax &lt;= 32'h80000000</code>, <code>exp2_counter &lt;= 4'h0</code>) — only 2,176 FFs total across 32 columns.",
+    f25_p2: "Constant ROM <code>_GEN[0..15]</code> stores <code>(2^(k+8)) | k</code> (<code>32'h00000100</code> through <code>32'h0080000F</code>). Under ASIC synthesis, because upper bits are one-hot and low 4 bits are <code>k</code>, DC/Genus collapses the entire 16x32b table into a tiny 4-to-16 decoder (~55 GE).",
+    f25_p3: "In INT8 Alpha, <code>Int8MacUnit</code> computes <code>EXP2</code> internally in 9-bit PWL, yet <code>AttentionScoreExecPlan</code> still clocks 16 <code>cmd=5</code> cycles so <code>exp2_counter_value</code> cleanly wraps back to <code>0</code>.",
+
+    f26_title: "AttentionScoreExecPlan Sequence & Two-Cycle PROP_MAX Behavior",
+    f26_p1: "Across a 32-row Attention tile, <code>CMP[c]</code> runs <code>RESET</code> (cyc 0) -> 32x <code>UPDATE</code> (cyc 33..64) -> <code>PROP_MAX #1</code> (cyc 65) -> <code>PROP_MAX #2</code> (cyc 66) -> 16x <code>PROP_EXP2_INTERCEPTS</code> (cyc 67..82) -> <code>PROP_ZERO</code> (cyc 83).",
+    f26_p2: "If all row scores are negative (<code>newMax &lt; 0</code>), Cycle 65 emits accurate positive <code>-newMax</code> for PE <code>EXP_ADD</code> and clamps <code>newMax &lt;= 0</code>, causing Cycle 66's second <code>PROP_MAX</code> to emit <code>0</code> (ignored by PE during <code>EXP_S1</code>, but mandatory for unit-level DV scoreboards to match!).",
+
+    f27_title: "ASIC Timing, Standard-Cell Area (~950 GE/col) & DV Signoff",
+    f27_p1: "Critical path runs through <code>C2</code> causal MUX -> <code>MUX-A</code> -> 32-bit <code>Int32CmpUnit</code> -> <code>newMax</code> FF (or <code>C6</code> out), closing timing effortlessly at GHz frequencies. Total area is ~950 GE/col (~30.4 kGE for all 32 columns).",
+    f27_p2: "Signoff requires: (1) full 32-bit signed corner coverage on <code>Int32CmpUnit</code>; (2) regression across all 32 <code>colIdx=0..31</code> variants including diagonal boundaries and <code>CMP_31</code> port pruning; (3) complete 8-opcode coverage including <code>PROP_MAX</code> clamp, <code>cmd=4</code> counter retention, and reserved <code>6, 7</code>; and (4) Formal LEC against synthesized standard cells.",
+
+    ft_name: "Command Name (CmpControlCmd)",
+
+    s3_title: "Port Interface Specification: CMP (13 Ports) & Int32CmpUnit (4 Ports)",
+    s3_desc: "All Verilog ports in <code>CMP.sv:L46-L60</code> and <code>Int32CmpUnit.sv:L2-L7</code>. Note: <code>io_d_input_valid</code> is pruned by CIRCT, and <code>CMP_31.sv</code> prunes <code>io_out_ctrl_*</code>.",
+    s3_sub_cmp: "3.1 · CMP Module Ports (CMP.sv / CMP_1..30.sv; CMP_31.sv omits io_out_ctrl_*)",
+    s3_sub_leaf: "3.2 · Embedded Leaf Int32CmpUnit Ports (Int32CmpUnit.sv, 0-Cycle)",
+    th_port: "RTL Port Name",
+    th_dir: "Dir",
+    th_width: "Width",
+    th_timing: "Timing",
+    th_func: "Functional Description & System Binding",
+    p_clkrst: "System clock and <strong>active-high synchronous reset</strong> initializing <code>oldMax/newMax &lt;= 32'h80000000</code>, <code>exp2_counter &lt;= 4'h0</code>.",
+    p_din: "32-bit signed score from <code>PE[0, c].io_u_output</code> (via <code>pipe_no_reset</code>); enters causal mask <code>C2</code>.",
+    p_dout_v: "0-cycle output valid: <code>io_in_ctrl_valid &amp; (cmd != 3'h4)</code>. Only <code>RESET (4)</code> suppresses valid.",
+    p_dout_b: "32-bit downward output to <code>PE[0, c].io_u_input</code>: <code>0</code>, <code>LUT[cnt]</code>, <code>d_input</code>, or <code>out_diff</code>.",
+    p_ctrl_v: "Master strobe (<code>fire</code>) gating <code>oldMax</code>, <code>newMax</code>, <code>exp2_counter</code>, and <code>io_d_output_valid</code>.",
+    p_ctrl_cmd: "3-bit opcode: <code>0=UPDATE</code>, <code>1=PROP_MAX</code>, <code>2=PROP_MAX_DIFF</code>, <code>3=PROP_ZERO</code>, <code>4=RESET</code>, <code>5=PROP_EXP2_INT</code>, <code>6..7</code> reserved.",
+    p_ctrl_caus: "Enables autoregressive causal masking (<code>1</code> activates <code>causalCounter &gt; colIdx</code>).",
+    p_ctrl_ccnt: "8-bit unsigned key-position counter <code>k (0..255)</code> compared strictly <code>&gt; colIdx</code>.",
+    p_out_ctrl: "0-cycle pass-through of <code>io_in_ctrl_*</code> into East resettable <code>Pipe</code>. <strong>Pruned in <code>CMP_31.sv</code>.</strong>",
+    pl_a: "32-bit signed operand A: <code>d_input</code> (<code>cmd=0</code>), <code>32'h0</code> (<code>cmd=1</code>), or <code>oldMax</code> (all other cmds).",
+    pl_b: "32-bit signed operand B: always bound to <code>newMax[31:0]</code>.",
+    pl_max: "32-bit signed max: <code>($signed(a) &gt; $signed(b)) ? a : b</code> (0-cycle combinational).",
+    pl_diff: "32-bit wrapped difference <code>(a - b)[31:0]</code> with no saturation (drives <code>-newMax</code> and <code>oldMax - newMax</code>).",
+
+    s4_title: "Pure ASIC Standard-Cell Micro-Architecture of CMP & Int32CmpUnit (C1 -- C6)",
+    s4_desc: "Interactive schematic mapping sub-blocks <code>C1..C6</code> around embedded leaf <code>Int32CmpUnit</code>. Click any command pill to isolate active paths.",
+    fig2_title: "Figure 2 · Interactive Pure-ASIC Micro-Architecture of CMP & Int32CmpUnit (C1 -- C6)",
+    mode_all: "All Paths",
+
+    s5_title: "Causal Masking Timeline & Sub-Block RTL Internals (C1 -> C6)",
+    fig3_title: "Figure 3 · Constant-Folded 32-Column Causal Masking (A) and AttentionScore CMP Command Sequence (B)",
+    c1_title: "3-Bit Command Decoder & 0-Cycle Control Pass-Through",
+    c1_desc: "Decodes command flags and hold signal <code>_GEN_0 = (cmd==3)|(cmd==5)</code> while passing <code>io_in_ctrl</code> straight to <code>io_out_ctrl</code> (omitted in <code>CMP_31.sv</code>).",
+    c2_title: "Constant-Folded Per-Column Causal Mask (colIdx = 0..31)",
+    c2_desc: "Tests strict <code>causalCounter &gt; colIdx</code> when <code>causal=1</code> to force future scores to <code>32'h80000000</code>, folded by CIRCT into minimal OR gates per column.",
+    c3_title: "Embedded Leaf Int32CmpUnit & MUX-A Input Steering",
+    c3_desc: "3:1 operand-A MUX feeding pure-ASIC <code>Int32CmpUnit</code> (shared 32-bit subtractor producing signed <code>out_max</code> and wrapped <code>out_diff</code>).",
+    c4_title: "Resettable Dual Max Registers (oldMax & newMax, 64 FFs)",
+    c4_desc: "Both reset to <code>32'h80000000</code> on <code>reset</code> or <code>cmd=4</code>. Note <code>newMax</code> captures <code>out_max</code> whenever <code>~_GEN_0</code> (including <code>PROP_MAX</code> and reserved <code>6, 7</code>!), whereas <code>oldMax</code> updates solely on <code>cmd==2</code>.",
+    c5_title: "4-Bit EXP2 Counter (HW Reset Only) & 16x32b Q8.24 Intercept LUT",
+    c5_desc: "Increments modulo 16 on <code>valid &amp; cmd==5</code> to index <code>_GEN[k] = (2^(k+8)) | k</code>. Soft <code>cmd=4 (RESET)</code> does NOT reset this counter.",
+    c6_title: "4-Level Priority Output MUX & Valid Gate",
+    c6_desc: "Suppresses <code>io_d_output_valid</code> strictly on <code>cmd == 4 (RESET)</code>; data MUX prioritizes <code>PROP_ZERO &gt; PROP_EXP2 &gt; UPDATE &gt; out_diff</code> without valid gating.",
+
+    s6_title: "Interactive Stateful Bit-Exact CMP[0..31] & Int32CmpUnit Simulator (With Step Clock)",
+    s6_desc: "Select any column instance <code>colIdx (0..31)</code>, edit registers, command <code>0..7</code>, causal mask, and hardware <code>reset</code> to inspect <strong>0-cycle outputs (T)</strong> and <strong>next-state FFs (T+1)</strong>. Click <strong>Step Clock</strong> to walk multi-cycle sequences.",
+    sim_h_state: "1. Column Variant colIdx & Current 3 State Registers (Cycle T)",
+    sim_h_in: "2. CmpControl Command, Causal Mask, Data Input & Hardware Reset",
+    sim_h_out: "3. 0-Cycle Combinational Outputs (Sampled at Cycle T, BEFORE posedge)",
+    sim_h_next: "4. Next-State 68 FFs (Committed at Cycle T+1, AFTER posedge)",
+    btn_step: "Step Clock (posedge clock)",
+    btn_hwrst: "Apply HW Reset",
+
+    s7_title: "6 Critical ASIC DV Alerts & 15 Directed Golden Test Vectors (C01 -- C15)",
+    dv1_title: "[PROP_MAX SIDE EFFECT] DV ALERT #1 · PROP_MAX (cmd=1) Clamps newMax <= max(0, newMax)!",
+    dv1_body: "In <code>CMP.sv:L90-L91</code>, because <code>_GEN_0 == 0</code> during <code>cmd=1</code>, <code>newMax</code> updates to <code>max(0, newMax)</code> on posedge! For negative <code>newMax = -50</code> (<code>C08</code>), Cycle 1 outputs <code>+50</code> then clamps <code>newMax &lt;= 0</code>, so a 2nd consecutive <code>PROP_MAX</code> outputs <code>0</code>!",
+    dv2_title: "[SOFT vs HARD RESET] DV ALERT #2 · Soft RESET (cmd=4) Does NOT Clear exp2_counter_value!",
+    dv2_body: "Only hardware <code>reset = 1</code> clears <code>exp2_counter_value &lt;= 4'h0</code>. Soft <code>cmd = 4</code> resets <code>oldMax/newMax</code> to <code>32'h80000000</code> while <code>exp2_counter_value</code> <strong>holds</strong> (<code>C13</code>). Any non-multiple-of-16 <code>cmd=5</code> burst misaligns future LUT reads across soft resets!",
+    dv3_title: "[32b WRAP-AROUND] DV ALERT #3 · Int32CmpUnit.io_out_diff Wraps Modulo 2^32 (No Saturation)",
+    dv3_body: "<code>io_out_diff = a - b</code> does not saturate: <code>PROP_MAX</code> on <code>newMax = INT32_MIN</code> yields <code>32'h80000000</code> (<code>C09</code>), and <code>PROP_MAX_DIFF</code> with <code>oldMax = INT32_MIN, newMax = 100</code> wraps to <code>+2,147,483,548</code> (<code>C11</code>).",
+    dv4_title: "[32 VARIANTS & DIAGONAL] DV ALERT #4 · 32 Distinct CMP_0..31 RTL Modules & Strict '>' Boundary",
+    dv4_body: "Regress all 32 constant-folded modules <code>CMP.sv .. CMP_31.sv</code> (note <code>CMP_31.sv</code> omits <code>io_out_ctrl_*</code>). Causal masking is strict <code>&gt;</code>: diagonal <code>causalCounter == colIdx</code> is <strong>UNMASKED</strong> (<code>C03, C05</code>), while <code>colIdx + 1</code> injects <code>32'h80000000</code> into both <code>cmpUnit</code> and <code>d_output</code> (<code>C04, C06</code>).",
+    dv5_title: "[TIMING & VALID] DV ALERT #5 · 0-Cycle Outputs, Resettable Ctrl Pipe & Ungated Data Bits",
+    dv5_body: "Outputs inside <code>CMP</code> are 0-cycle; external <code>out_ctrl</code> uses resettable <code>Pipe</code> while vertical data uses <code>pipe_no_reset</code>. When <code>cmd=4</code> or <code>valid=0</code>, <code>io_d_output_valid = 0</code> yet <code>io_d_output_bits</code> still outputs combinational <code>oldMax - newMax</code> (<code>C13</code>).",
+    dv6_title: "[RESERVED OPCODES] DV ALERT #6 · Reserved Opcodes cmd = 6, 7 Are NOT No-Ops!",
+    dv6_body: "Undecoded opcodes <code>6</code> and <code>7</code> (with <code>valid=1</code>) assert <code>io_d_output_valid = 1</code>, drive <code>oldMax - newMax</code>, hold <code>oldMax</code>, and update <code>newMax &lt;= max(oldMax, newMax)</code> (<code>C15</code>).",
+
+    vec_title: "15 Verified Directed Golden Test Vectors for Int32CmpUnit & CMP ASIC DV (Bit-Exact)",
+    v_th_case: "Test Scenario",
+    v01: "Normal UPDATE (cmd=0): 500 > INT32_MIN, restream 500",
+    v02: "Smaller UPDATE (cmd=0): 120 < 500 -> hold newMax=500, restream 120",
+    v03: "Causal diagonal col=5, cCnt=5 (5 == 5 -> UNMASKED!)",
+    v04: "Causal future token col=5, cCnt=6 (6 > 5 -> MASKED to INT32_MIN)",
+    v05: "Last column CMP_31 diagonal (col=31, cCnt=31 -> UNMASKED)",
+    v06: "Last column CMP_31 future token (col=31, cCnt=32 -> MASKED)",
+    v07: "PROP_MAX (cmd=1) positive newMax (+500 -> emits -500)",
+    v08: "PROP_MAX (cmd=1) NEGATIVE newMax (-50 -> emits +50, CLAMPS newMax <= 0!)",
+    v09: "PROP_MAX (cmd=1) INT32_MIN wrap -> emits INT32_MIN, clamps newMax <= 0",
+    v10: "PROP_MAX_DIFF (cmd=2) normal: 300 - 500 = -200, syncs both to 500",
+    v11: "PROP_MAX_DIFF (cmd=2) wrap: INT32_MIN - 100 = +2147483548",
+    v12: "PROP_ZERO (cmd=3): emits (1, 0), holds all 3 registers",
+    v13: "Soft RESET (cmd=4): valid=0, old/new <= INT32_MIN, exp2Cnt HOLDS 7!",
+    v14: "PROP_EXP2_INT (cmd=5) last entry cnt=15 -> 0x0080000F, wraps 15->0",
+    v15: "Reserved cmd=6: emits old-new (+400), holds old=600, updates new<=600",
+
+    link_pe_t: "Neighboring Block · Block 1.2 PE (Processing Element)",
+    link_pe_p: "See how column <code>PE[0..31, c]</code> streams <code>S = Q*K^T</code> upward into <code>CMP[c]</code> and captures masked scores and <code>-row_max</code> on <code>io_u_input_bits</code> in <a href=\"pe.html\"><strong>1.2 PE Specification</strong></a>."
+  },
+
+  zh: {
+    _doc_title: "Int32CmpUnit & CMP -- ASIC 硬件微架构与设计验证 (DV) 规格书 (Alpha)",
+    crumb_tier: "第1层 · 基础算术与存储单元",
+    hero_kicker: "第1层 · 模块 1.3 · 面向 ASIC 设计验证 (DV) 的功能与微架构规格书",
+    hero_lead: "<code>Int32CmpUnit &amp; CMP</code> 构成 32x32 <code>SystolicArray</code> 顶边（北侧）的 <strong>32 列行最大值比较器与因果掩码阵列</strong>（每列一个编译期实例 <code>CMP[0..31]</code>，对应 <code>colIdx = 0..31</code>）。区别于无复位的 <code>PE</code>，每个 <code>CMP</code> 含 <strong>68 个带同步复位触发器</strong>（<code>oldMax[31:0]</code>、<code>newMax[31:0]</code>、<code>exp2_counter_value[3:0]</code>）、纯 ASIC 组合核心 <code>Int32CmpUnit</code>（约 320 GE）、按列常量折叠的因果掩码（<code>k &gt; colIdx</code>）与 16 项 Q8.24 截距查找表（约 950 GE/列，总计约 30.4 kGE）。",
+    tag_state: "68 触发器 (同步复位) · 0 周期组合输出",
+    kpi1_lbl: "时序与复位",
+    kpi1_val: "0拍输出 / 同步复位",
+    kpi1_sub: "0 周期组合输出；68 个 FF 带高电平同步复位。",
+    kpi2_lbl: "指令集 (cmd[2:0])",
+    kpi2_sub: "0:UPDATE · 1:PROP_MAX · 2:MAX_DIFF · 3:ZERO · 4:RESET · 5:EXP2_LUT (6..7 保留)。",
+    kpi3_lbl: "状态与 ASIC 面积",
+    kpi3_sub: "Int32CmpUnit (~320 GE) + 68 复位 FF (~475 GE) + 掩码/LUT/MUX (~155 GE)。",
+    kpi4_lbl: "因果掩码 (32 变体)",
+    kpi4_sub: "将未来 Token k > colIdx 置为 32'h80000000；对角线 k == colIdx 放行。",
+
+    toc_lbl: "规格书目录",
+    toc_01: "阵列北侧位置",
+    toc_02: "详细功能规格",
+    toc_03: "CMP 与叶模块端口",
+    toc_04: "ASIC 微架构框图",
+    toc_05: "因果掩码与 C1-C6",
+    toc_06: "比特级仿真器 (0..31)",
+    toc_07: "6 项 DV 警示与 15 向量",
+
+    s1_title: "32x32 SystolicArray 北侧上下文与带/无复位 Pipe 边界",
+    s1_p1: "在 <code>SystolicArray.scala:L23-L48, L79-L96</code> 中，32 个 <code>CMP[0..31]</code> 排列在 32x32 <a href=\"pe.html\"><code>PE</code></a> 网格第 0 行的<strong>北侧（顶部）</strong>。向上计算 <code>S = Q * K^T</code> 时，每列 <code>PE[0,c]</code> 将 32 个分数 <code>S[c,k]</code> 逐拍送入 <code>CMP[c].io_d_input_bits</code>。",
+    s1_p2: "<strong>ASIC DV</strong> 须区分两类外部 <code>Pipe</code>：自西向东的控制链 <code>CMP[0] -&gt; ... -&gt; CMP[31]</code> 使用<strong>带复位的 <code>Pipe</code></strong>（<code>SystolicArray.scala:L47</code>），而与 <code>PE[0,c]</code> 间的垂直数据通道使用 <code>pipe_no_reset</code>。<code>CMP</code> 自身输出均为 <strong>0 周期组合逻辑</strong>，且 <code>CMP_31.sv</code> 裁剪了未用的 <code>io_out_ctrl_*</code>。",
+    fig1_title: "图 1 · SystolicArray 北侧 32 列 CMP[0..31] 与外部带复位/无复位 Pipe 边界",
+    svg1_leaf_sub: "纯 ASIC 组合 · 0 FF",
+    svg1_east1: "单拍控制传递",
+    svg1_east2: "经带复位 Pipe",
+    svg1_down_lbl: "掩码 S / -max / 0 / LUT",
+    svg1_up_lbl: "来自 PE[0,c] 的 S=Q*K^T",
+    svg1_south: "每列 c 在 FlashAttention-2 中负责一条查询行 q=c",
+
+    s2_func_title: "面向 ASIC DV 的详细功能规格说明 (Functional Specification)",
+
+    f21_title: "Int32CmpUnit & CMP 在在线 FlashAttention-2 Softmax 中的作用",
+    f21_p1: "为保证纯 INT8 Softmax 数值稳定，必须在 <code>EXP_ADD</code> 前求得每行最大值 <code>row_max</code> 并遮蔽未来 Token。在阵列顶边部署 32 个有状态 <code>CMP</code> 列即可在数据流经瞬间完成掩码、求极值与分数回流，零外部 SRAM 流量。",
+    f21_p2: "每个 <code>CMP[c]</code> 承担四项职责：(1) 因果掩码将 <code>k &gt; colIdx</code> 替换为 <code>32'h80000000</code>；(2) 更新 <code>newMax[31:0]</code>；(3) 立即将掩码后分数回流至 PE 列供 <code>load_reg_ui</code> 锁存；(4) 向下广播 <code>-newMax</code>、<code>oldMax - newMax</code>、<code>0</code> 与 16 项 Q8.24 截距。",
+    f21_p3: "RTL 层次划分为纯组合叶模块 <strong><code>Int32CmpUnit</code></strong>（12 行，~320 GE）与有状态封装 <strong><code>CMP</code></strong>（133 行，68 个复位 FF，~950 GE/列）。",
+
+    f22_title: "纯 ASIC 叶模块 Int32CmpUnit：共享 32 位减法器与回绕语义",
+    f22_p1: "<code>Int32CmpUnit</code>（<code>Int32CmpUnit.sv:L2-L11</code>）零周期计算有符号最大值 <code>($signed(a) &gt; $signed(b)) ? a : b</code> 与差值 <code>a - b</code>。",
+    f22_p2: "在 ASIC 综合（DC/Genus）中，比较与减法可复用单个 <strong>32 位并行前缀减法器</strong>，由符号位与溢出标志直接导出比较结果，总面积仅约 320 GE。",
+    f22_p3: "DV 须谨记：<code>io_out_diff</code> 为 <strong>32 位补码回绕（无饱和）</strong>，<code>0 - INT32_MIN</code> 回绕为 <code>32'h80000000</code>，<code>INT32_MIN - 100</code> 回绕为 <code>+2,147,483,548</code>。",
+
+    f23_title: "按列常量折叠因果掩码（32 个 RTL 变体：CMP.sv .. CMP_31.sv）",
+    f23_p1: "自回归因果掩码定义为 <code>isMasked = causal &amp;&amp; (causalCounter &gt; colIdx)</code>，命中时强制 <code>d_input = 32'h80000000</code>。",
+    f23_p2: "因 <code>colIdx</code> 为编译期常量，CIRCT 生成 <strong>32 个独立模块</strong>（<code>CMP.sv</code>、<code>CMP_1.sv..CMP_31.sv</code>），将比较折叠为极简或门归约（如 <code>CMP_31.sv</code> 仅需 <code>|causalCounter[7:5]</code>），并裁剪第 31 列 <code>io_out_ctrl_*</code>。",
+    f23_p3: "比较为严格大于（<code>&gt;</code>）：对角线 <code>k == colIdx</code> <strong>不掩码</strong>；<code>k &gt; colIdx</code> 同时将 <code>32'h80000000</code> 送入 <code>cmpUnit</code> 与回流 <code>io_d_output_bits</code>。",
+
+    f24_title: "全部 6 条指令 (0..5) 与 2 个保留编码 (6, 7) 的完整语义",
+    f24_p1: "按 <code>CMP.sv:L67-L96, L120-L127</code> 逐项核对 8 种 <code>cmd[2:0]</code>：",
+    f24_li1: "<strong><code>3'h0 (UPDATE)</code>：</strong>掩码后 <code>d_input</code> 送入 <code>in_a</code> 并回流输出；<code>newMax &lt;= max(d_input, newMax)</code>；保持 <code>oldMax</code> 与计数器。",
+    f24_li2: "<strong><code>3'h1 (PROP_MAX)</code>：</strong><code>in_a = 0</code>，输出 <code>0 - newMax</code>。<strong>关键 DV 副作用：</strong>因 <code>~_GEN_0</code> 为真，上升沿 <code>newMax &lt;= max(0, newMax)</code>——若原 <code>newMax</code> 为负则首拍输出正数后被钳位至 <code>0</code>！",
+    f24_li3: "<strong><code>3'h2 (PROP_MAX_DIFF)</code>：</strong>输出 <code>oldMax - newMax</code>（回绕），并将 <code>oldMax</code> 与 <code>newMax</code> 同步更新为 <code>max(oldMax, newMax)</code>。",
+    f24_li4: "<strong><code>3'h3 (PROP_ZERO)</code>：</strong>输出 <code>(valid, 32'h0)</code>，保持全部 3 组寄存器。",
+    f24_li5: "<strong><code>3'h4 (RESET)</code>：</strong>唯一使 <code>io_d_output_valid = 0</code> 的指令（<code>bits</code> 仍为 <code>oldMax - newMax</code>）；将 <code>oldMax/newMax</code> 置 <code>INT32_MIN</code>，但<strong>不复位 <code>exp2_counter_value</code></strong>！",
+    f24_li6: "<strong><code>3'h5 (PROP_EXP2_INTERCEPTS)</code>：</strong>输出 <code>_GEN[exp2_counter_value]</code>，保持最大寄存器，计数器模 16 加 1。",
+    f24_li7: "<strong><code>3'h6, 3'h7 (保留码)</code>：</strong>并非空操作！拉高 <code>d_output_valid</code>，输出 <code>oldMax - newMax</code>，保持 <code>oldMax</code> 但更新 <code>newMax &lt;= max(oldMax, newMax)</code>。",
+    f24_p2: "当 <code>io_in_ctrl_valid = 0</code>（且 <code>reset = 0</code>）时，68 个 FF 保持且 <code>d_output_valid = 0</code>，但 <code>d_output_bits</code> 仍为实时组合输出。",
+
+    f25_title: "68 个同步复位触发器与 16 项 Q8.24 EXP2 截距查找表",
+    f25_p1: "<code>CMP</code> 具有高有效同步 <code>reset</code>，复位全部 68 FF（32 列共仅 2,176 FF），上电状态完全确定无 X。",
+    f25_p2: "常量表 <code>_GEN[k] = (2^(k+8)) | k</code>（<code>0x00000100..0x0080000F</code>）在 ASIC 综合中退化为极简 4-16 译码逻辑（约 55 GE），无需硬核 ROM。",
+    f25_p3: "尽管 INT8 <code>Int8MacUnit</code> 内部以 9 位 PWL 计算 <code>EXP2</code>，控制计划仍执行完整 16 拍 <code>cmd=5</code> 以令 <code>exp2_counter_value</code> 准确回绕归 0。",
+
+    f26_title: "AttentionScoreExecPlan 执行序列与双拍 PROP_MAX 效应",
+    f26_p1: "单个 32 行注意力块依次执行 <code>RESET</code> -> 32 拍 <code>UPDATE</code> -> <code>PROP_MAX #1/#2</code> -> 16 拍 <code>EXP2_LUT</code> -> <code>PROP_ZERO</code>。",
+    f26_p2: "若整行分数皆负，第 1 拍 <code>PROP_MAX</code> 发出正确正数 <code>-newMax</code> 后将 <code>newMax</code> 钳位至 0，第 2 拍 <code>PROP_MAX</code> 发出 0（UVM 记分板必须严格建模此行为）。",
+
+    f27_title: "ASIC 时序、标准单元面积 (~950 GE/列) 与 DV 签核",
+    f27_p1: "关键路径仅含因果 MUX、<code>MUX-A</code> 与 32 位 <code>Int32CmpUnit</code>，单列约 ~950 GE（32 列共 ~30.4 kGE，不足 PE 阵列面积 1.8%）。",
+    f27_p2: "DV 签核需覆盖 <code>Int32CmpUnit</code> 有符号极值与回绕、全部 32 列 <code>colIdx</code> 对角线边界与 <code>CMP_31</code> 端口裁剪、8 种操作码副作用以及 Formal LEC 网表等价验证。",
+
+    ft_name: "指令名称 (CmpControlCmd)",
+
+    s3_title: "端口接口规格：CMP（13 端口）与 Int32CmpUnit（4 端口）",
+    s3_desc: "列出 <code>CMP.sv:L46-L60</code> 与 <code>Int32CmpUnit.sv:L2-L7</code> 全部端口（<code>io_d_input_valid</code> 已裁剪；<code>CMP_31.sv</code> 省略 <code>io_out_ctrl_*</code>）。",
+    s3_sub_cmp: "3.1 · CMP 模块端口 (CMP.sv / CMP_1..30.sv；CMP_31.sv 无 io_out_ctrl_*)",
+    s3_sub_leaf: "3.2 · 内嵌叶模块 Int32CmpUnit 端口 (Int32CmpUnit.sv，0 周期)",
+    th_port: "RTL 端口名称",
+    th_dir: "方向",
+    th_width: "位宽",
+    th_timing: "时序",
+    th_func: "功能说明与系统连接",
+    p_clkrst: "系统时钟与<strong>高有效同步复位</strong>，初始化 <code>oldMax/newMax &lt;= 32'h80000000</code>、<code>exp2_counter &lt;= 4'h0</code>。",
+    p_din: "来自 <code>PE[0,c].io_u_output</code> 的 32 位有符号分数，先经因果掩码 <code>C2</code>。",
+    p_dout_v: "0 周期输出有效：<code>valid &amp; (cmd != 3'h4)</code>，仅 <code>RESET</code> 屏蔽。",
+    p_dout_b: "发往 <code>PE[0,c].io_u_input</code> 的 32 位数据：<code>0</code>、<code>LUT[cnt]</code>、<code>d_input</code> 或 <code>out_diff</code>。",
+    p_ctrl_v: "主选通信号（<code>fire</code>），门控 3 组寄存器写入与 <code>io_d_output_valid</code>。",
+    p_ctrl_cmd: "3 位命令：<code>0=UPDATE</code>、<code>1=PROP_MAX</code>、<code>2=MAX_DIFF</code>、<code>3=ZERO</code>、<code>4=RESET</code>、<code>5=EXP2_INT</code>（<code>6..7</code> 保留）。",
+    p_ctrl_caus: "因果掩码使能（<code>1</code> 开启 <code>causalCounter &gt; colIdx</code>）。",
+    p_ctrl_ccnt: "8 位无符号键位置计数器 <code>k (0..255)</code>，严格比较 <code>&gt; colIdx</code>。",
+    p_out_ctrl: "0 周期直通至东侧带复位 <code>Pipe</code>（<strong><code>CMP_31.sv</code> 中已裁剪</strong>）。",
+    pl_a: "32 位有符号操作数 A：<code>d_input</code>（<code>cmd=0</code>）、<code>0</code>（<code>cmd=1</code>）或 <code>oldMax</code>。",
+    pl_b: "32 位有符号操作数 B：固定连接 <code>newMax[31:0]</code>。",
+    pl_max: "32 位有符号最大值：<code>($signed(a) &gt; $signed(b)) ? a : b</code>。",
+    pl_diff: "32 位补码回绕差值 <code>(a - b)[31:0]</code>（无饱和）。",
+
+    s4_title: "纯 ASIC 标准单元 CMP & Int32CmpUnit 微架构框图 (C1 -- C6)",
+    s4_desc: "点击命令按钮可高亮对应数据通路与寄存器更新路径。",
+    fig2_title: "图 2 · 纯 ASIC 标准单元 CMP & Int32CmpUnit 交互式微架构 (C1 -- C6)",
+    mode_all: "全部通路",
+
+    s5_title: "因果掩码时序图与 6 个子模块 RTL 实现 (C1 -> C6)",
+    fig3_title: "图 3 · 32 列常量折叠因果掩码 (A) 与 AttentionScore CMP 指令序列 (B)",
+    c1_title: "3 位命令译码与 0 周期控制直通",
+    c1_desc: "生成保持信号 <code>_GEN_0 = (cmd==3)|(cmd==5)</code> 并将 13 位控制直通东侧（<code>CMP_31</code> 除外）。",
+    c2_title: "按列常量折叠因果掩码门 (colIdx = 0..31)",
+    c2_desc: "<code>causal=1</code> 且 <code>causalCounter &gt; colIdx</code> 时替换未来分数为 <code>32'h80000000</code>。",
+    c3_title: "内嵌叶模块 Int32CmpUnit 与 MUX-A 输入路由",
+    c3_desc: "3:1 操作数 A 选择器驱动共享 32 位减法器，零周期输出 <code>out_max</code> 与回绕 <code>out_diff</code>。",
+    c4_title: "带同步复位的双最大值寄存器 (oldMax & newMax)",
+    c4_desc: "<code>reset</code> 或 <code>cmd=4</code> 时清为 <code>INT32_MIN</code>；注意凡 <code>~_GEN_0</code> 均更新 <code>newMax</code>，仅 <code>cmd==2</code> 更新 <code>oldMax</code>。",
+    c5_title: "4 位 EXP2 计数器（仅硬件复位）与 16x32b 截距 ROM",
+    c5_desc: "<code>valid &amp; cmd==5</code> 时模 16 递增索引 <code>_GEN[k]</code>；软件 <code>cmd=4</code> 不会清零此计数器。",
+    c6_title: "四级优先级输出 MUX 与有效门控",
+    c6_desc: "仅 <code>cmd==4</code> 拉低 <code>d_output_valid</code>；数据 MUX 不受 <code>valid</code> 门控。",
+
+    s6_title: "交互式状态比特级 CMP[0..31] & Int32CmpUnit 仿真器（支持时钟步进）",
+    s6_desc: "切换任意列号 <code>colIdx (0..31)</code>、寄存器初值、命令 <code>0..7</code> 与硬件复位，实时观测<strong>当拍输出 (T)</strong> 与<strong>次态寄存器 (T+1)</strong>。",
+    sim_h_state: "1. 列号实例 colIdx 与当前 3 组状态寄存器（周期 T）",
+    sim_h_in: "2. CmpControl 命令、因果掩码、数据输入与硬件复位",
+    sim_h_out: "3. 0 周期组合输出（周期 T 上升沿前采样）",
+    sim_h_next: "4. 68 个 FF 次态（周期 T+1 上升沿后提交）",
+    btn_step: "单步时钟 (posedge clock)",
+    btn_hwrst: "触发硬件复位",
+
+    s7_title: "6 项关键 ASIC DV 警示与 15 组定向标准测试向量 (C01 -- C15)",
+    dv1_title: "[PROP_MAX 副作用] DV 警示 #1 · PROP_MAX (cmd=1) 会将负 newMax 钳位至 0！",
+    dv1_body: "<code>cmd=1</code> 时 <code>_GEN_0=0</code>，上升沿执行 <code>newMax &lt;= max(0, newMax)</code>（见 <code>C08</code>）：首拍输出正确正数 <code>+50</code> 后 <code>newMax</code> 变 0，第二拍将输出 <code>0</code>！",
+    dv2_title: "[软硬复位差异] DV 警示 #2 · 软复位 RESET (cmd=4) 不清零 exp2_counter_value！",
+    dv2_body: "仅硬件 <code>reset=1</code> 清零 <code>exp2_counter_value</code>；<code>cmd=4</code> 保持该计数器不变（见 <code>C13</code>），非 16 拍倍数的 <code>cmd=5</code> 序列将导致后续查表错位。",
+    dv3_title: "[32位回绕] DV 警示 #3 · Int32CmpUnit.io_out_diff 模 2^32 回绕且无饱和",
+    dv3_body: "<code>0 - INT32_MIN</code> 回绕为 <code>INT32_MIN</code>（<code>C09</code>），<code>INT32_MIN - 100</code> 回绕为正数 <code>+2147483548</code>（<code>C11</code>）。",
+    dv4_title: "[32 变体与对角线] DV 警示 #4 · 32 份独立 RTL 文件及严格大于 '>' 边界",
+    dv4_body: "须覆盖 <code>CMP.sv..CMP_31.sv</code>（<code>CMP_31</code> 无 <code>io_out_ctrl_*</code>）；对角线 <code>k == colIdx</code> 放行（<code>C03, C05</code>），<code>k &gt; colIdx</code> 置 <code>INT32_MIN</code>（<code>C04, C06</code>）。",
+    dv5_title: "[时序与门控] DV 警示 #5 · 0 周期输出、带复位控制 Pipe 与非门控数据位",
+    dv5_body: "<code>cmd=4</code> 或 <code>valid=0</code> 时 <code>d_output_valid=0</code>，但 <code>d_output_bits</code> 仍实时输出组合值 <code>oldMax - newMax</code>（<code>C13</code>）。",
+    dv6_title: "[保留指令码] DV 警示 #6 · 保留码 cmd = 6, 7 并非空操作！",
+    dv6_body: "<code>cmd=6/7</code> 仍拉高 <code>d_output_valid</code>、输出 <code>oldMax - newMax</code>、保持 <code>oldMax</code> 且更新 <code>newMax &lt;= max(oldMax, newMax)</code>（<code>C15</code>）。",
+
+    vec_title: "15 组已校验 Int32CmpUnit & CMP ASIC DV 定向标准测试向量 (Bit-Exact)",
+    v_th_case: "测试场景说明",
+    v01: "常规 UPDATE (cmd=0)：500 > INT32_MIN，回流 500",
+    v02: "较小 UPDATE (cmd=0)：120 < 500 -> 保持 newMax=500，回流 120",
+    v03: "因果对角线 col=5, cCnt=5 (5 == 5 -> 不掩码！)",
+    v04: "因果未来 Token col=5, cCnt=6 (6 > 5 -> 掩码为 INT32_MIN)",
+    v05: "末列 CMP_31 对角线 (col=31, cCnt=31 -> 不掩码)",
+    v06: "末列 CMP_31 未来 Token (col=31, cCnt=32 -> 掩码)",
+    v07: "PROP_MAX (cmd=1) 正 newMax (+500 -> 输出 -500)",
+    v08: "PROP_MAX (cmd=1) 负 newMax (-50 -> 输出 +50，钳位 newMax <= 0！)",
+    v09: "PROP_MAX (cmd=1) INT32_MIN 回绕 -> 输出 INT32_MIN，钳位 newMax <= 0",
+    v10: "PROP_MAX_DIFF (cmd=2) 常规：300 - 500 = -200，同步两者为 500",
+    v11: "PROP_MAX_DIFF (cmd=2) 回绕：INT32_MIN - 100 = +2147483548",
+    v12: "PROP_ZERO (cmd=3)：输出 (1, 0)，三组寄存器保持",
+    v13: "软复位 RESET (cmd=4)：valid=0，old/new 置 INT32_MIN，exp2Cnt 保持 7！",
+    v14: "PROP_EXP2_INT (cmd=5) 末项 cnt=15 -> 0x0080000F，回绕 15->0",
+    v15: "保留码 cmd=6：输出 old-new (+400)，保持 old=600，更新 new<=600",
+
+    link_pe_t: "相邻模块规格 · 模块 1.2 PE (处理单元)",
+    link_pe_p: "查看 <code>PE[0..31, c]</code> 如何向上传输 <code>S = Q*K^T</code> 并接收 <code>CMP[c]</code> 下发的掩码分数与 <code>-row_max</code>：<a href=\"pe.html\"><strong>1.2 PE 规格书</strong></a>。"
+  }
+};
+
+/* Mode Status Text for Interactive CMP ASIC SVG #2 */
+const CMP_MODE_TEXT = {
+  vi: {
+    all:   "<strong>Tất cả tuyến CMP:</strong> Mặt nạ nhân quả C2 + Hạt nhân Int32CmpUnit (C3) + 68 FF có reset đồng bộ (C4, C5) + Bộ chọn ngõ ra C6.",
+    upd:   "<strong>Lệnh 0 (UPDATE):</strong> <code>C2</code> kiểm tra <code>causal &amp; (k &gt; colIdx)</code> -> <code>d_input</code> vào <code>MUX-A -&gt; Int32CmpUnit</code> cập nhật <code>newMax</code> đồng thời bơm lại ra <code>io_d_output</code>.",
+    pmax:  "<strong>Lệnh 1 (PROP_MAX):</strong> <code>MUX-A</code> chọn <code>32'h0</code> -> <code>out_diff = 0 - newMax</code> ra <code>io_d_output</code>. <strong>Lưu ý:</strong> <code>newMax &lt;= max(0, newMax)</code> ở posedge!",
+    pdiff: "<strong>Lệnh 2 (PROP_MAX_DIFF):</strong> <code>MUX-A</code> chọn <code>oldMax</code> -> <code>out_diff = oldMax - newMax</code> ra <code>io_d_output</code>; cả <code>oldMax</code> và <code>newMax</code> cùng cập nhật thành <code>max(old, new)</code>.",
+    pzero: "<strong>Lệnh 3 (PROP_ZERO):</strong> <code>C6</code> xuất <code>32'h0</code> với <code>valid=1</code>; cờ <code>_GEN_0=1</code> giữ nguyên toàn bộ <code>oldMax</code>, <code>newMax</code> và <code>exp2_counter</code>.",
+    rst:   "<strong>Lệnh 4 (RESET mềm):</strong> Đặt <code>oldMax/newMax &lt;= 32'h80000000</code> và tắt <code>io_d_output_valid = 0</code> (nhưng <code>exp2_counter</code> KHÔNG đổi!).",
+    plut:  "<strong>Lệnh 5 (PROP_EXP2_INTERCEPTS):</strong> Đọc <code>_GEN[exp2_counter]</code> ra <code>io_d_output</code> và tăng <code>exp2_counter</code> modulo 16; giữ nguyên <code>oldMax/newMax</code>."
+  },
+  en: {
+    all:   "<strong>All CMP Paths:</strong> Causal mask C2 + Int32CmpUnit leaf (C3) + 68 resettable FFs (C4, C5) + 4-way priority output MUX C6.",
+    upd:   "<strong>Cmd 0 (UPDATE):</strong> <code>C2</code> checks <code>causal &amp; (k &gt; colIdx)</code> -> <code>d_input</code> updates <code>newMax</code> via <code>Int32CmpUnit</code> and restreams to <code>io_d_output</code>.",
+    pmax:  "<strong>Cmd 1 (PROP_MAX):</strong> <code>MUX-A</code> selects <code>32'h0</code> -> <code>out_diff = 0 - newMax</code> to <code>io_d_output</code>. <strong>Watch:</strong> <code>newMax &lt;= max(0, newMax)</code> on posedge!",
+    pdiff: "<strong>Cmd 2 (PROP_MAX_DIFF):</strong> <code>MUX-A</code> selects <code>oldMax</code> -> outputs <code>oldMax - newMax</code> and updates BOTH <code>oldMax</code> and <code>newMax</code> to <code>max(old, new)</code>.",
+    pzero: "<strong>Cmd 3 (PROP_ZERO):</strong> <code>C6</code> outputs <code>32'h0</code> with <code>valid=1</code>; <code>_GEN_0=1</code> holds all three state registers.",
+    rst:   "<strong>Cmd 4 (Soft RESET):</strong> Resets <code>oldMax/newMax &lt;= 32'h80000000</code> and clears <code>io_d_output_valid = 0</code> (does NOT reset <code>exp2_counter</code>!).",
+    plut:  "<strong>Cmd 5 (PROP_EXP2_INTERCEPTS):</strong> Streams <code>_GEN[exp2_counter]</code> and increments <code>exp2_counter</code> mod 16 while holding <code>oldMax/newMax</code>."
+  },
+  zh: {
+    all:   "<strong>全部 CMP 通路：</strong>因果掩码 C2 + Int32CmpUnit 核心 (C3) + 68 个复位 FF (C4, C5) + 四选一输出 MUX C6。",
+    upd:   "<strong>命令 0 (UPDATE)：</strong><code>C2</code> 判定 <code>causal &amp; (k &gt; colIdx)</code> -> <code>d_input</code> 更新 <code>newMax</code> 并回流至 <code>io_d_output</code>。",
+    pmax:  "<strong>命令 1 (PROP_MAX)：</strong><code>MUX-A</code> 选 <code>0</code> -> 输出 <code>0 - newMax</code>。<strong>注意：</strong>上升沿会执行 <code>newMax &lt;= max(0, newMax)</code>！",
+    pdiff: "<strong>命令 2 (PROP_MAX_DIFF)：</strong><code>MUX-A</code> 选 <code>oldMax</code> -> 输出 <code>oldMax - newMax</code>，且 <code>oldMax/newMax</code> 同步更新为较大值。",
+    pzero: "<strong>命令 3 (PROP_ZERO)：</strong>输出 <code>32'h0</code>（<code>valid=1</code>），<code>_GEN_0=1</code> 保持全部三组寄存器。",
+    rst:   "<strong>命令 4 (软 RESET)：</strong>将 <code>oldMax/newMax</code> 置 <code>32'h80000000</code> 且关闭 <code>d_output_valid</code>（不复位 <code>exp2_counter</code>！）。",
+    plut:  "<strong>命令 5 (PROP_EXP2_INTERCEPTS)：</strong>输出 <code>_GEN[exp2_counter]</code> 并模 16 递增计数器，保持最大寄存器。"
+  }
+};
+
+/* Interactive CMP Simulator Presets */
+const CMP_PRESETS = [
+  {
+    lbl: { vi: "C03: Đường chéo k==col=5 (PASS)", en: "C03: Diagonal k==col=5 (PASS)", zh: "C03: 对角线 k==col=5 (放行)" },
+    mode: "upd", col: 5, st: [-2147483648, 100, 0], cmd: 0, caus: 1, ccnt: 5, din: 420, vr: "v1r0"
+  },
+  {
+    lbl: { vi: "C04: Token tương lai k=6>5 (MASK)", en: "C04: Future k=6>5 (MASK)", zh: "C04: 未来 Token k=6>5 (掩码)" },
+    mode: "upd", col: 5, st: [-2147483648, 100, 0], cmd: 0, caus: 1, ccnt: 6, din: 9999, vr: "v1r0"
+  },
+  {
+    lbl: { vi: "C08: PROP_MAX âm (-50 -> kẹp 0!)", en: "C08: PROP_MAX Neg (-50 -> Clamp 0!)", zh: "C08: PROP_MAX 负值 (-50 -> 钳0!)" },
+    mode: "pmax", col: 0, st: [-2147483648, -50, 0], cmd: 1, caus: 0, ccnt: 0, din: 0, vr: "v1r0"
+  },
+  {
+    lbl: { vi: "C09: PROP_MAX tràn INT32_MIN", en: "C09: PROP_MAX INT32_MIN Wrap", zh: "C09: PROP_MAX INT32_MIN 回绕" },
+    mode: "pmax", col: 0, st: [-2147483648, -2147483648, 0], cmd: 1, caus: 0, ccnt: 0, din: 0, vr: "v1r0"
+  },
+  {
+    lbl: { vi: "C11: MAX_DIFF tràn INT32_MIN-100", en: "C11: MAX_DIFF INT32_MIN-100 Wrap", zh: "C11: MAX_DIFF INT32_MIN-100 回绕" },
+    mode: "pdiff", col: 0, st: [-2147483648, 100, 0], cmd: 2, caus: 0, ccnt: 0, din: 0, vr: "v1r0"
+  },
+  {
+    lbl: { vi: "C13: RESET mềm (cnt giữ 7!)", en: "C13: Soft RESET (cnt holds 7!)", zh: "C13: 软 RESET (cnt 保持 7!)" },
+    mode: "rst", col: 0, st: [300, 500, 7], cmd: 4, caus: 0, ccnt: 0, din: 0, vr: "v1r0"
+  },
+  {
+    lbl: { vi: "C14: EXP2 LUT cnt=15 (cuộn -> 0)", en: "C14: EXP2 LUT cnt=15 (wrap->0)", zh: "C14: EXP2 LUT cnt=15 (回绕->0)" },
+    mode: "plut", col: 0, st: [300, 500, 15], cmd: 5, caus: 0, ccnt: 0, din: 0, vr: "v1r0"
+  },
+  {
+    lbl: { vi: "C15: Mã dự phòng cmd=6", en: "C15: Reserved cmd=6", zh: "C15: 保留码 cmd=6" },
+    mode: "all", col: 0, st: [600, 200, 3], cmd: 6, caus: 0, ccnt: 0, din: 999, vr: "v1r0"
+  }
+];
+
+(function () {
+  const INT32_MIN = -2147483648n;
+  const EXP2_LUT = [
+    0x00000100n, 0x00000201n, 0x00000402n, 0x00000803n,
+    0x00001004n, 0x00002005n, 0x00004006n, 0x00008007n,
+    0x00010008n, 0x00020009n, 0x0004000An, 0x0008000Bn,
+    0x0010000Cn, 0x0020000Dn, 0x0040000En, 0x0080000Fn
+  ];
+
+  let activeArchMode = "all";
+  let lastNext = { oldMax: INT32_MIN, newMax: 420n, cnt: 0 };
+
+  function curLang() {
+    return window.DV_SHELL ? window.DV_SHELL.getLang() : (localStorage.getItem("lpu_fsa_dv_lang") || "vi");
+  }
+
+  function updateArchStatus() {
+    const svg = document.getElementById("cmp-arch-svg");
+    const bar = document.getElementById("cmp-mode-status");
+    if (svg) svg.setAttribute("data-active-mode", activeArchMode);
+    if (bar) {
+      const lang = curLang();
+      bar.innerHTML = (CMP_MODE_TEXT[lang] || CMP_MODE_TEXT.en)[activeArchMode];
+    }
+  }
+
+  function toS32(val) {
+    const u = BigInt(val) & 0xFFFFFFFFn;
+    return (u & 0x80000000n) ? (u - 0x100000000n) : u;
+  }
+
+  function toHex8(val) {
+    return "0x" + (BigInt(val) & 0xFFFFFFFFn).toString(16).toUpperCase().padStart(8, "0");
+  }
+
+  function runCmpSim() {
+    const colIdx = Math.max(0, Math.min(31, Math.trunc(Number(document.getElementById("cmp-col").value) || 0)));
+    const oldMax = toS32(Math.trunc(Number(document.getElementById("st-oldmax").value) || 0));
+    const newMax = toS32(Math.trunc(Number(document.getElementById("st-newmax").value) || 0));
+    const cnt    = (Math.trunc(Number(document.getElementById("st-cnt").value) || 0)) & 0xF;
+
+    const cmd    = parseInt(document.getElementById("in-cmd").value, 10) & 7;
+    const din    = toS32(Math.trunc(Number(document.getElementById("in-din").value) || 0));
+    const ccnt   = (Math.trunc(Number(document.getElementById("in-ccnt").value) || 0)) & 0xFF;
+    const causal = parseInt(document.getElementById("in-causal").value, 10) ? 1 : 0;
+    const vr     = document.getElementById("in-valid").value;
+    const valid  = (vr === "v1r0" || vr === "v1r1") ? 1 : 0;
+    const rst    = (vr === "v1r1" || vr === "v0r1") ? 1 : 0;
+
+    // C1: Command decode
+    const updateNewMax = (cmd === 0);
+    const propZero     = (cmd === 3);
+    const propExp2     = (cmd === 5);
+    const gen0         = propZero || propExp2;
+
+    // C2: Causal mask
+    const isMasked = (causal === 1) && (ccnt > colIdx);
+    const dInput   = isMasked ? INT32_MIN : din;
+
+    // C3: MUX-A & Int32CmpUnit
+    const cmpA    = updateNewMax ? dInput : (cmd === 1 ? 0n : oldMax);
+    const cmpB    = newMax;
+    const outMax  = (cmpA > cmpB) ? cmpA : cmpB;
+    const outDiff = toS32(cmpA - cmpB);
+
+    // C6: 0-cycle combinational output
+    const dOutV = (valid && cmd !== 4) ? 1 : 0;
+    let dOutB;
+    if (propZero) dOutB = 0n;
+    else if (propExp2) dOutB = toS32(EXP2_LUT[cnt]);
+    else if (updateNewMax) dOutB = dInput;
+    else dOutB = outDiff;
+
+    // C4 & C5: Next-state registers at posedge clock
+    let nOld = oldMax;
+    let nNew = newMax;
+    let nCnt = cnt;
+
+    if (rst) {
+      nOld = INT32_MIN;
+      nNew = INT32_MIN;
+      nCnt = 0;
+    } else {
+      if (valid) {
+        if (cmd === 4) {
+          nOld = INT32_MIN;
+          nNew = INT32_MIN;
+        } else {
+          if (!gen0 && cmd === 2) nOld = outMax;
+          if (!gen0) nNew = outMax;
+        }
+      }
+      if (valid && propExp2) {
+        nCnt = (cnt + 1) & 0xF;
+      }
+    }
+
+    lastNext = { oldMax: nOld, newMax: nNew, cnt: nCnt };
+
+    // Update Combinational Output DOM
+    document.getElementById("out-dout-val").textContent  = dOutB.toString();
+    document.getElementById("out-dout-meta").textContent = "valid=" + dOutV + " · " + toHex8(dOutB);
+    document.getElementById("out-din-val").textContent   = dInput.toString();
+    document.getElementById("out-din-meta").textContent  = "isMasked=" + (isMasked ? 1 : 0) + " (" + ccnt + (ccnt > colIdx ? " > " : " <= ") + colIdx + ")";
+    document.getElementById("out-max-val").textContent   = outMax.toString();
+    document.getElementById("out-max-meta").textContent  = toHex8(outMax);
+    document.getElementById("out-diff-val").textContent  = outDiff.toString();
+    document.getElementById("out-diff-meta").textContent = toHex8(outDiff) + " (a - b)";
+
+    // Update Next-State DOM
+    const chO = nOld !== oldMax;
+    const chN = nNew !== newMax;
+    const chC = nCnt !== cnt;
+
+    document.getElementById("n-old-val").textContent  = nOld.toString();
+    document.getElementById("n-old-meta").textContent = toHex8(nOld) + (chO ? " (UPDATED)" : " (Hold)");
+    document.getElementById("n-new-val").textContent  = nNew.toString();
+    document.getElementById("n-new-meta").textContent = toHex8(nNew) + (chN ? " (UPDATED)" : " (Hold)");
+    document.getElementById("n-cnt-val").textContent  = String(nCnt);
+    document.getElementById("n-cnt-meta").textContent = "LUT[" + nCnt + "] = " + toHex8(EXP2_LUT[nCnt]) + (chC ? " (INC)" : " (Hold)");
+
+    document.getElementById("box-n-old").classList.toggle("reg-changed", chO);
+    document.getElementById("box-n-new").classList.toggle("reg-changed", chN);
+    document.getElementById("box-n-cnt").classList.toggle("reg-changed", chC);
+
+    const modName = colIdx === 0 ? "CMP.sv" : ("CMP_" + colIdx + ".sv");
+    const probes = [
+      ["RTL Variant", modName + (colIdx === 31 ? " (no out_ctrl)" : "")],
+      ["C3 cmpUnit.in_a", cmpA.toString() + " (" + toHex8(cmpA) + ")"],
+      ["C3 cmpUnit.in_b", cmpB.toString() + " (" + toHex8(cmpB) + ")"],
+      ["C1 _GEN_0 (hold)", gen0 ? "1 (Hold Max)" : "0 (Update Max)"],
+      ["C5 _GEN[cnt]", EXP2_LUT[cnt].toString() + " (" + toHex8(EXP2_LUT[cnt]) + ")"],
+      ["C2 Causal Expr", "c=" + causal + " & (" + ccnt + " > " + colIdx + ")"],
+      ["io_out_ctrl_valid", colIdx === 31 ? "PRUNED" : (valid + " (0-cyc)")],
+      ["Reset Mode", rst ? "HW RESET ACTIVE" : (cmd === 4 && valid ? "SOFT RESET (cnt kept)" : "Normal")]
+    ];
+
+    document.getElementById("cmp-sim-trace").innerHTML = probes.map(([kLbl, vVal]) =>
+      '<div class="trace-cell"><div class="trace-k">' + kLbl + '</div><div class="trace-v">' + vVal + '</div></div>'
+    ).join("");
+  }
+
+  function applyPreset(p) {
+    document.getElementById("cmp-col").value   = String(p.col);
+    document.getElementById("st-oldmax").value = String(p.st[0]);
+    document.getElementById("st-newmax").value = String(p.st[1]);
+    document.getElementById("st-cnt").value    = String(p.st[2]);
+    document.getElementById("in-cmd").value    = String(p.cmd);
+    document.getElementById("in-causal").value = String(p.caus);
+    document.getElementById("in-ccnt").value   = String(p.ccnt);
+    document.getElementById("in-din").value    = String(p.din);
+    document.getElementById("in-valid").value  = p.vr;
+
+    activeArchMode = p.mode || "all";
+    document.querySelectorAll("[data-arch-mode]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-arch-mode") === activeArchMode);
+    });
+    updateArchStatus();
+    runCmpSim();
+  }
+
+  function renderPresets() {
+    const lang = curLang();
+    const mount = document.getElementById("cmp-sim-presets");
+    if (!mount) return;
+    mount.innerHTML = "";
+    CMP_PRESETS.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "preset-btn";
+      btn.textContent = p.lbl[lang] || p.lbl.en;
+      btn.addEventListener("click", () => applyPreset(p));
+      mount.appendChild(btn);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-arch-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeArchMode = btn.getAttribute("data-arch-mode");
+        document.querySelectorAll("[data-arch-mode]").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        updateArchStatus();
+      });
+    });
+
+    ["cmp-col", "st-oldmax", "st-newmax", "st-cnt", "in-cmd", "in-din", "in-ccnt", "in-causal", "in-valid"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", runCmpSim);
+        el.addEventListener("change", runCmpSim);
+      }
+    });
+
+    const stepBtn = document.getElementById("btn-cmp-step");
+    if (stepBtn) {
+      stepBtn.addEventListener("click", () => {
+        document.getElementById("st-oldmax").value = lastNext.oldMax.toString();
+        document.getElementById("st-newmax").value = lastNext.newMax.toString();
+        document.getElementById("st-cnt").value    = String(lastNext.cnt);
+        runCmpSim();
+      });
+    }
+
+    const rstBtn = document.getElementById("btn-cmp-hwrst");
+    if (rstBtn) {
+      rstBtn.addEventListener("click", () => {
+        document.getElementById("st-oldmax").value = "-2147483648";
+        document.getElementById("st-newmax").value = "-2147483648";
+        document.getElementById("st-cnt").value    = "0";
+        document.getElementById("in-valid").value  = "v1r0";
+        runCmpSim();
+      });
+    }
+
+    renderPresets();
+    updateArchStatus();
+    runCmpSim();
+  });
+
+  window.addEventListener("dv:langchange", () => {
+    renderPresets();
+    updateArchStatus();
+  });
+})();
+</script>
+</body>
+</html>

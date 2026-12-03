@@ -968,6 +968,12 @@ h3.section-subhead {
 .arch-svg[data-active-mode="swap"] .dimmable:not(.m-swap)     { opacity: 0.16; }
 .arch-svg[data-active-mode="loadui"] .dimmable:not(.m-loadui) { opacity: 0.16; }
 .arch-svg[data-active-mode="soft"] .dimmable:not(.m-soft)     { opacity: 0.16; }
+.arch-svg[data-active-mode="upd"] .dimmable:not(.m-upd)       { opacity: 0.16; }
+.arch-svg[data-active-mode="pmax"] .dimmable:not(.m-pmax)     { opacity: 0.16; }
+.arch-svg[data-active-mode="pdiff"] .dimmable:not(.m-pdiff)   { opacity: 0.16; }
+.arch-svg[data-active-mode="pzero"] .dimmable:not(.m-pzero)   { opacity: 0.16; }
+.arch-svg[data-active-mode="rst"] .dimmable:not(.m-rst)       { opacity: 0.16; }
+.arch-svg[data-active-mode="plut"] .dimmable:not(.m-plut)     { opacity: 0.16; }
 
 /* Tables */
 .table-wrap {

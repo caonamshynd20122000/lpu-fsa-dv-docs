@@ -58,12 +58,12 @@ window.DV_REGISTRY = {
               key: "cmp",
               name: "Int32CmpUnit & CMP",
               rtl: "LPU/hdl/verilog/fsa/CMP.sv",
-              href: null,
-              status: "planned",
+              href: "alpha/cmp.html",
+              status: "ready",
               summary: {
-                vi: "Bộ so sánh tìm cực đại hàng (Row-Max / Causal Mask)",
-                en: "Row-maximum comparator & causal mask unit for online Softmax",
-                zh: "在线 Softmax 行最大值比较器与因果掩码单元"
+                vi: "32 cột biên Bắc: Int32CmpUnit + 68 FF reset + mặt nạ nhân quả k>colIdx + LUT EXP2",
+                en: "32 top-edge columns: Int32CmpUnit + 68 reset FFs + causal mask (k>colIdx) + LUT",
+                zh: "顶边 32 列比较器：Int32CmpUnit + 68 复位 FF + 因果掩码 (k>colIdx) + LUT"
               }
             },
             {
@@ -123,9 +123,9 @@ window.DV_REGISTRY = {
               href: null,
               status: "planned",
               summary: {
-                vi: "Lưới 32x32 PE (1.024 ô) + dãy 32 ô CMP ở cạnh phải",
-                en: "32x32 PE mesh (1,024 PEs) + 32-row right-edge CMP array",
-                zh: "32x32 PE 脉动阵列 (1024 单元) 及右侧 32 行比较器阵列"
+                vi: "Lưới 32x32 PE (1.024 ô) + dãy 32 cột CMP ở biên Bắc",
+                en: "32x32 PE mesh (1,024 PEs) + 32-column top-edge CMP strip",
+                zh: "32x32 PE 脉动阵列 (1024 单元) 及顶边 32 列比较器阵列"
               }
             },
             {
